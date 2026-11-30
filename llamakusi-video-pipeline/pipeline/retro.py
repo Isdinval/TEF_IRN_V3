@@ -228,8 +228,8 @@ def render(build_dir: Path, tl: dict, music: Path, theme: str = "night", log=pri
 
 
 # --- miniatures ---------------------------------------------------------------------------------
-def thumb_background(script_id: str, w: int, h: int) -> Image.Image:
-    """Fond seul (ville de nuit, accent or) pour les miniatures : une image d'un 1er temps de mesure du morceau, choisie
+def thumb_background(script_id: str, w: int, h: int, theme: str = "night") -> Image.Image:
+    """Fond seul (ville de nuit ou de jour comme la vidéo, accent or) pour les miniatures : une image d'un 1er temps de mesure du morceau, choisie
     d'après l'id du script (≈ 8 variantes), rendue une fois puis mise en cache. Portrait = tel quel ; paysage = bande
     centrée sur l'horizon, agrandie sans lissage (le pixel art reste net)."""
     import zlib
@@ -245,7 +245,7 @@ def thumb_background(script_id: str, w: int, h: int) -> Image.Image:
     one.update(frames=1, framesPerBeat=19.5, barIdx=[3])
     ground = 385
     props = {"features": one, "states": [{"f0": 0, "name": "neutre"}], "sizes": {}, "spriteDir": "", "ground": ground, "mascotH": 0,
-             "glyphMinY": 0, "theme": "night", "react": 1.0, "bgOnly": True, "accent": [224, 185, 85]}
+             "glyphMinY": 0, "theme": theme, "react": 1.0, "bgOnly": True, "accent": [224, 185, 85]}
     code = (RETRO_DIR / "src" / "Retro.tsx").read_text(encoding="utf-8")
     key = hashlib.sha1((json.dumps(props, sort_keys=True) + code).encode()).hexdigest()[:16]
     CACHE_DIR.mkdir(parents=True, exist_ok=True)

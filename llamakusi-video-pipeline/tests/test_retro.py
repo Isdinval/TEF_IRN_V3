@@ -4,6 +4,8 @@ import json
 import numpy as np
 from PIL import Image
 
+from pathlib import Path
+
 from pipeline import assemble, config, retro
 
 
@@ -58,3 +60,15 @@ def test_day_theme_only_for_serious_pillars_in_retro_short(monkeypatch):
     assert not config.retro_day("B", "long")                                  # long : pas encore de version retro
     monkeypatch.setattr(config, "RETRO", False)
     assert not config.retro_day("B")
+
+
+def test_thumbnail_follows_video_theme():
+    from pipeline import thumbnail
+    from pipeline.schema import load_script
+    config.RETRO = True
+    try:
+        day = load_script(Path("scripts/short-13.yaml"))      # pilier B → jour
+        night = load_script(Path("scripts/short-16.yaml"))    # pilier G → nuit
+        assert thumbnail._day(day) and not thumbnail._day(night)
+    finally:
+        config.RETRO = False

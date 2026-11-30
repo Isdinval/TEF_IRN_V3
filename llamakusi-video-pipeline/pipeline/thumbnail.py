@@ -141,6 +141,11 @@ def fit_title(text: str, max_w: int, max_lines: int, size_max: int, size_min: in
     return size_min, lines
 
 
+def _day(script: VideoScript) -> bool:
+    """Miniature de jour = même thème que la vidéo (texte encre, ombre claire)."""
+    return config.retro_day(script.pillar, script.format)
+
+
 # --- fond ------------------------------------------------------------------------------------------
 def _video_background(w: int, h: int, script: VideoScript) -> Image.Image:
     """Même fond que la vidéo : une image de la scène « constellation » (seed = id du script → même disposition), un peu assombrie."""
@@ -152,9 +157,9 @@ def _video_background(w: int, h: int, script: VideoScript) -> Image.Image:
 
 
 def _background(w: int, h: int, script: VideoScript, lay: dict) -> Image.Image:
-    if config.RETRO:                                   # même ville pixel art que la vidéo --retro (toujours de nuit : le texte clair y reste lisible)
+    if config.RETRO:                                   # même ville pixel art (nuit ou jour) que la vidéo --retro
         from . import retro
-        return retro.thumb_background(script.id, w, h)
+        return retro.thumb_background(script.id, w, h, "day" if _day(script) else "night")
     if config.BG_STYLE == "geo":
         return _video_background(w, h, script)
     """Noir chaud + lueur or en haut à gauche + lueur rose derrière la mascotte (émeraude pour l'Examen Civique)
@@ -237,27 +242,27 @@ def _pill_w(text: str, fnt, tracking: float, pad: float) -> float:
     return sum(fnt.getlength(c) for c in text) + tracking * (len(text) - 1) + 2 * pad
 
 
-def _kicker(d: ImageDraw.ImageDraw, x: float, y: float, text: str, size: int, filled: bool) -> tuple[float, float]:
+def _kicker(d: ImageDraw.ImageDraw, x: float, y: float, text: str, size: int, filled: bool, day: bool = False) -> tuple[float, float]:
     """Pastille « TEF IRN » (contour or) ou badge (aplat or, texte sombre). (x, y) = coin haut-gauche ; retourne (largeur, hauteur)."""
     fnt, tr, pad = font("montserrat", size, 900), size * 0.14, size * 0.8
     w, h = _pill_w(text, fnt, tr, pad), size * 2.0
     if filled:
         d.rounded_rectangle((x, y, x + w, y + h), radius=h / 2, fill=rgb(COLORS["gold"]))
     else:
-        d.rounded_rectangle((x, y, x + w, y + h), radius=h / 2, fill=rgb("#0A0D0B", 150), outline=rgb(COLORS["gold"]),
-                            width=max(2, round(size / 10)))
-    _tracked(d, (x + pad, y + h / 2 + size * 0.36), text, fnt, rgb("#14201A" if filled else COLORS["gold_soft"]), tr)
+        d.rounded_rectangle((x, y, x + w, y + h), radius=h / 2, fill=rgb("#FFFEF8", 220) if day else rgb("#0A0D0B", 150),
+                            outline=rgb(config.ACCENTS["indigo"] if day else COLORS["gold"]), width=max(2, round(size / 10)))
+    _tracked(d, (x + pad, y + h / 2 + size * 0.36), text, fnt, rgb("#14201A" if filled or day else COLORS["gold_soft"]), tr)
     return w, h
 
 
-def _brand(d: ImageDraw.ImageDraw, lay: dict, script: VideoScript, size: int) -> None:
+def _brand(d: ImageDraw.ImageDraw, lay: dict, script: VideoScript, size: int, day: bool = False) -> None:
     k = size / 50
     fnt, text, tr, dot, gap = font("montserrat", size, 900), "LLAMAKUSI", 9 * k, 26 * k, 22 * k
     tw = sum(fnt.getlength(c) for c in text) + tr * (len(text) - 1)
     x = lay["x"] - ((dot + gap + tw) / 2 if lay["align"] == "center" else 0)
     y = lay["brand_y"]
     d.ellipse((x, y - 18 * k - dot / 2, x + dot, y - 18 * k + dot / 2), fill=rgb(config.ACCENT_BAR[script.accent]))
-    _tracked(d, (x + dot + gap, y), text, fnt, rgb(COLORS["white"], 235), tr)
+    _tracked(d, (x + dot + gap, y), text, fnt, rgb(COLORS["ink"] if day else COLORS["white"], 235), tr)
 
 
 def render(script: VideoScript, variant: int = 0, tiktok: bool = False) -> Image.Image:
@@ -273,7 +278,8 @@ def render(script: VideoScript, variant: int = 0, tiktok: bool = False) -> Image
     _mascot(img, script, lay)
     u = w / 1080 if script.format == "short" else w / 1280              # tailles des petits éléments proportionnelles
     top = ImageDraw.Draw(img, "RGBA")
-    _brand(top, lay, script, round(40 * u))
+    day = config.RETRO and _day(script)
+    _brand(top, lay, script, round(40 * u), day)
 
     vt = script.thumbnail.variant_texts
     text = vt[variant - 1] if variant and len(vt) >= variant else script.thumbnail.text or script.title
@@ -295,28 +301,30 @@ def render(script: VideoScript, variant: int = 0, tiktok: bool = False) -> Image
     bw = _pill_w(badge, font("montserrat", bs, 900), bs * 0.14, bs * 0.8) if badge else 0
     row_w = kw + (gap * 0.6 + bw if badge else 0)
     x0 = lay["x"] - (row_w / 2 if center else 0)                          # rangée : pastille produit + badge doré
-    _kicker(top, x0, y, kick, kick_size, False)
+    _kicker(top, x0, y, kick, kick_size, False, day)
     if badge:
         _kicker(top, x0 + kw + gap * 0.6, y - (bs * 2.0 - kh) / 2, badge, bs, True)
     y += kh + gap
 
-    sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))                          # ombre douce sous le titre (lisibilité sur les lueurs)
+    sh = Image.new("RGBA", (w, h), (255, 254, 248, 0) if day else (0, 0, 0, 0))                          # ombre douce sous le titre (lisibilité sur les lueurs)
     sd = ImageDraw.Draw(sh)
     ty = y
     for line in lines:
         x = lay["x"] - (_line_w(line, fnt, fnt.getlength(" ")) / 2 if center else 0)
         for word, hl in line:
-            sd.text((x, ty + size), word, font=fnt, fill=(0, 0, 0, 200), anchor="ls")
+            sd.text((x, ty + size), word, font=fnt, fill=(255, 254, 248, 255) if day else (0, 0, 0, 200), anchor="ls")
             x += fnt.getlength(word + " ")
         ty += lh
-    sh = sh.filter(ImageFilter.GaussianBlur(size * 0.09))
+    sh = sh.filter(ImageFilter.GaussianBlur(size * (0.14 if day else 0.09)))
     img.paste(sh, (round(size * 0.03), round(size * 0.05)), sh)
+    if day:                                                             # halo crème renforcé : le titre reste net sur les immeubles
+        img.paste(sh, (0, 0), sh)
     top = ImageDraw.Draw(img, "RGBA")
     ty = y
     for line in lines:
         x = lay["x"] - (_line_w(line, fnt, fnt.getlength(" ")) / 2 if center else 0)
         for word, hl in line:
-            top.text((x, ty + size), word, font=fnt, fill=rgb(COLORS["gold"] if hl else COLORS["white"]), anchor="ls")
+            top.text((x, ty + size), word, font=fnt, fill=rgb((config.ACCENTS["indigo"] if day else COLORS["gold"]) if hl else (COLORS["ink"] if day else COLORS["white"])), anchor="ls")
             x += fnt.getlength(word + " ")
         ty += lh
     bar_w, bx = round(170 * u), lay["x"] - (round(170 * u) / 2 if center else 0)
