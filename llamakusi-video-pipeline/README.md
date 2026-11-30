@@ -29,6 +29,10 @@ python -m pytest -q                         # tests
 Fond : déposer `assets/backgrounds/short-loop-01.mp4`, `-02.mp4`… et `long-loop-01.mp4`… (boucles en rotation, voir DOCUMENTATION.md). Absents → halos générés.
 Musique : déposer `assets/music/bed.wav` (30 s, générée avec le prompt de la stratégie). Absente → voix seule.
 
+**Mode retro** (fond ville pixel art + mascotte animée sur la musique, Shorts uniquement) : `python cli.py build <id> --retro`
+(ou `RETRO=1` dans `.env`). Installation une fois : Node.js 18+, `cd retro && npm install`, `pip install -r retro/requirements.txt`.
+Il faut une musique. Détails dans [`retro/README.md`](retro/README.md).
+
 ## Aide-mémoire : routine de la semaine
 
 ```bash
@@ -54,10 +58,11 @@ régler la « Vidéo associée » (Short → long), publier/programmer, puis pos
 | Approuver (GATE 1) | `python cli.py approve [ids…] [--force]` (sans id : approuve les drafts déjà sans erreur `lint --publish`) |
 | Une vidéo, sans API | `python cli.py build <id> --dry` (voix muette) · `--no-bg` (fond noir, plus rapide) |
 | Une vidéo, pour de vrai | `python cli.py build <id>` (TTS → ASR → alignement → rendu) |
+| Une vidéo en mode retro | `python cli.py build <id> --retro` (Short ; ville pixel art, mascotte animée, miniatures assorties) |
 | Aperçu | `python cli.py preview <id>` (planche contact `preview.jpg`) |
 | Tout le lot | `python cli.py week [--dry] [--force] [ids…]` |
 | Textes Studio | `python cli.py studio <id…>` ou `--all` |
-| Miniatures | `python cli.py thumbnail <id…>` ou `--all` |
+| Miniatures | `python cli.py thumbnail <id…>` ou `--all` (`--retro` : fond ville pixel art) |
 | Sous-titres | `python cli.py subs <id> [--langs ar,en] [--dry] [--force]` |
 | Dossier d'envoi manuel | `python cli.py pack <id>` |
 | Publication directe | `python cli.py publish <id> --dry` puis `--confirm-public` (`--platforms youtube,facebook,instagram`, `--force` = doublon) |
@@ -75,6 +80,7 @@ Champs `publish:` utiles dans un script : `keyword`, `answer`, `description`, `g
 | `build <id> --proportional` | vrai TTS, timings estimés (pas d'ASR) : repli si l'alignement échoue |
 | `build <id> --force` | ignore le cache TTS/ASR (le cache est invalidé seul si le texte/la voix change) |
 | `build <id> --placeholder-mascots` | silhouettes de test si les assets sont absents |
+| `build <id> --retro` | fond ville pixel art + mascotte animée sur la musique (Short). Nuit pour les quiz, **jour** pour les piliers `RETRO_DAY_PILLARS` (B, C). Réglages : `RETRO`, `RETRO_REACT` (0,6), `RETRO_BROWSER` (Chrome) |
 | `lint --publish` | règles de publication : claims reprises d'un guide publié (`source_guide`), cartes non `draft`, `status: approved` |
 | `fetch-question <mot>` | liste de vraies questions de `civic_questions` (`reviewed = true`) |
 
@@ -85,11 +91,12 @@ Un Short = 4 blocs `hook / build / payoff / loop`. Par bloc : `voice`, `mascot` 
 `claims[]` = affirmations factuelles, chacune reprise d'un guide publié (`source_guide: <slug>`, vérifié par `lint --publish`). Le CTA n'est **jamais parlé** :
 `cta_overlay` est un petit texte sur le dernier bloc.
 
-## État (au 23/11/2026)
+## État (au 30/11/2026)
 
 - ✅ Livré : Shorts 9:16 (boucle, CTA animé), cartes `question`, `compare`, `terms`, `text_annotated`, `plan`,
   format long 16:9 (L1 mise en page, L2 voix par segments en cache, L3 chapitres + `chapters.txt` + lint des longs),
   sous-titres `.srt` multilingues (`subs`), fond vidéo personnalisé (`--background`, boucle boomerang),
+  mode `--retro` (ville pixel art nuit/jour, îlot andin, mascotte animée sur la musique, miniatures assorties),
   commande `approve` (GATE 1), date de publication auto-calculée dans `studio.txt` (lot : Shorts puis Long en dernier).
 - ✅ Testé hors-ligne : schéma, lint, alignement (bruit ASR simulé), karaoké, timeline, rendu ffmpeg en `--dry`.
 - ✅ Premier run réel TTS + ASR effectué (lot 2026-S48 : 5 Shorts + 1 long rendus pour de vrai sur la machine d'Olivier).
