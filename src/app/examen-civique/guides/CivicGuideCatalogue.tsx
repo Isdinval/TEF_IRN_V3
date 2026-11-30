@@ -32,8 +32,7 @@ function CivicGuideCatalogueContent({ guides }: { guides: Guide[] }) {
     return guides.filter((guide) => {
       const matchesSearch =
         guide.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        guide.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        guide.content?.toLowerCase().includes(searchQuery.toLowerCase());
+        guide.description?.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchesMention =
         !activeMention || guide.category === CIVIC_GENERAL_GUIDE_CATEGORY || guide.category === guideCategoryForMention(activeMention);
