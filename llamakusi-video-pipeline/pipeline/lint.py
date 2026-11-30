@@ -137,7 +137,7 @@ def lint_script(script: VideoScript, publish: bool = False,
         return out
 
     for b in script.blocks:
-        if not b.voice.strip():
+        if not b.voice.strip() and not b.clip:
             add("error", f"bloc '{b.id}' sans texte de voix")
         elif "À REMPLACER" in b.voice:
             add("error", f"bloc '{b.id}' : squelette non complété (« À REMPLACER »)")

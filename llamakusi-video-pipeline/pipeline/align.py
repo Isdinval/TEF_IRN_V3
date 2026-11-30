@@ -176,8 +176,10 @@ def snap(t: float) -> float:
     return round(t * config.FPS) / config.FPS
 
 
-def block_spans(words: list[Word], n_blocks: int, duration: float) -> list[tuple[float, float]]:
-    """Frontières de blocs = milieu de la pause entre dernier mot et premier mot suivant."""
+def block_spans(words: list[Word], n_blocks: int, duration: float,
+                fixed: dict[int, tuple[float, float]] | None = None) -> list[tuple[float, float]]:
+    """Frontières de blocs = milieu de la pause entre dernier mot et premier mot suivant.
+    `fixed` : blocs sans mot (extrait audio d'un quiz) dont l'intervalle est imposé."""
     firsts: list[Word | None] = [None] * n_blocks
     lasts: list[Word | None] = [None] * n_blocks
     for w in words:
@@ -191,6 +193,10 @@ def block_spans(words: list[Word], n_blocks: int, duration: float) -> list[tuple
         else:
             bounds.append((prev_last.end + cur_first.start) / 2)
     bounds.append(duration)
+    for b, (s, e) in (fixed or {}).items():
+        bounds[b] = s
+        if b + 1 < n_blocks:
+            bounds[b + 1] = e
     return [(snap(bounds[i]), snap(bounds[i + 1])) for i in range(n_blocks)]
 
 

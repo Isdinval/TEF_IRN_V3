@@ -15,6 +15,7 @@
   python cli.py publish short-03 --dry       # aperçu des textes ; puis --confirm-public = publication PUBLIQUE (YouTube, Facebook, Instagram)
   python cli.py publish-auth youtube         # une fois : autorisation OAuth YouTube
   python cli.py list                         # état de tous les scripts
+  python cli.py quiz co <uuid-question>        # Short Quiz (pilier G) depuis une question CO/CE de la base
   python cli.py new short-06 --pillar D      # crée un squelette de script à remplir
 Documentation complète : DOCUMENTATION.md
 """
@@ -139,6 +140,23 @@ def cmd_fetch_question(args) -> int:
     return 0
 
 
+def _dry_synth(text: str, out: Path) -> None:
+    """Voix factice (--dry) : bip léger de la durée estimée (pas de silence pur : trim_silence le viderait)."""
+    n = max(0.8, len(text.split()) / config.SPEECH_WPS)
+    audio.run(["ffmpeg", "-y", "-f", "lavfi", "-i", f"sine=frequency=220:duration={n:.2f}",
+               "-af", "volume=0.1", "-ar", "48000", "-ac", "1", str(out)])
+
+
+def cmd_quiz(args) -> int:
+    """Crée le script d'un Short Quiz (pilier G) depuis une question CO/CE de la base."""
+    from pipeline import quiz_source
+    sid = args.id or quiz_source.next_id(config.SCRIPTS_DIR)
+    data = (quiz_source.build_co(args.question_id, sid) if args.kind == "co" else quiz_source.build_ce(args.question_id, sid))
+    path = quiz_source.write(data, config.SCRIPTS_DIR)
+    print(f"✓ {path} (status: draft) → relire, `python cli.py lint {sid}`, puis `approve` et `build`")
+    return 0
+
+
 def cmd_build(args) -> int:
     script = schema.find_script(config.SCRIPTS_DIR, args.id)
     config.use_profile(script.format)          # 1080×1920 (short) ou 1920×1080 (long)
@@ -158,15 +176,19 @@ def cmd_build(args) -> int:
     words = align.flatten_script(script)
     voice = bdir / "voice.wav"
 
-    if args.dry:
+    has_clip = any(b.clip for b in script.blocks)
+    if args.dry and not has_clip:
         dur = align.estimate_duration(words)
         audio.make_silence(voice, dur)
         words = align.proportional_timings(words, dur)
         print(f"[dry] voix muette de {dur:.1f}s, timings proportionnels")
-    elif script.format == "long":
-        # Vidéo longue : TTS + ASR PAR SEGMENT (cache par segment), voix concaténée, timings déjà alignés.
+    elif script.format == "long" or has_clip:
+        # Vidéo longue ou Quiz (extrait audio) : TTS + ASR PAR SEGMENT (cache par segment), voix concaténée.
+        # --dry : voix remplacée par un bip léger (cache séparé, jamais mélangé aux vrais segments TTS).
         _, dur, report, _segs = voice_mod.build_voice(
-            script, words, bdir, use_asr=not args.proportional and until >= STAGES.index("asr"), force=args.force)
+            script, words, bdir, use_asr=not args.dry and not args.proportional and until >= STAGES.index("asr"),
+            force=args.force, synth=_dry_synth if args.dry else None,
+            sdir_name="voice_segments_dry" if args.dry else "voice_segments")
         print(f"[voix] durée totale : {dur:.2f}s")
         if until < STAGES.index("align"):
             return 0
@@ -620,6 +642,12 @@ def main() -> int:
     p.add_argument("--formula", default="stakes",
                    choices=["stakes", "contrarian", "curiosity_gap", "in_medias_res", "direct_promise"])
     p.set_defaults(fn=cmd_new)
+
+    p = sub.add_parser("quiz", help="Short Quiz (pilier G) : 1 question CO/CE de la base → scripts/<id>.yaml (draft)")
+    p.add_argument("kind", choices=["co", "ce"])
+    p.add_argument("question_id", help="uuid de co_scenario_questions / ce_scenario_questions")
+    p.add_argument("--id", help="id du script (défaut : prochain short-NN libre)")
+    p.set_defaults(fn=cmd_quiz)
 
     p = sub.add_parser("preview")
     p.add_argument("id")

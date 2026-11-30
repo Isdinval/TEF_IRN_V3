@@ -132,7 +132,9 @@ def build_timeline(script: VideoScript, words: list[Word], audio_duration: float
     _check_layers_signature(layers_dir)
     layers_dir.mkdir(parents=True, exist_ok=True)
     total = snap(audio_duration + config.TAIL_SECONDS)
-    spans = block_spans(words, len(script.blocks), total)
+    clips_file = build_dir / "clip_spans.json"
+    fixed = {int(k): tuple(v) for k, v in json.loads(clips_file.read_text()).items()} if clips_file.exists() else None
+    spans = block_spans(words, len(script.blocks), total, fixed)
     cards = _resolve_cards(script)
     tracks: dict[str, list[dict]] = {k: [] for k in TRACK_ORDER}
 

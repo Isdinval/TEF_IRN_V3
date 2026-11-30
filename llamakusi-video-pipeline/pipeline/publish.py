@@ -60,7 +60,7 @@ PLAYLISTS = {
     "prefecture": ("Français de la préfecture : vocabulaire et courriers",
                    "Les mots et les courriers de l'administration expliqués simplement (récépissé, convocation, justificatifs…).\n→ https://llamakusi.com/tef-irn"),
 }
-_PLAYLIST_BY_PILLAR = {"C": "tef", "D": "civique", "B": "regles", "E": "prefecture", "F": "start"}
+_PLAYLIST_BY_PILLAR = {"C": "tef", "D": "civique", "B": "regles", "E": "prefecture", "F": "start", "G": "tef"}
 _PLAYLIST_PILLAR_A = {"tef_irn": "tef", "examen_civique": "civique", "both": "start", "fle_bridge": "prefecture"}
 # 1er commentaire à épingler (question ouverte et simple à répondre), par pilier.
 PINNED_QUESTION = {
@@ -70,6 +70,7 @@ PINNED_QUESTION = {
     "D": "Quelle question de l'examen civique te fait le plus peur ?",
     "E": "Quel mot de l'administration ne comprends-tu toujours pas ?",
     "F": "Quel examen prépares-tu en ce moment : TEF ou TCF ?",
+    "G": "Tu avais trouvé la bonne réponse avant la fin ? Écris ta lettre en commentaire !",
 }
 COMMENT_LINE = "Une question ? Pose-la en commentaire, on te répond."
 TIKTOK_CTA = "Guide complet : lien dans la bio (llamakusi.com)"      # un lien en légende TikTok n'est pas cliquable
@@ -113,7 +114,10 @@ def links(script: VideoScript) -> dict[str, str]:
     home, guides = SITE_PATHS[script.product]
     slug = script.publish.guide or next((c.source_guide for c in script.claims if c.source_guide), None)
     out = {"home": SITE + home}
-    if slug:
+    if script.quiz:      # Quiz : lien profond vers le MÊME sujet sur le site (continuité : Q1 dans la vidéo, Q2-Q5 sur le site)
+        page = "comprehension-orale" if script.quiz.kind == "co" else "comprehension-ecrite"
+        out["guide"] = f"{SITE}/tef-irn/{page}/{script.quiz.scenario_id}"
+    elif slug:
         out["guide"] = f"{SITE}{guides}/{slug}"
     return out
 

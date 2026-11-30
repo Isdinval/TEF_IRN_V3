@@ -76,6 +76,7 @@ class Block(BaseModel):
     card_state: Literal["plain", "revealed", "initial"] = "plain"   # initial = retour à l'état de l'accroche
     tts_text: Optional[str] = None      # surcharge de prononciation (TTS uniquement)
     visual_note: str = ""               # description Phase 0 (référence humaine)
+    clip: Optional[str] = None          # QUIZ CO : extrait audio existant (URL https ou chemin) joué tel quel, sans TTS ni sous-titres
 
 
 class ThumbnailInfo(BaseModel):
@@ -103,11 +104,18 @@ class PublishInfo(BaseModel):
     pinned_question: Optional[str] = None               # 1er commentaire à épingler ; défaut selon pilier
 
 
+class QuizSource(BaseModel):
+    """Origine d'un Short « Quiz » (pilier G) : sert au lien profond vers le même sujet sur le site."""
+    kind: Literal["co", "ce"]
+    question_id: str
+    scenario_id: str
+
+
 class VideoScript(BaseModel):
     id: str
     format: Literal["short", "long"] = "short"
     status: Literal["draft", "approved", "outline"] = "draft"
-    pillar: Literal["A", "B", "C", "D", "E", "F"]
+    pillar: Literal["A", "B", "C", "D", "E", "F", "G"]
     product: Literal["tef_irn", "examen_civique", "both", "fle_bridge"]
     hook_formula: Optional[HookFormula] = None
     accent: Literal["indigo", "blue", "gold"] = "indigo"
@@ -116,6 +124,7 @@ class VideoScript(BaseModel):
     background: Optional[str] = None             # fond VIDÉO personnalisé (assets/backgrounds/<nom> ou chemin) ; défaut = fond animé généré
     cta_arrow: bool = True                       # flèche animée au-dessus du CTA (Short, dernier bloc)
     blocks: list[Block]
+    quiz: Optional[QuizSource] = None
     claims: list[Claim] = Field(default_factory=list)
     thumbnail: ThumbnailInfo = Field(default_factory=ThumbnailInfo)
     publish: PublishInfo = Field(default_factory=PublishInfo)

@@ -138,6 +138,25 @@ def _write(path: Path, x: np.ndarray) -> None:
         w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
 
 
+# --- extraits audio existants (Shorts Quiz CO) -----------------------------------------------
+def prepare_clip(src: str, sdir: Path) -> Path:
+    """Télécharge (ou copie) l'extrait d'un bloc `clip`, coupe les silences de bord → WAV 48 kHz mono (cache)."""
+    key = hashlib.sha1(src.encode()).hexdigest()[:16]
+    out = sdir / f"clip_{key}.wav"
+    if out.exists():
+        return out
+    if src.startswith(("http://", "https://")):
+        import requests
+        raw = sdir / f"clip_{key}.src"
+        r = requests.get(src, timeout=60)
+        r.raise_for_status()
+        raw.write_bytes(r.content)
+    else:
+        raw = Path(src)
+    audio.trim_silence(raw, out)
+    return out
+
+
 # --- orchestration ---------------------------------------------------------------------------
 Synth = Callable[[str, Path], object]
 Transcribe = Callable[[Path], list[dict]]
@@ -145,7 +164,7 @@ Transcribe = Callable[[Path], list[dict]]
 
 def build_voice(script: VideoScript, words: list[align.Word], bdir: Path, *, use_asr: bool = True,
                 force: bool = False, synth: Synth | None = None, transcribe: Transcribe | None = None,
-                log: Callable[[str], None] = print) -> tuple[Path, float, align.AlignReport, list[Segment]]:
+                log: Callable[[str], None] = print, sdir_name: str = "voice_segments") -> tuple[Path, float, align.AlignReport, list[Segment]]:
     """Produit build/<id>/voice.wav et remplit start/end de `words` (timings globaux).
     Retourne (voice.wav, durée, rapport d'alignement agrégé, segments)."""
     if synth is None:
@@ -154,7 +173,7 @@ def build_voice(script: VideoScript, words: list[align.Word], bdir: Path, *, use
     if transcribe is None and use_asr:
         from . import asr
         transcribe = asr.transcribe_words
-    sdir = bdir / "voice_segments"
+    sdir = bdir / sdir_name
     sdir.mkdir(parents=True, exist_ok=True)
     segs = plan_segments(script, words)
     log(f"[voix] {len(segs)} segment(s) · {config.TTS_MODEL} / {config.TTS_VOICE}")
@@ -185,9 +204,25 @@ def build_voice(script: VideoScript, words: list[align.Word], bdir: Path, *, use
             align.proportional_timings(seg_words, dur)
         chunks.append(chunk)
 
-    chunks = match_levels(chunks)
-    pieces, cursor = [], 0.0
+    clip_blocks = [bi for bi, b in enumerate(script.blocks) if b.clip]
+    clip_chunks = {bi: _read(prepare_clip(script.blocks[bi].clip, sdir)) for bi in clip_blocks}
+    leveled = match_levels(chunks + list(clip_chunks.values()))          # voix et extraits au même niveau
+    chunks, clip_chunks = leveled[:len(chunks)], dict(zip(clip_blocks, leveled[len(chunks):]))
+    pieces, cursor, clip_spans, pending = [], 0.0, {}, list(clip_blocks)
+
+    def put_clips(before_block: int | None) -> None:
+        nonlocal cursor
+        while pending and (before_block is None or pending[0] < before_block):
+            bi = pending.pop(0)
+            gap = int(config.SEG_PAUSE_BLOCK * SR) if pieces else 0
+            pieces.append(np.zeros(gap, dtype=np.float32))
+            start = cursor + gap / SR
+            pieces.append(_fade(clip_chunks[bi]))
+            cursor = start + clip_chunks[bi].size / SR
+            clip_spans[bi] = (round(start, 3), round(cursor, 3))
+
     for seg, chunk in zip(segs, chunks):
+        put_clips(seg.block)
         if seg.pause_before:
             pieces.append(np.zeros(int(seg.pause_before * SR), dtype=np.float32))
             cursor += int(seg.pause_before * SR) / SR
@@ -197,6 +232,11 @@ def build_voice(script: VideoScript, words: list[align.Word], bdir: Path, *, use
             w.end += seg.start
         pieces.append(_fade(chunk))
         cursor = seg.end
+    put_clips(None)
+    if clip_spans:
+        (bdir / "clip_spans.json").write_text(json.dumps({str(k): list(v) for k, v in clip_spans.items()}), encoding="utf-8")
+    else:
+        (bdir / "clip_spans.json").unlink(missing_ok=True)
     voice = bdir / "voice.wav"
     _write(voice, np.concatenate(pieces))
     (bdir / "voice_segments.json").write_text(json.dumps(
