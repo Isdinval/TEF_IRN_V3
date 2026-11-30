@@ -12,7 +12,7 @@ from .align import Word, block_spans, group_words, snap
 from .schema import STEPPED_CARDS, Card, VideoScript
 from .textutil import tokenize
 
-TRACK_ORDER = ["brand", "chapter", "card", "mascot", "overlay", "cta", "arrow", "subs"]   # ordre = z-index croissant
+TRACK_ORDER = ["brand", "chapter", "card", "mascot", "overlay", "hint", "cta", "arrow", "subs"]   # ordre = z-index croissant
 FRAME = 1.0 / config.FPS
 
 
@@ -147,7 +147,7 @@ def build_timeline(script: VideoScript, words: list[Word], audio_duration: float
     block_info = []
     # premier plan vivant (assemble.py) : instants des animations. Aucune à t=0 en Short (boucle sans raccord).
     motion = {"hop": [], "card_enter": [], "card_bump": [], "overlay_drop": []}
-    prev_card, prev_state = None, None
+    prev_card, prev_state, hint_done = None, None, False
     for bi, (block, (start, end)) in enumerate(zip(script.blocks, spans)):
         card_id = None
         if block.id in cards:
@@ -178,6 +178,11 @@ def build_timeline(script: VideoScript, words: list[Word], audio_duration: float
                                          block.visual_note, visible, focus, tag)
                 tracks["card"].append({"start": seg_start, "end": seg_end,
                                        "png": _save(img, layers_dir, "card", key)})
+        if block.id in cards and not hint_done and cards[block.id][1] == "plain" and cards[block.id][0].data.get("note"):
+            hint_done = True                                  # une seule fois, au début : rappel du son, puis il s'efface
+            note = str(cards[block.id][0].data["note"])
+            tracks["hint"].append({"start": start, "end": min(end, start + config.HINT_S),
+                                   "png": _save(layers.render_hint(note), layers_dir, "hint", note)})
         if block.overlay:
             tracks["overlay"].append({
                 "start": start, "end": end,

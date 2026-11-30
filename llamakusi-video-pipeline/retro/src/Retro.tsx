@@ -162,6 +162,27 @@ const spriteState = (si: number, lf: number, f: number, L: number) => {
 };
 
 
+// ---------- PLATEFORME : « scène néon » sous la mascotte (arête allumée sur chaque temps, tuiles qui suivent les basses) ----------
+const PW = 156, PH = 9;
+const Platform: React.FC<{f: number; S: ReturnType<typeof sig>; acc: C}> = ({S, acc}) => {
+  const x0 = MX - PW / 2, edge = mix(acc, [255, 255, 255], 0.35 + 0.5 * q(S.beat, 4)), cols = (c: C) => `rgb(${c.map(Math.round).join(',')})`;
+  return (
+    <g>
+      <rect x={x0 - 3} y={GROUND + 3} width={PW + 6} height={PH} fill="#05040b" />                      {/* ombre portée sous la dalle */}
+      <rect x={x0} y={GROUND - 3} width={PW} height={4} fill="#3a2f72" />                                {/* dessus */}
+      <rect x={x0} y={GROUND - 3} width={PW} height={1} fill={cols(mix(acc, [255, 255, 255], 0.55))} />    {/* arête avant du dessus */}
+      <rect x={x0} y={GROUND + 1} width={PW} height={PH - 2} fill="#1b1440" />                           {/* face avant */}
+      {Array.from({length: PW / 12}, (_, i) => {
+        const lvl = S.bands[Math.min(15, Math.floor(i * 16 / (PW / 12)))];                              // une tuile par bande de fréquences
+        return <rect key={i} x={x0 + i * 12 + 2} y={GROUND + 2} width={8} height={3} fill={cols(mix([42, 34, 92], acc, 0.25 + 0.75 * q(lvl, 4)))} />;
+      })}
+      <rect x={x0} y={GROUND + PH - 2} width={PW} height={1} fill={cols(edge)} />                        {/* néon du bas */}
+      <rect x={x0 - 3} y={GROUND - 3} width={3} height={PH + 1} fill="#2a2058" />
+      <rect x={x0 + PW} y={GROUND - 3} width={3} height={PH + 1} fill="#2a2058" />
+    </g>
+  );
+};
+
 export const Retro: React.FC<RetroProps> = (props) => {
   FT = props.features; GROUND = props.ground; FPB = FT.framesPerBeat; STATE_LEN = Math.round(FPB * 8); GLYPH_MIN_Y = props.glyphMinY;
   const f = useCurrentFrame(), sch = props.states;
@@ -177,7 +198,8 @@ export const Retro: React.FC<RetroProps> = (props) => {
      <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: `scale(4) translateX(${shake}px)`}}>
       <canvas ref={cv} width={W} height={H} style={{position: 'absolute', width: W, height: H, imageRendering: 'pixelated'}} />
       <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges">
-        {[0, 1, 2, 3, 4].map((r) => { const w = Math.round(sw * [0.55, 0.85, 1, 0.85, 0.55][r]); return <rect key={r} x={Math.round(MX - w / 2)} y={GROUND - 3 + r} width={w} height={1} fill="#06050c" />; })}
+        <Platform f={f} S={S} acc={acc} />
+        {[0, 1, 2, 3, 4].map((r) => { const w = Math.round(sw * [0.55, 0.85, 1, 0.85, 0.55][r]); return <rect key={r} x={Math.round(MX - w / 2)} y={GROUND - 2 + r} width={w} height={1} fill="#06050c" />; })}
         {s.k >= 8 && s.k < 12 && [-1, 1].map((d) => { const j = s.k - 8; return <rect key={d} x={MX + d * (16 + j * 5) - 2} y={GROUND - 5 - j} width={4 - (j > 1 ? 1 : 0)} height={3} fill="#8a84a8" />; })}
         {st.name === 'perplexe' && s.tp >= 27 && <Glyph g="?" x={MX + (Math.floor((s.tp - 27) / 24) % 2 ? -44 : 30)} y={headY - 6 - (Math.floor(f / 8) % 2)} s={2} c="#ffd76a" />}
         {st.name === 'reflechit' && s.tp >= 27 && [0, 1, 2].map((i) => i <= Math.floor(((s.tp - 27) % 48) / 12) ? <rect key={i} x={MX + 28 + i * 7} y={headY + 6 - i * 2} width={3} height={3} fill="#cfc9ff" /> : null)}

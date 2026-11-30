@@ -402,12 +402,21 @@ def render_question_card(data: dict, state: str, accent: str, tag: bool = True) 
                fill=rgb(COLORS["ink"] if is_correct else (COLORS["muted"] if dim else COLORS["ink2"])))
         y += (row_h + gap) * S
     img = _paste_card(tile, cw, h, label if tag else None)
-    if data.get("note") and state == "plain":        # rappel sous la carte (ex. « Active le son ») ; masqué à la réponse
-        bottom = LAYOUT["card_y"] + max(0, (LAYOUT["card_max_h"] - h) // 2) + h
-        ImageDraw.Draw(img).text((config.CONTENT_CX, bottom + 64), str(data["note"]).upper(), anchor="mm",
-                                 font=font("montserrat", 42, 900), fill=rgb(COLORS["gold"]))
     return img
 
+
+
+def render_hint(text: str) -> Image.Image:
+    """Rappel (ex. « Active le son ») : pastille dorée à l'emplacement du CTA, hors de la bande des sous-titres.
+    Le CTA n'apparaît qu'au dernier bloc ; ce rappel disparaît après HINT_S, les deux ne se superposent jamais."""
+    img = canvas()
+    left, top, tw, _ = _pill(img, LAYOUT["cta_cx"], LAYOUT["cta_cy"], "       " + text, "montserrat", 32, 900,
+                             COLORS["gold"], COLORS["ink"], _CTA_PAD_X, 18, LAYOUT["cta_max_w"], upper=True)
+    d, cy, x = ImageDraw.Draw(img), LAYOUT["cta_cy"], left + _CTA_PAD_X + 6      # haut-parleur dessiné à gauche du texte
+    g = rgb(COLORS["ink"])
+    d.polygon([(x, cy - 7), (x + 9, cy - 7), (x + 20, cy - 17), (x + 20, cy + 17), (x + 9, cy + 7), (x, cy + 7)], fill=g)
+    d.arc((x + 18, cy - 11, x + 36, cy + 11), -55, 55, fill=g, width=4)
+    return img
 
 
 def render_compare_card(data: dict, state: str, accent: str) -> Image.Image:

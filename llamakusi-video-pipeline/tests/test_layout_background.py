@@ -80,3 +80,20 @@ def test_loops_are_opt_in_and_card_has_glow(tmp_path, monkeypatch):
     assert full[0] < solid[0] and full[1] < solid[1]
     tagged = layers.render_question_card(q, "initial", "gold").getchannel("A").point(lambda v: 255 if v > 200 else 0).getbbox()
     assert tagged[1] < solid[1]                                                  # l'étiquette est une pastille opaque AU-DESSUS de la carte
+
+
+@needs_fonts
+def test_nothing_but_subtitles_is_drawn_in_the_subtitle_band():
+    """Les sous-titres sont prioritaires : aucune carte, étiquette ni rappel ne touche leur bande ; le rappel
+    « Active le son » reste sous la zone d'interface des plateformes."""
+    L = config.LAYOUT
+    top, bottom = L["subs_cy"] - L["subs_size"], L["subs_cy"] + L["subs_size"]
+    q = {"label": "Écoute, puis choisis", "note": "Active le son", "question": "Comment doit-on désormais prendre rendez-vous pour un passeport ?",
+         "choices": ["Directement au guichet", "Par téléphone", "Exclusivement en ligne", "Par courrier"], "correct": "C"}
+    cards = {st: layers.render_question_card(q, st, "indigo") for st in ("plain", "initial", "revealed")}
+    for name, img in cards.items():
+        a = np.array(img.getchannel("A"))
+        assert not a[top:bottom].any(), f"carte {name} déborde dans la bande des sous-titres"
+    hint = layers.render_hint("Active le son")
+    a = np.array(hint.getchannel("A"))
+    assert not a[top:bottom].any() and not a[config.SAFE_BOTTOM:].any()

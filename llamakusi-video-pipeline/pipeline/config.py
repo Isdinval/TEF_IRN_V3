@@ -124,7 +124,7 @@ PROFILES = {
             "overlay_cy": 300,       # badge d'accroche (centre vertical)
             "card_y": 390, "card_max_h": 640,
             "subs_cy": 1085, "subs_size": 70, "progress_y": 96,
-            "mascot_cx": 540, "mascot_bottom": 1580, "mascot_h": 380,   # centrée, sous les sous-titres
+            "mascot_cx": 540, "mascot_bottom": 1556, "mascot_h": 380,   # centrée, sous les sous-titres
             "cta_cx": 540, "cta_cy": 1630, "cta_max_w": 900,           # pill « Lien en bio »
         },
     },
@@ -146,6 +146,7 @@ BG_LOOP_S = 75.0             # fond des vidéos longues : boucle de 30 s répét
 W, H = 1080, 1920
 CONTENT_W = CONTENT_X0 = CONTENT_CX = SUBS_MAX_W = 0
 BG_LOW = (216, 384)
+HINT_S = 3.0                  # durée du rappel « Active le son » (piste hint)
 SAFE_BOTTOM = 0
 LAYOUT: dict = {}            # dict MUTÉ sur place (layers.py garde la même référence)
 ACTIVE_PROFILE = ""
