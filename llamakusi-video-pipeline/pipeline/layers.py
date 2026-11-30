@@ -302,7 +302,17 @@ def _card_base(w: int, h: int, accent: str, S: int) -> tuple[Image.Image, ImageD
     tile = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(tile)
     r = 52 * S                                      # rounded-3xl (à l'échelle du 1080 px)
-    d.rounded_rectangle((0, 0, w * S - 1, h * S - 1), radius=r, fill=rgb(config.ACCENT_BAR[accent]))
+    # liseré du haut : dégradé or → framboise (palette de la miniature), identique pour tous les produits
+    stops = [tuple(rgb(c)[:3]) for c in config.PROGRESS_COLORS]
+    bar = Image.new("RGBA", (w * S, h * S))
+    bd = ImageDraw.Draw(bar)
+    for x in range(w * S):
+        u = x / max(1, w * S - 1) * (len(stops) - 1)
+        i = min(int(u), len(stops) - 2)
+        bd.line((x, 0, x, h * S), fill=tuple(round(p + (q - p) * (u - i)) for p, q in zip(stops[i], stops[i + 1])) + (255,))
+    mask = Image.new("L", bar.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, w * S - 1, h * S - 1), radius=r, fill=255)
+    tile.paste(bar, (0, 0), mask)
     d.rounded_rectangle((0, 8 * S, w * S - 1, h * S - 1), radius=r, fill=rgb(COLORS["card"]))
     d.rounded_rectangle((0, 0, w * S - 1, h * S - 1), radius=r, outline=rgb(COLORS["gold"], 220), width=3 * S)
     return tile, d
@@ -382,7 +392,7 @@ def render_question_card(data: dict, state: str, accent: str, tag: bool = True) 
         d.ellipse((cx - 26 * S, cy - 26 * S, cx + 26 * S, cy + 26 * S),
                   fill=rgb(COLORS["gold"] if is_correct else COLORS["soft"]))
         d.text((cx, cy), letter, font=font("montserrat", 28 * S, 900), anchor="mm",
-               fill=rgb(COLORS["ink"] if is_correct else (COLORS["muted"] if dim else COLORS["ink2"])))
+               fill=rgb(COLORS["ink"] if is_correct else (COLORS["muted"] if dim else config.ACCENTS["indigo"])))
         size = 32
         avail = (x1 - (x0 + 92 * S) - 20 * S)
         while font("inter", size * S, 500).getlength(choice) > avail and size > 22:
