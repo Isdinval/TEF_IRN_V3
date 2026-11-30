@@ -162,6 +162,15 @@ def lint_script(script: VideoScript, publish: bool = False,
                 add("error", f"CTA parlé interdit en Short (bloc '{b.id}') : overlay texte uniquement")
 
         _lint_loop(script, add)
+        if script.quiz:
+            hook = script.blocks[0]
+            if script.quiz.kind == "co" and (not hook.clip or hook.voice.strip()):
+                add("warn", "quiz CO : l'extrait audio doit ouvrir le Short (hook = `clip`, sans voix d'introduction)")
+            if script.quiz.kind == "ce" and "blanc" not in hook.voice:
+                add("warn", "quiz CE : le hook doit lire la phrase à trous (lacune dite « blanc »), pas une introduction")
+            badge = (hook.overlay or "").lower()
+            if "tef irn" not in badge or "compréhension" not in badge:
+                add("warn", "quiz : badge jaune attendu « TEF IRN · niveau » + épreuve (lisible sans connaître la marque)")
 
         moods = [b.mascot for b in script.blocks]
         if moods != _PROGRESSION:

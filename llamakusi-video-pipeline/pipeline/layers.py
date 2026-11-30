@@ -180,17 +180,19 @@ def _pill(img: Image.Image, cx: int, cy: int, text: str, fnt_family: str, size: 
     text = text.upper() if upper else text
     while True:
         fnt = font(fnt_family, size, weight)
-        w = fnt.getlength(text, features=_features(fnt_family))
+        w = max(fnt.getlength(t, features=_features(fnt_family)) for t in text.split("\n"))
         if w + 2 * pad_x + reserve_right <= max_w or size <= 24:
             break
         size -= 4
     S = 3
-    tw, th = int(w + 2 * pad_x + reserve_right), int(size * 1.0 + 2 * pad_y)
+    lines = text.split("\n")                       # plusieurs lignes : « \n » dans le texte (badge Quiz)
+    tw, th = int(w + 2 * pad_x + reserve_right), int(size * len(lines) + 2 * pad_y)
     tile = Image.new("RGBA", (tw * S, th * S), (0, 0, 0, 0))
     td = ImageDraw.Draw(tile)
-    td.rounded_rectangle((0, 0, tw * S - 1, th * S - 1), radius=th * S // 2, fill=rgb(fill))
-    td.text(((pad_x + w / 2) * S, th * S / 2), text, font=font(fnt_family, size * S, weight),
-            fill=rgb(ink), anchor="mm", features=_features(fnt_family))
+    td.rounded_rectangle((0, 0, tw * S - 1, th * S - 1), radius=min(th * S // 2, 56 * S), fill=rgb(fill))
+    for i, line in enumerate(lines):
+        td.text(((pad_x + w / 2) * S, (th / 2 + (i - (len(lines) - 1) / 2) * size) * S), line,
+                font=font(fnt_family, size * S, weight), fill=rgb(ink), anchor="mm", features=_features(fnt_family))
     tile = tile.resize((tw, th), Image.LANCZOS)
     left, top = int(cx - tw / 2), int(cy - th / 2)
     img.alpha_composite(tile, (left, top))
@@ -200,8 +202,9 @@ def _pill(img: Image.Image, cx: int, cy: int, text: str, fnt_family: str, size: 
 def render_overlay(text: str) -> Image.Image:
     """Gros badge d'accroche (fond doré, texte sombre)."""
     img = canvas()
-    _pill(img, config.CONTENT_CX, LAYOUT["overlay_cy"], text, "cormorant", 104, 700,
-          COLORS["gold"], COLORS["ink"], 48, 26, config.CONTENT_W)
+    two = "\n" in text                              # badge Quiz sur 2 lignes (TEF IRN · niveau / épreuve)
+    _pill(img, config.CONTENT_CX, LAYOUT["overlay_cy"], text, "cormorant", 76 if two else 104, 700,
+          COLORS["gold"], COLORS["ink"], 48, 16 if two else 26, config.CONTENT_W)
     return img
 
 
@@ -386,7 +389,12 @@ def render_question_card(data: dict, state: str, accent: str) -> Image.Image:
                font=font("inter", size * S, 700 if is_correct else 500),
                fill=rgb(COLORS["ink"] if is_correct else (COLORS["muted"] if dim else COLORS["ink2"])))
         y += (row_h + gap) * S
-    return _paste_card(tile, cw, h)
+    img = _paste_card(tile, cw, h)
+    if data.get("note") and state == "plain":        # rappel sous la carte (ex. « Active le son ») ; masqué à la réponse
+        bottom = LAYOUT["card_y"] + max(0, (LAYOUT["card_max_h"] - h) // 2) + h
+        ImageDraw.Draw(img).text((config.CONTENT_CX, bottom + 64), str(data["note"]).upper(), anchor="mm",
+                                 font=font("montserrat", 42, 900), fill=rgb(COLORS["gold"]))
+    return img
 
 
 

@@ -8,6 +8,7 @@ accent: indigo
 title: 'TEF IRN compréhension orale B1 : tu comprends ?'
 thumbnail:
   text: Tu comprends *ça* ?
+  badge: B1
 publish:
   keyword: TEF IRN compréhension orale
   answer: 'Pourquoi le vol en provenance de Lisbonne est-il retardé ? Réponse : Des conditions météorologiques défavorables.'
@@ -32,13 +33,18 @@ quiz:
 cta_overlay: Lien en bio
 blocks:
 - id: hook
-  voice: 'Niveau B1 : tu comprends cette annonce ?'
+  clip: https://jksrmyyfllitrkarvgvk.supabase.co/storage/v1/object/public/co-audio/practice/5f38e09d-abd3-4325-a068-2f85fa58d53b.mp3
+  voice: ''
+  visual_note: L'extrait audio (19 s) démarre dès la 1re image.
   mascot: perplexe
-  overlay: B1
+  overlay: 'TEF IRN · B1
+
+    Compréhension orale'
   card:
     kind: question
     data:
-      label: TEF IRN · Compréhension orale B1
+      label: Écoute, puis choisis
+      note: Active le son
       question: Pourquoi le vol en provenance de Lisbonne est-il retardé ?
       choices:
       - Un problème technique
@@ -46,13 +52,12 @@ blocks:
       - Une grève du personnel
       - Un contrôle de sécurité renforcé
       correct: B
-  visual_note: Carte de question affichée dès la 1re image.
 - id: build
-  clip: https://jksrmyyfllitrkarvgvk.supabase.co/storage/v1/object/public/co-audio/practice/5f38e09d-abd3-4325-a068-2f85fa58d53b.mp3
-  voice: ''
-  visual_note: Extrait audio (19 s), sous-titres masqués.
+  voice: 'À toi de choisir : A, B, C ou D ?'
   mascot: reflechit
   card_from: hook
+  card_state: initial
+  visual_note: Même carte, sans le rappel sous la carte (place libre pour les sous-titres).
 - id: payoff
   voice: 'La réponse : Des conditions météorologiques défavorables. On l''entend : en raison de conditions météorologiques
     défavorables au décollage.'
@@ -63,7 +68,9 @@ blocks:
 - id: loop
   voice: Tu avais compris ? Réécoute encore une fois…
   mascot: heureux
-  overlay: B1
+  overlay: 'TEF IRN · B1
+
+    Compréhension orale'
   card_from: hook
   card_state: plain
   visual_note: Retour à la carte initiale.

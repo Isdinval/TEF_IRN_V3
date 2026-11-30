@@ -60,19 +60,28 @@ def _common(script_id: str, kind: str, level: str, title: str, keyword: str, ans
     return {
         "id": script_id, "format": "short", "status": "draft", "pillar": "G", "product": "tef_irn",
         "hook_formula": "in_medias_res", "accent": "indigo", "title": title,
-        "thumbnail": {"text": thumb},
+        "thumbnail": {"text": thumb, "badge": level},
         "publish": {"keyword": keyword, "answer": answer, "description": desc, "tags": tags, "hashtags": hashtags},
         "quiz": {"kind": kind, "question_id": q["id"], "scenario_id": scenario_id},
         "cta_overlay": "Lien en bio", "blocks": blocks, "claims": [],
     }
 
 
-def _blocks(hook: str, build: dict, payoff: str, loop: str, card: dict, level: str) -> list[dict]:
-    badge = f"{level}"
+CHOOSE = "À toi de choisir : A, B, C ou D ?"
+
+
+def _badge(epreuve: str, level: str) -> str:
+    """Badge jaune sur 2 lignes : « TEF IRN · niveau » puis l'épreuve (lisible sans connaître la marque)."""
+    return f"TEF IRN · {level}\nCompréhension {epreuve}"
+
+
+def _blocks(hook: dict, payoff: str, loop: str, card: dict, badge: str) -> list[dict]:
+    """Gabarit commun à toutes les épreuves : la question EST l'accroche (aucune introduction parlée), badge jaune
+    « épreuve · niveau », consigne écrite dans la carte, puis choix, réponse avec preuve, boucle sur la carte initiale."""
     return [
-        {"id": "hook", "voice": hook, "mascot": "perplexe", "overlay": badge, "card": {"kind": "question", "data": card},
-         "visual_note": "Carte de question affichée dès la 1re image."},
-        {"id": "build", **build, "mascot": "reflechit", "card_from": "hook"},
+        {"id": "hook", **hook, "mascot": "perplexe", "overlay": badge, "card": {"kind": "question", "data": card}},
+        {"id": "build", "voice": CHOOSE, "mascot": "reflechit", "card_from": "hook", "card_state": "initial",
+         "visual_note": "Même carte, sans le rappel sous la carte (place libre pour les sous-titres)."},
         {"id": "payoff", "voice": payoff, "mascot": "victorieux", "card_from": "hook", "card_state": "revealed",
          "visual_note": "Bonne réponse surlignée."},
         {"id": "loop", "voice": loop, "mascot": "heureux", "overlay": badge, "card_from": "hook", "card_state": "plain",
@@ -95,15 +104,14 @@ def build_co(question_id: str, script_id: str, max_clip: float = MAX_CLIP_S) -> 
     if secs > max_clip:
         raise RuntimeError(f"extrait de {secs:.1f}s > {max_clip:.0f}s")
     opts, letter = _options(q)
-    level, what = sc["level"], ("ce message" if sc["format"] == "repondeur" else "cette annonce")
+    level = sc["level"]
     answer_opt = opts["ABCD".index(letter)]
     expl = _short(q.get("explanation") or "")
     payoff = f"La réponse : {answer_opt}." + (f" On l'entend : {expl}" if expl else "")
-    card = {"label": f"TEF IRN · Compréhension orale {level}", "question": q["question"].strip(),
+    card = {"label": "Écoute, puis choisis", "note": "Active le son", "question": q["question"].strip(),
             "choices": opts, "correct": letter}
-    blocks = _blocks(f"Niveau {level} : tu comprends {what} ?",
-                     {"clip": clip, "voice": "", "visual_note": f"Extrait audio ({secs:.0f} s), sous-titres masqués."},
-                     payoff, "Tu avais compris ? Réécoute encore une fois…", card, level)
+    blocks = _blocks({"clip": clip, "voice": "", "visual_note": f"L'extrait audio ({secs:.0f} s) démarre dès la 1re image."},
+                     payoff, "Tu avais compris ? Réécoute encore une fois…", card, _badge("orale", level))
     d = _common(script_id, "co", level, f"TEF IRN compréhension orale {level} : tu comprends ?",
                 "TEF IRN compréhension orale", f"{q['question'].strip()} Réponse : {answer_opt}.",
                 f"Une vraie question de compréhension orale niveau {level} du TEF IRN : écoute l'extrait, choisis A, B, C ou D. "
@@ -152,11 +160,11 @@ def build_ce(question_id: str, script_id: str) -> dict:
     level = sc["level"]
     answer_opt = opts["ABCD".index(letter)]
     expl = _short(q.get("explanation") or "")
-    card = {"label": f"TEF IRN · Compréhension écrite {level}", "question": sentence, "choices": opts, "correct": letter}
-    blocks = _blocks(f"Niveau {level} : quel mot complète la phrase ?",
-                     {"voice": "Complète : " + sentence.replace("_____", "blanc"),
-                      "visual_note": "La phrase est lue, la lacune dite « blanc »."},
-                     f"La réponse : {answer_opt}. {expl}".strip(), "Tu avais trouvé ? Réessaie sans regarder…", card, level)
+    card = {"label": "Complète la phrase : quel mot manque ?", "question": sentence, "choices": opts, "correct": letter}
+    blocks = _blocks({"voice": sentence.replace("_____", "blanc"),
+                      "visual_note": "La phrase est lue dès la 1re image, la lacune dite « blanc »."},
+                     f"La réponse : {answer_opt}. {expl}".strip(), "Tu avais trouvé ? Relis la phrase…", card,
+                     _badge("écrite", level))
     return _common(script_id, "ce", level, f"TEF IRN compréhension écrite {level} : quel mot ?",
                    "TEF IRN compréhension écrite", f"« {sentence.replace('_____', answer_opt)} » : le mot juste est « {answer_opt} ».",
                    f"Une vraie question de compréhension écrite niveau {level} du TEF IRN : trouve le mot qui manque. "

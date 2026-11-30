@@ -64,3 +64,22 @@ def test_formule_de_hook_differente_du_short_precedent(tmp_path):
         (tmp_path / f"short-0{n}.yaml").write_text(f"hook_formula: {f}\n", encoding="utf-8")
     assert qs._hook_formula("short-03", tmp_path) == "curiosity_gap"
     assert qs._hook_formula("short-02", tmp_path) == "direct_promise"
+
+
+def _issues(script):
+    from pipeline.lint import lint_script
+    return [i.message for i in lint_script(script) if i.level in ("warn", "error")]
+
+
+def test_lint_quiz_co_exige_extrait_en_hook():
+    ok = _script()
+    ok.blocks[0].clip, ok.blocks[0].voice, ok.blocks[0].overlay = "http://x/a.mp3", "", "TEF IRN · B1\nCompréhension orale"
+    assert not [m for m in _issues(ok) if m.startswith("quiz")]
+    ok.blocks[0].voice = "Niveau B1 : tu comprends cette annonce ?"
+    assert any("extrait audio doit ouvrir" in m for m in _issues(ok))
+
+
+def test_lint_quiz_badge_epreuve_et_niveau():
+    s = _script()
+    s.blocks[0].clip, s.blocks[0].voice, s.blocks[0].overlay = "http://x/a.mp3", "", "B1"
+    assert any("badge jaune" in m for m in _issues(s))
