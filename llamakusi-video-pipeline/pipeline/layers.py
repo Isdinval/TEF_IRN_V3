@@ -243,7 +243,7 @@ def render_cta_arrow(phase: int, text: str) -> Image.Image:
 
 
 # --- titre de chapitre (vidéo longue) ---------------------------------------------------------
-def render_chapter(index: int, title: str) -> Image.Image:
+def render_chapter(index: int, title: str, day: bool = False) -> Image.Image:
     """En haut à DROITE (16:9) : « CHAPITRE n » en petit + titre ; aligné sur la marge droite = marge gauche du logo."""
     img = canvas()
     d = ImageDraw.Draw(img)
@@ -255,9 +255,9 @@ def render_chapter(index: int, title: str) -> Image.Image:
     label = f"CHAPITRE {index}"
     lf = font("montserrat", 20, 900)
     lw = sum(lf.getlength(c) for c in label) + 4 * (len(label) - 1)
-    _tracked(d, (right - lw, LAYOUT["brand_y"] - 44), label, lf, rgb(COLORS["gold"]), 4)
+    _tracked(d, (right - lw, LAYOUT["brand_y"] - 44), label, lf, rgb(config.ACCENTS["indigo"] if day else COLORS["gold"]), 4)
     d.text((right, LAYOUT["brand_y"]), title, font=font("cormorant", size, 700), anchor="rs", features=_features("cormorant"),
-           fill=rgb(COLORS["white"], 235))
+           fill=rgb(COLORS["ink"] if day else COLORS["white"], 235))
     return img
 
 

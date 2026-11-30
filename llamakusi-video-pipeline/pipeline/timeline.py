@@ -210,7 +210,7 @@ def build_timeline(script: VideoScript, words: list[Word], audio_duration: float
     if script.format == "long":
         for ch in chapters_mod.extract(script, block_info, total):
             tracks["chapter"].append({"start": ch.start, "end": ch.end, "png": _save(
-                layers.render_chapter(ch.index, ch.title), layers_dir, "chapter", f"{ch.index}|{ch.title}")})
+                layers.render_chapter(ch.index, ch.title, day), layers_dir, "chapter", f"{ch.index}|{ch.title}|{day}")})
 
     groups = group_words(words)
     for gi, group in enumerate(groups):

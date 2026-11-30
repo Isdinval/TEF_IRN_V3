@@ -1,6 +1,6 @@
 # retro — fond ville pixel art + mascotte animée, calés sur la musique
 
-Utilisé par `python cli.py build <id> --retro` (ou `RETRO=1` dans `.env` pour tous les Shorts). Un seul rendu Remotion
+Utilisé par `python cli.py build <id> --retro` (ou `RETRO=1` dans `.env` pour toutes les vidéos, Shorts et Longs). Un seul rendu Remotion
 produit le **fond** et la **mascotte** ; le pipeline dessine ensuite cartes, sous-titres, badge et CTA par-dessus.
 
 ## Installation (une fois)
@@ -23,11 +23,11 @@ Sur une machine sans accès à Chrome téléchargé : `RETRO_BROWSER=C:\chemin\c
   animation par paliers (pas d'interpolation), calée sur le tempo : danse « heureux », saut « victorieux », respiration à
   chaque temps, petites animations d'état (notes, cœur, « ? », étincelles). Un état par bloc du script.
 - **Décor par état** : heureux = fenêtres chaudes · perplexe = pluie · réfléchit = brume dense · victorieux = feux d'artifice.
-- La hauteur, la position et la zone des sous-titres viennent du profil `short` de `pipeline/config.py` (`mascot_h`, `mascot_bottom`, `subs_cy`).
+- La hauteur, la position et la zone des sous-titres viennent du profil actif (`short` ou `long`) de `pipeline/config.py` (`mascot_h`, `mascot_bottom`, `subs_cy`).
 
 ## Limites
 
-- Format Short (9:16) seulement. Le grain/bloom final est désactivé en mode retro (il rendrait le pixel flou).
+- Short (9:16, scène 270×480 ×4) et Long (16:9, scène 480×270 ×4 : mascotte et îlot à droite, `mascot_cx` du profil, îlot remonté de `LONG_RAISE` px pour rester au-dessus du CTA). Long : rendu h264 direct (un ProRes de plusieurs minutes pèserait des dizaines de Go) ; compter ≈ 7 s de rendu par seconde de vidéo (un long de 5 min ≈ 35 min). Le grain/bloom final est désactivé en mode retro (il rendrait le pixel flou).
 - Le rendu prend ~2 min pour 25 s de vidéo (résultat mis en cache dans `build/<id>/retro_bg.mp4`).
 
 ## Thème jour / nuit, calme, miniatures

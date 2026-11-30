@@ -240,8 +240,8 @@ FRONT_FX = env("FRONT_FX", "1") == "1"       # poussières/bokehs flous qui pass
 RETRO_REACT = 0.6                       # réactivité du fond à la musique (1 = pleine ; calmée pour ne pas gêner la lecture)
 RETRO_DAY_PILLARS = ("B", "C")      # piliers au fond « jour » (ciel crème, plus sérieux : actu réglementaire, méthode) ; les quiz restent de nuit
 def retro_day(pillar: str, fmt: str = "short") -> bool:
-    """Fond « jour » pour ce pilier ? (seulement en mode retro et en Short)"""
-    return RETRO and fmt == "short" and pillar in RETRO_DAY_PILLARS
+    """Fond « jour » pour ce pilier ? (en mode retro, Short comme Long ; `fmt` gardé pour les appelants)"""
+    return RETRO and pillar in RETRO_DAY_PILLARS
 
 
 RETRO = env("RETRO", "0") == "1"           # fond ville pixel art + mascotte animée sur la musique pour tous les Shorts (retro/, pipeline/retro.py)

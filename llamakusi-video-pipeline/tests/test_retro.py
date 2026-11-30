@@ -53,11 +53,11 @@ def test_concat_list_splits_long_still_images_into_one_second_slices(tmp_path):
     assert len(durations) == 11 and max(durations) <= 1.1 and abs(sum(durations) - 11.4) < 1e-3   # sinon ffmpeg bufferise tout d'un coup
 
 
-def test_day_theme_only_for_serious_pillars_in_retro_short(monkeypatch):
+def test_day_theme_only_for_serious_pillars_in_retro(monkeypatch):
     monkeypatch.setattr(config, "RETRO", True)
     assert config.retro_day("B") and config.retro_day("C")
     assert not config.retro_day("A") and not config.retro_day("D")
-    assert not config.retro_day("B", "long")                                  # long : pas encore de version retro
+    assert config.retro_day("B", "long")                                      # Long comme Short
     monkeypatch.setattr(config, "RETRO", False)
     assert not config.retro_day("B")
 
@@ -72,3 +72,16 @@ def test_thumbnail_follows_video_theme():
         assert thumbnail._day(day) and not thumbnail._day(night)
     finally:
         config.RETRO = False
+
+
+def test_chapter_title_is_dark_on_day_theme():
+    from pipeline import layers
+    config.use_profile("long")
+    try:
+        def ink_px(img):
+            a = np.array(img)
+            return int(((a[..., 3] > 200) & (a[..., :3].sum(-1) < 200)).sum())
+        assert ink_px(layers.render_chapter(1, "Titre", True)) > 0
+        assert ink_px(layers.render_chapter(1, "Titre", False)) == 0
+    finally:
+        config.use_profile("short")

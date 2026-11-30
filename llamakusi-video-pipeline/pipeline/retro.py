@@ -27,6 +27,7 @@ CACHE_DIR = config.BUILD_DIR / "_retro"
 OUTLINE = (18, 14, 28)
 NCOLORS = 160
 N_BANDS = 16
+LONG_RAISE = 60        # Long : l'îlot remonte de 60 px pour que sa base reste au-dessus du CTA (cta_cy 960)
 
 
 # --- 1. sprites ---------------------------------------------------------------------------------
@@ -191,18 +192,19 @@ def _npx() -> str:
 
 
 def render(build_dir: Path, tl: dict, music: Path, theme: str = "night", log=print) -> Path:
-    """Retourne `build_dir/retro_bg.mp4` (1080×1920, durée de la vidéo) : fond + mascotte, sans cartes ni sous-titres.
+    """Retourne `build_dir/retro_bg.mp4` (1080×1920 en Short, 1920×1080 en Long ; durée de la vidéo) : fond + mascotte, sans cartes ni sous-titres.
     `theme` : « night » (quiz) ou « day » (piliers de config.RETRO_DAY_PILLARS)."""
-    if config.ACTIVE_PROFILE != "short":
-        raise RuntimeError("--retro : réservé au format Short (9:16) pour l'instant")
     npx = _npx()
+    land = config.ACTIVE_PROFILE == "long"
     fps, total = config.FPS, tl["duration"]
     n = round(total * fps)
     feat = tile_features(analyze_music(music, fps), n)
     sprite_dir, sizes = ensure_sprites()
+    lay = config.LAYOUT
     props = {"features": feat, "states": states_from_timeline(tl, fps), "sizes": sizes,
-             "spriteDir": f"sprites/{sprite_dir.name}", "ground": config.LAYOUT["mascot_bottom"] // 4,
-             "mascotH": config.LAYOUT["mascot_h"], "glyphMinY": (config.LAYOUT["subs_cy"] + 60) // 4,
+             "spriteDir": f"sprites/{sprite_dir.name}", "ground": (lay["mascot_bottom"] - (LONG_RAISE if land else 0)) // 4,
+             "mascotH": lay["mascot_h"], "glyphMinY": 0 if land else (lay["subs_cy"] + 60) // 4,
+             "w": 480 if land else 270, "h": 270 if land else 480, "mx": lay["mascot_cx"] // 4,
              "theme": theme, "react": config.RETRO_REACT}
     code = "".join((RETRO_DIR / "src" / f).read_text(encoding="utf-8") for f in ("Retro.tsx", "Root.tsx"))
     sig = hashlib.sha1((json.dumps(props, sort_keys=True) + code).encode()).hexdigest()
@@ -213,16 +215,18 @@ def render(build_dir: Path, tl: dict, music: Path, theme: str = "night", log=pri
     props_file, master = build_dir / "retro_props.json", build_dir / "retro_master.mov"
     props_file.write_text(json.dumps(props), encoding="utf-8")
     log(f"[retro] rendu Remotion ({total:.0f} s, ~2 min pour 25 s)…")
-    cmd = [npx, "remotion", "render", "src/index.ts", "Retro", str(master.resolve()), "--codec=prores", "--prores-profile=hq",
+    codec = ["--codec=h264", "--crf=6"] if land else ["--codec=prores", "--prores-profile=hq"]   # Long : h264 direct (un ProRes de plusieurs minutes pèse des dizaines de Go)
+    cmd = [npx, "remotion", "render", "src/index.ts", "Retro", str((out if land else master).resolve()), *codec,
            f"--props={props_file.resolve()}", "--log=error"]
     if browser := os.environ.get("RETRO_BROWSER"):
         cmd.append(f"--browser-executable={browser}")
     proc = subprocess.run(cmd, cwd=RETRO_DIR, capture_output=True, text=True)
     if proc.returncode != 0:
         raise RuntimeError(f"rendu Remotion échoué :\n{(proc.stdout + proc.stderr)[-1500:]}")
-    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(master), "-c:v", "libx264", "-crf", "6", "-preset", "veryfast",
-         "-pix_fmt", "yuv420p", "-r", str(fps), str(out)])
-    master.unlink(missing_ok=True)
+    if not land:
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(master), "-c:v", "libx264", "-crf", "6", "-preset", "veryfast",
+             "-pix_fmt", "yuv420p", "-r", str(fps), str(out)])
+        master.unlink(missing_ok=True)
     marker.write_text(sig)
     return out
 
@@ -230,8 +234,8 @@ def render(build_dir: Path, tl: dict, music: Path, theme: str = "night", log=pri
 # --- miniatures ---------------------------------------------------------------------------------
 def thumb_background(script_id: str, w: int, h: int, theme: str = "night") -> Image.Image:
     """Fond seul (ville de nuit ou de jour comme la vidéo, accent or) pour les miniatures : une image d'un 1er temps de mesure du morceau, choisie
-    d'après l'id du script (≈ 8 variantes), rendue une fois puis mise en cache. Portrait = tel quel ; paysage = bande
-    centrée sur l'horizon, agrandie sans lissage (le pixel art reste net)."""
+    d'après l'id du script (≈ 8 variantes), rendue une fois puis mise en cache. Portrait = tel quel ; paysage (Long) =
+    rendu natif 480×270 (→ 1920×1080) puis réduit à la taille de la miniature ; Short en paysage = bande centrée sur l'horizon."""
     import zlib
     npx = _npx()
     music = config.find_music()
@@ -243,9 +247,11 @@ def thumb_background(script_id: str, w: int, h: int, theme: str = "night") -> Im
     else:
         one = {"bands": [[0.5] * N_BANDS], "bass": [0.5], "mid": [0.4], "high": [0.3], "beatAge": [0], "barAge": [0]}
     one.update(frames=1, framesPerBeat=19.5, barIdx=[3])
-    ground = 385
+    land = w > h
+    ground = 210 if land else 385
     props = {"features": one, "states": [{"f0": 0, "name": "neutre"}], "sizes": {}, "spriteDir": "", "ground": ground, "mascotH": 0,
-             "glyphMinY": 0, "theme": theme, "react": 1.0, "bgOnly": True, "accent": [224, 185, 85]}
+             "glyphMinY": 0, "theme": theme, "react": 1.0, "bgOnly": True, "accent": [224, 185, 85],
+             "w": 480 if land else 270, "h": 270 if land else 480, "mx": 390 if land else 135}
     code = (RETRO_DIR / "src" / "Retro.tsx").read_text(encoding="utf-8")
     key = hashlib.sha1((json.dumps(props, sort_keys=True) + code).encode()).hexdigest()[:16]
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -260,6 +266,8 @@ def thumb_background(script_id: str, w: int, h: int, theme: str = "night") -> Im
         if proc.returncode != 0:
             raise RuntimeError(f"fond de miniature (Remotion) échoué :\n{(proc.stdout + proc.stderr)[-1500:]}")
     base = Image.open(png).convert("RGB")
+    if land:
+        return base.resize((w, h), Image.LANCZOS) if (w, h) != base.size else base
     if (w, h) != base.size:
         ch = round(base.width * h / w)
         top = max(0, min(base.height - ch, ground * 4 + 100 - ch))
