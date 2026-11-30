@@ -1,0 +1,70 @@
+id: short-16
+format: short
+status: draft
+pillar: G
+product: tef_irn
+hook_formula: direct_promise
+accent: indigo
+title: 'TEF IRN compréhension orale B1 : tu comprends ?'
+thumbnail:
+  text: Tu comprends *ça* ?
+publish:
+  keyword: TEF IRN compréhension orale
+  answer: 'Comment doit-on désormais prendre rendez-vous pour un passeport ? Réponse : Exclusivement en ligne.'
+  description: 'Une vraie question de compréhension orale niveau B1 du TEF IRN : écoute l''extrait, choisis A, B, C ou D.
+    Les autres questions de ce sujet sont sur LlamaKusi.'
+  tags:
+  - TEF IRN compréhension orale
+  - compréhension orale B1
+  - TEF IRN
+  - TEF IRN B1
+  - test de français
+  - écouter le français
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ComprehensionOrale
+  - ApprendreLeFrancais
+quiz:
+  kind: co
+  question_id: 50446c70-505b-4797-9da7-0b6dcba8347d
+  scenario_id: 964c403a-28e0-4bd2-9065-2051cb0c3d60
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: 'Niveau B1 : tu comprends cette annonce ?'
+  mascot: perplexe
+  overlay: B1
+  card:
+    kind: question
+    data:
+      label: TEF IRN · Compréhension orale B1
+      question: Comment doit-on désormais prendre rendez-vous pour un passeport ?
+      choices:
+      - Directement au guichet
+      - Par téléphone uniquement
+      - Exclusivement en ligne
+      - Par courrier postal
+      correct: C
+  visual_note: Carte de question affichée dès la 1re image.
+- id: build
+  clip: https://jksrmyyfllitrkarvgvk.supabase.co/storage/v1/object/public/co-audio/practice/2f21e03d-6f67-4b1a-a0de-7525553caa1e.mp3
+  voice: ''
+  visual_note: Extrait audio (21 s), sous-titres masqués.
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: 'La réponse : Exclusivement en ligne. On l''entend : la prise de rendez-vous pour les demandes de passeport se fait
+    exclusivement en ligne.'
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+  visual_note: Bonne réponse surlignée.
+- id: loop
+  voice: Tu avais compris ? Réécoute encore une fois…
+  mascot: heureux
+  overlay: B1
+  card_from: hook
+  card_state: plain
+  visual_note: Retour à la carte initiale.
+claims: []

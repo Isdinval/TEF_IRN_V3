@@ -1,0 +1,69 @@
+id: short-18
+format: short
+status: draft
+pillar: G
+product: tef_irn
+hook_formula: direct_promise
+accent: indigo
+title: 'TEF IRN compréhension écrite B1 : quel mot ?'
+thumbnail:
+  text: Quel *mot* manque ?
+publish:
+  keyword: TEF IRN compréhension écrite
+  answer: '« Il est ensuite utile de séparer les dépenses obligatoires, dont le loyer et les factures font partie… » : le
+    mot juste est « dont ».'
+  description: 'Une vraie question de compréhension écrite niveau B1 du TEF IRN : trouve le mot qui manque. Le texte complet
+    et les autres questions sont sur LlamaKusi.'
+  tags:
+  - TEF IRN compréhension écrite
+  - compréhension écrite B1
+  - TEF IRN
+  - TEF IRN B1
+  - test de français
+  - grammaire française
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ComprehensionEcrite
+  - ApprendreLeFrancais
+quiz:
+  kind: ce
+  question_id: 2651fb62-9df3-4123-9f1b-e1f69283e178
+  scenario_id: f8dad907-dc7d-4f1c-acf7-c99606bdeb57
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: 'Niveau B1 : quel mot complète la phrase ?'
+  mascot: perplexe
+  overlay: B1
+  card:
+    kind: question
+    data:
+      label: TEF IRN · Compréhension écrite B1
+      question: Il est ensuite utile de séparer les dépenses obligatoires, _____ le loyer et les factures font partie…
+      choices:
+      - que
+      - dont
+      - où
+      - qui
+      correct: B
+  visual_note: Carte de question affichée dès la 1re image.
+- id: build
+  voice: 'Complète : Il est ensuite utile de séparer les dépenses obligatoires, blanc le loyer et les factures font partie…'
+  visual_note: La phrase est lue, la lacune dite « blanc ».
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: 'La réponse : dont. On dit faire partie de : le pronom dont remplace de + les dépenses obligatoires.'
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+  visual_note: Bonne réponse surlignée.
+- id: loop
+  voice: Tu avais trouvé ? Réessaie sans regarder…
+  mascot: heureux
+  overlay: B1
+  card_from: hook
+  card_state: plain
+  visual_note: Retour à la carte initiale.
+claims: []

@@ -1,0 +1,68 @@
+id: short-19
+format: short
+status: draft
+pillar: G
+product: tef_irn
+hook_formula: curiosity_gap
+accent: indigo
+title: 'TEF IRN compréhension écrite B1 : quel mot ?'
+thumbnail:
+  text: Quel *mot* manque ?
+publish:
+  keyword: TEF IRN compréhension écrite
+  answer: '« Monter les escaliers au lieu de prendre l''ascenseur… » : le mot juste est « au lieu ».'
+  description: 'Une vraie question de compréhension écrite niveau B1 du TEF IRN : trouve le mot qui manque. Le texte complet
+    et les autres questions sont sur LlamaKusi.'
+  tags:
+  - TEF IRN compréhension écrite
+  - compréhension écrite B1
+  - TEF IRN
+  - TEF IRN B1
+  - test de français
+  - grammaire française
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ComprehensionEcrite
+  - ApprendreLeFrancais
+quiz:
+  kind: ce
+  question_id: c3d32e61-2d2d-4273-8992-b9d633204c8b
+  scenario_id: ec662daa-eea8-4bb2-8217-dea98f18826c
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: 'Niveau B1 : quel mot complète la phrase ?'
+  mascot: perplexe
+  overlay: B1
+  card:
+    kind: question
+    data:
+      label: TEF IRN · Compréhension écrite B1
+      question: Monter les escaliers _____ de prendre l'ascenseur…
+      choices:
+      - à cause
+      - à force
+      - au lieu
+      - à côté
+      correct: C
+  visual_note: Carte de question affichée dès la 1re image.
+- id: build
+  voice: 'Complète : Monter les escaliers blanc de prendre l''ascenseur…'
+  visual_note: La phrase est lue, la lacune dite « blanc ».
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: 'La réponse : au lieu. Au lieu de prendre l''ascenseur exprime une alternative : on monte à pied à la place.'
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+  visual_note: Bonne réponse surlignée.
+- id: loop
+  voice: Tu avais trouvé ? Réessaie sans regarder…
+  mascot: heureux
+  overlay: B1
+  card_from: hook
+  card_state: plain
+  visual_note: Retour à la carte initiale.
+claims: []
