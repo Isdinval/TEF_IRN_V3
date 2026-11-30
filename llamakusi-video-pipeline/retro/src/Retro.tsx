@@ -162,23 +162,67 @@ const spriteState = (si: number, lf: number, f: number, L: number) => {
 };
 
 
-// ---------- PLATEFORME : « scène néon » sous la mascotte (arête allumée sur chaque temps, tuiles qui suivent les basses) ----------
-const PW = 156, PH = 9;
-const Platform: React.FC<{f: number; S: ReturnType<typeof sig>; acc: C}> = ({S, acc}) => {
-  const x0 = MX - PW / 2, edge = mix(acc, [255, 255, 255], 0.35 + 0.5 * q(S.beat, 4)), cols = (c: C) => `rgb(${c.map(Math.round).join(',')})`;
+// ---------- ÎLOT ANDIN FLOTTANT sous la mascotte : roche en strates, terrasses de pierre, herbe, escalier, arbre, lucioles ----------
+const col = (c: C) => `rgb(${c.map(Math.round).join(',')})`;
+const hw = (rx: number, ry: number, dy: number) => Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2)));
+const Ell: React.FC<{cx: number; cy: number; rx: number; ry: number; fill: C}> = ({cx, cy, rx, ry, fill}) => (
+  <>{Array.from({length: 2 * ry + 1}, (_, i) => { const dy = i - ry, w = hw(rx, ry, dy); return <rect key={i} x={cx - w} y={cy + dy} width={2 * w} height={1} fill={col(fill)} />; })}</>
+);
+const Ring: React.FC<{cx: number; cy: number; rx: number; ry: number; fill: C}> = ({cx, cy, rx, ry, fill}) => (
+  <>{Array.from({length: 2 * ry + 1}, (_, i) => {
+    const dy = i - ry, w = hw(rx, ry, dy), inner = Math.abs(dy) === ry ? 0 : hw(rx, ry, dy > 0 ? dy - 1 : dy + 1) - 1;
+    return <g key={i}><rect x={cx - w} y={cy + dy} width={Math.max(1, w - inner)} height={1} fill={col(fill)} /><rect x={cx + inner} y={cy + dy} width={Math.max(1, w - inner)} height={1} fill={col(fill)} /></g>;
+  })}</>
+);
+// cylindre : flancs en 4 bandes de lumière (gauche claire → droite sombre), dessus, anneau
+const Cyl: React.FC<{cx: number; cy: number; rx: number; ry: number; h: number; side: C[]; top: C; ring?: C}> = ({cx, cy, rx, ry, h, side, top, ring}) => (
+  <>
+    {Array.from({length: h + 1}, (_, yy) => Array.from({length: 2 * ry + 1}, (_, i) => {
+      if (yy < h && i < ry) return null; const dy = i - ry, w = hw(rx, ry, dy), y = cy + yy + dy, cuts = [-w, -w * 0.45, w * 0.05, w * 0.55, w];
+      return side.map((c, k) => <rect key={`${yy}-${i}-${k}`} x={Math.round(cx + cuts[k])} y={y} width={Math.round(cuts[k + 1] - cuts[k])} height={1} fill={col(c)} />);
+    }))}
+    <Ell cx={cx} cy={cy} rx={rx} ry={ry} fill={top} />
+    {ring && <Ring cx={cx} cy={cy} rx={rx} ry={ry} fill={ring} />}
+  </>
+);
+
+const STONE: C[] = [[184, 160, 146], [156, 132, 122], [122, 100, 100], [90, 74, 84]];
+const GOLD: C = [224, 185, 85], FRAMB: C = [166, 61, 99];
+const Island: React.FC<{f: number; S: ReturnType<typeof sig>}> = ({f, S}) => {
+  const g = GROUND, cx = MX, bob = Math.round(Math.sin(f / 15) * 1.2), beat = q(S.beat, 4), px: React.JSX.Element[] = [];
+  const rock = (x: number, w: number, yy: number): C => { const l = x < -w * 0.35 ? 0 : x < w * 0.3 ? 1 : 2; const t = [[130, 106, 114], [100, 80, 94], [68, 54, 80]][l]; return (yy % 3 === 0 ? t.map((v) => v * 0.86) : t) as C; };
+  for (let yy = 0; yy < 9; yy++) {                                              // roche : strates, éclats tramés, bas déchiqueté
+    const w = Math.round(68 - yy * 3.6 + (hash(yy * 3.1) - 0.5) * 3);
+    for (let x = -w; x < w; x++) { if (yy > 5 && hash(x * 1.7 + yy) > 1 - (yy - 5) * 0.2) continue; const sp = (x + yy * 2) % 5 === 0 && hash(x + yy * 9) > 0.45;
+      px.push(<rect key={`r${yy}-${x}`} x={cx + x} y={g + 6 + yy} width={1} height={1} fill={col(sp ? rock(x, w, yy + 1).map((v) => v * 1.25) as C : rock(x, w, yy))} />); }
+  }
+  [-46, -22, 8, 34, 52].forEach((x, i) => { const len = 3 + Math.floor(hash(i * 4.4) * 3), sw = Math.round(Math.sin(f / 11 + i)) * (len > 4 ? 1 : 0);   // racines qui pendent (≤ g+14)
+    for (let k = 0; k < len; k++) px.push(<rect key={`t${i}-${k}`} x={cx + x + (k > 2 ? sw : 0)} y={g + 13 + k - (i % 2)} width={1} height={1} fill={col(k === len - 1 ? [136, 168, 104] : [92, 66, 68])} />); });
+  px.push(<rect key="cry" x={cx + 20} y={g + 9} width={2} height={3} fill={col(mix(GOLD, [255, 255, 255], 0.2 + 0.6 * beat))} />);   // cristal doré dans la roche
   return (
-    <g>
-      <rect x={x0 - 3} y={GROUND + 3} width={PW + 6} height={PH} fill="#05040b" />                      {/* ombre portée sous la dalle */}
-      <rect x={x0} y={GROUND - 3} width={PW} height={4} fill="#3a2f72" />                                {/* dessus */}
-      <rect x={x0} y={GROUND - 3} width={PW} height={1} fill={cols(mix(acc, [255, 255, 255], 0.55))} />    {/* arête avant du dessus */}
-      <rect x={x0} y={GROUND + 1} width={PW} height={PH - 2} fill="#1b1440" />                           {/* face avant */}
-      {Array.from({length: PW / 12}, (_, i) => {
-        const lvl = S.bands[Math.min(15, Math.floor(i * 16 / (PW / 12)))];                              // une tuile par bande de fréquences
-        return <rect key={i} x={x0 + i * 12 + 2} y={GROUND + 2} width={8} height={3} fill={cols(mix([42, 34, 92], acc, 0.25 + 0.75 * q(lvl, 4)))} />;
-      })}
-      <rect x={x0} y={GROUND + PH - 2} width={PW} height={1} fill={cols(edge)} />                        {/* néon du bas */}
-      <rect x={x0 - 3} y={GROUND - 3} width={3} height={PH + 1} fill="#2a2058" />
-      <rect x={x0 + PW} y={GROUND - 3} width={3} height={PH + 1} fill="#2a2058" />
+    <g transform={`translate(0 ${bob})`}>
+      {px}
+      <Ell cx={cx} cy={g - 1} rx={70} ry={8} fill={[52, 112, 90]} />            {/* épaisseur de l'herbe (lèvre sombre) */}
+      <Ell cx={cx} cy={g - 2} rx={70} ry={8} fill={[92, 168, 126]} />
+      <Ring cx={cx} cy={g - 2} rx={70} ry={8} fill={[150, 214, 160]} />
+      <Cyl cx={cx} cy={g - 7} rx={50} ry={6} h={3} side={STONE} top={[218, 194, 166]} ring={mix([236, 214, 178], GOLD, 0.3 + 0.6 * beat)} />
+      <Cyl cx={cx} cy={g - 12} rx={32} ry={4} h={2} side={STONE} top={[232, 210, 178]} ring={mix([240, 222, 190], GOLD, 0.3 + 0.6 * beat)} />
+      {[0, 1, 2].map((i) => <rect key={`st${i}`} x={cx - 66 + i * 4} y={g - 1 + i} width={8 - i * 2 + 4} height={1 + (i === 2 ? 1 : 0)} fill={col(STONE[i])} />)}   {/* escalier */}
+      <rect x={cx + 55} y={g - 8} width={2} height={5} fill="#6a4a3a" />                                              {/* arbre andin (queñua) */}
+      {[[0, 3], [-1, 5], [-2, 7], [-3, 9]].map(([o, w], k) => <rect key={`tr${k}`} x={cx + 56 + o - (w >> 1) + 1} y={g - 20 + k * 3} width={w} height={3} fill={col(k % 2 ? [78, 150, 112] : [104, 178, 128])} />)}
+      {[[-58, 0, 0], [-40, 4, 1], [44, 2, 0], [62, 3, 1], [30, 5, 1], [-26, 6, 0], [18, 2, 0]].map(([x, y, k], i) => <g key={`fl${i}`}><rect x={cx + x} y={g + y - 3} width={1} height={2} fill="#78c486" /><rect x={cx + x - (k ? 0 : 0)} y={g + y - 4} width={2} height={1} fill={col(k ? mix(FRAMB, [255, 255, 255], beat * 0.5) : mix(GOLD, [255, 255, 255], beat * 0.5))} /></g>)}
+      {[0, 1, 2, 3, 4].map((i) => { const t = (f * (0.35 + hash(i) * 0.3) + hash(i + 7) * 90) % 90, a = 1 - t / 90; return a > 0.15 && <rect key={`ff${i}`} x={Math.round(cx - 74 + hash(i + 3) * 148 + Math.sin(t / 7 + i) * 4)} y={Math.round(g - 4 - t * 0.34)} width={1} height={1} fill={col(mix([40, 34, 90], [255, 236, 160], a))} />; })}
+    </g>
+  );
+};
+// herbes et fleurs devant la mascotte : cachent le bas coupé net des poses en buste et la posent sur l'îlot
+const IslandFront: React.FC<{f: number; S: ReturnType<typeof sig>}> = ({f, S}) => {
+  const g = GROUND, bob = Math.round(Math.sin(f / 15) * 1.2), beat = q(S.beat, 4);
+  return (
+    <g transform={`translate(0 ${bob})`}>
+      {Array.from({length: 23}, (_, i) => { const x = MX - 33 + i * 3, h = 2 + Math.floor(hash(i * 2.3) * 3), sw = Math.round(Math.sin(f / 9 + i)) * (h > 3 ? 1 : 0);
+        return <g key={i}><rect x={x} y={g - h + 1} width={1} height={h} fill={col(i % 3 ? [104, 184, 132] : [64, 134, 100])} /><rect x={x + sw} y={g - h} width={1} height={1} fill={col([150, 214, 160])} /></g>; })}
+      {[-24, -6, 15, 27].map((x, i) => <rect key={i} x={MX + x} y={g - 4} width={2} height={2} fill={col(i % 2 ? mix(FRAMB, [255, 255, 255], beat * 0.5) : mix(GOLD, [255, 255, 255], beat * 0.5))} />)}
     </g>
   );
 };
@@ -198,8 +242,8 @@ export const Retro: React.FC<RetroProps> = (props) => {
      <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: `scale(4) translateX(${shake}px)`}}>
       <canvas ref={cv} width={W} height={H} style={{position: 'absolute', width: W, height: H, imageRendering: 'pixelated'}} />
       <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges">
-        <Platform f={f} S={S} acc={acc} />
-        {[0, 1, 2, 3, 4].map((r) => { const w = Math.round(sw * [0.55, 0.85, 1, 0.85, 0.55][r]); return <rect key={r} x={Math.round(MX - w / 2)} y={GROUND - 2 + r} width={w} height={1} fill="#06050c" />; })}
+        <Island f={f} S={S} />
+        {[0, 1, 2, 3, 4].map((r) => { const w = Math.round(sw * [0.55, 0.85, 1, 0.85, 0.55][r]); return <rect key={r} x={Math.round(MX - w / 2)} y={GROUND - 2 + r} width={w} height={1} fill="#1d4a3a" opacity={0.75} />; })}
         {s.k >= 8 && s.k < 12 && [-1, 1].map((d) => { const j = s.k - 8; return <rect key={d} x={MX + d * (16 + j * 5) - 2} y={GROUND - 5 - j} width={4 - (j > 1 ? 1 : 0)} height={3} fill="#8a84a8" />; })}
         {st.name === 'perplexe' && s.tp >= 27 && <Glyph g="?" x={MX + (Math.floor((s.tp - 27) / 24) % 2 ? -44 : 30)} y={headY - 6 - (Math.floor(f / 8) % 2)} s={2} c="#ffd76a" />}
         {st.name === 'reflechit' && s.tp >= 27 && [0, 1, 2].map((i) => i <= Math.floor(((s.tp - 27) % 48) / 12) ? <rect key={i} x={MX + 28 + i * 7} y={headY + 6 - i * 2} width={3} height={3} fill="#cfc9ff" /> : null)}
@@ -218,6 +262,7 @@ export const Retro: React.FC<RetroProps> = (props) => {
         style={{position: 'absolute', left: MX, bottom: H - GROUND + 1 - s.dy, width: sz[0] / 4, height: sz[1] / 4, transform: `translateX(calc(-50% + ${s.dx}px))`, imageRendering: 'pixelated',
           clipPath: f < 12 ? `inset(${100 - Math.min(100, (Math.floor(f / 2) + 1) * 17)}% 0 0 0)` : undefined,   // apparition par paliers
           filter: `drop-shadow(0.5px 0 0 rgba(${acc.join(',')},${rimA})) drop-shadow(-0.5px 0 0 rgba(${acc.join(',')},${rimA})) brightness(${1 + 0.1 * q(S.beat, 3)})`}} />
+      <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges"><IslandFront f={f} S={S} /></svg>
      </div>
     </AbsoluteFill>
   );

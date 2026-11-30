@@ -124,7 +124,7 @@ PROFILES = {
             "overlay_cy": 300,       # badge d'accroche (centre vertical)
             "card_y": 390, "card_max_h": 640,
             "subs_cy": 1085, "subs_size": 70, "progress_y": 96,
-            "mascot_cx": 540, "mascot_bottom": 1556, "mascot_h": 380,   # centrée, sous les sous-titres
+            "mascot_cx": 540, "mascot_bottom": 1540, "mascot_h": 380,   # centrée, sous les sous-titres
             "cta_cx": 540, "cta_cy": 1630, "cta_max_w": 900,           # pill « Lien en bio »
         },
     },

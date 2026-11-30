@@ -18,6 +18,7 @@ Sur une machine sans accès à Chrome téléchargé : `RETRO_BROWSER=C:\chemin\c
 - **Fond** : ville de nuit tramée (dither 4×4), ciel, étoiles, lune, brume, faisceaux, reflets sur sol mouillé.
   Les fenêtres des immeubles de premier plan font office d'égaliseur ; les faisceaux explosent au 1er temps de chaque mesure ;
   les ondes du sol suivent chaque temps ; les étoiles filantes passent aux mesures 3 et 7. Aucun flash plein écran.
+- **Îlot andin flottant** sous la mascotte : roche en strates, terrasses de pierre, herbe, escalier, arbre, lucioles ; l'arête et les fleurs scintillent sur les temps, des herbes au premier plan posent la mascotte (même en buste).
 - **Mascotte** : sprites pixel art (poses de `assets/mascot/` → `public/sprites/h<hauteur>/`, générés tout seuls),
   animation par paliers (pas d'interpolation), calée sur le tempo : danse « heureux », saut « victorieux », respiration à
   chaque temps, petites animations d'état (notes, cœur, « ? », étincelles). Un état par bloc du script.
