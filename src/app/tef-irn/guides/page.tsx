@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase-server';
 import GuidesList from './GuidesList';
+import { Guide } from '@/types/guides';
 import JsonLd from '@/components/shared/JsonLd';
 import { siteUrl } from '@/lib/site';
 
@@ -17,7 +18,9 @@ export default async function GuidesPage() {
 
   // Les guides examen civique ont leur propre catalogue (/examen-civique/guides) —
   // ne pas les dupliquer ici, avec des liens et CTA pensés pour le TEF IRN.
-  const guides = (data || []).filter((g) => g.product !== 'examen-civique');
+  const guides: Guide[] = (data || [])
+    .filter((g) => g.product !== 'examen-civique')
+    .map((g) => ({ ...g, content: null }));
   const guidesUrl = `${siteUrl}/tef-irn/guides`;
 
   const collectionSchema = {
