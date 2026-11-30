@@ -141,8 +141,9 @@ def build_timeline(script: VideoScript, words: list[Word], audio_duration: float
     blank = layers.canvas()
     blank.save(layers_dir / "blank.png")
 
+    day = config.retro_day(script.pillar, script.format)
     tracks["brand"].append({"start": 0.0, "end": total,
-                            "png": _save(layers.render_brand(script.accent), layers_dir, "brand", script.accent)})
+                            "png": _save(layers.render_brand(script.accent, day), layers_dir, "brand", f"{script.accent}{day}")})
 
     block_info = []
     # premier plan vivant (assemble.py) : instants des animations. Aucune à t=0 en Short (boucle sans raccord).

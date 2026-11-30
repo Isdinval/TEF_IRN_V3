@@ -5,11 +5,12 @@ import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 // Logique en unités de 4 px (canvas 270×480, agrandi ×4 en 1080×1920). Tout vient des props (pipeline/retro.py) : rien de statique.
 type C = number[];
 type Feat = {frames: number; framesPerBeat: number; bands: number[][]; bass: number[]; mid: number[]; high: number[]; beatAge: number[]; barAge: number[]; barIdx: number[]};
-export type RetroProps = {features: Feat; states: {f0: number; name: string}[]; sizes: Record<string, number[]>; spriteDir: string; ground: number; mascotH: number; glyphMinY: number};
+export type RetroProps = {features: Feat; states: {f0: number; name: string}[]; sizes: Record<string, number[]>; spriteDir: string; ground: number; mascotH: number; glyphMinY: number; theme?: string; react?: number; bgOnly?: boolean; accent?: number[]};
 
 let FT: Feat = null as unknown as Feat;
 export const W = 270, H = 480, MX = 135;
 let GROUND = 395, FPB = 19.5, STATE_LEN = 156, GLYPH_MIN_Y = 290;
+let DAY = false, REACT = 0.6, ACC_OVERRIDE: C | null = null;   // thème jour · réactivité du FOND à la musique (calmée pour la lecture) · accent imposé
 const STATES = [
   {name: 'neutre', poses: [1, 2], accent: [139, 124, 246]},
   {name: 'perplexe', poses: [1, 4], accent: [122, 140, 200]},
@@ -23,10 +24,10 @@ const mix = (a: C, b: C, t: number): C => a.map((v, i) => v + (b[i] - v) * t);
 const q = (v: number, n = 4) => Math.round(v * n) / n; // paliers : mouvements "rétro", jamais en fondu
 
 // signaux musicaux de l'image f
-const sig = (f: number) => {
+const sig = (f: number, k = 1) => {
   const i = Math.min(f, FT.frames - 1);
-  return {bands: FT.bands[i], bass: FT.bass[i], mid: FT.mid[i], high: FT.high[i], bAge: FT.beatAge[i], dAge: FT.barAge[i], bar: FT.barIdx[i],
-    beat: Math.exp(-FT.beatAge[i] / 5), down: Math.exp(-FT.barAge[i] / 16)};
+  return {bands: k === 1 ? FT.bands[i] : FT.bands[i].map((v: number) => v * k), bass: FT.bass[i] * k, mid: FT.mid[i] * k, high: FT.high[i] * k, bAge: FT.beatAge[i], dAge: FT.barAge[i], bar: FT.barIdx[i],
+    beat: Math.exp(-FT.beatAge[i] / 5) * k, down: Math.exp(-FT.barAge[i] / 16) * k};
 };
 
 // ---------- VILLE (identique à la v2, sans monument) ----------
@@ -43,17 +44,17 @@ const makeCity = (seed: number, tile: number, minH: number, maxH: number): Bld[]
 const FAR = makeCity(1, 540, 40, 90), NEAR = makeCity(7, 540, 24, 64);
 
 const drawBg = (ctx: CanvasRenderingContext2D, f: number, si: number, lf: number) => {
-  const S = sig(f), acc = STATES[si].accent, buf = new Uint8ClampedArray(W * H * 4);
+  const S = sig(f, REACT), acc: C = ACC_OVERRIDE ?? STATES[si].accent, buf = new Uint8ClampedArray(W * H * 4);
   const set = (x: number, y: number, c: C) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; buf[o] = c[0]; buf[o + 1] = c[1]; buf[o + 2] = c[2]; buf[o + 3] = 255; };
   const bl = (x: number, y: number, c: C, a: number) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; buf[o] += (c[0] - buf[o]) * a; buf[o + 1] += (c[1] - buf[o + 1]) * a; buf[o + 2] += (c[2] - buf[o + 2]) * a; };
   const rect = (x: number, y: number, w: number, h: number, c: C) => { x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, c); };
-  const pq = q(S.beat * 0.6 + S.bass * 0.4), dq = q(S.down), nm = STATES[si].name, wc: C = nm === 'neutre' ? mix(acc, [255, 205, 130], 0.5) : acc;
+  const pq = q(S.beat * 0.6 + S.bass * 0.4), dq = q(S.down), nm = STATES[si].name, wc: C = DAY ? [255, 236, 190] : nm === 'neutre' ? mix(acc, [255, 205, 130], 0.5) : acc, WOFF: C = DAY ? [150, 128, 170] : [40, 36, 70];
   // 1. ciel dithéré, légèrement "soulevé" par les basses
-  const sky: C[] = [[5, 4, 9], [11, 9, 20], [20, 16, 38], mix([36, 28, 66], acc, 0.18 + 0.14 * pq)];
+  const sky: C[] = DAY ? [[206, 194, 228], [232, 214, 226], [246, 228, 220], mix([252, 232, 204], [250, 190, 170], 0.25 + 0.1 * pq)] : [[5, 4, 9], [11, 9, 20], [20, 16, 38], mix([36, 28, 66], acc, 0.18 + 0.14 * pq)];
   for (let y = 0; y < H; y++) { const t = Math.min(1, y / GROUND) * 3, i = Math.min(2, Math.floor(t)), fr = t - i; for (let x = 0; x < W; x++) set(x, y, bayer(x, y) < fr ? sky[i + 1] : sky[i]); }
   // 2. étoiles (3 couches) : scintillement calé sur les temps
   const step = Math.floor(f / 2);
-  [{n: 46, sp: 0.25, c: [58, 53, 98]}, {n: 28, sp: 0.5, c: [107, 101, 152]}, {n: 14, sp: 0.9, c: [214, 208, 255]}].forEach((L, li) => {
+  (DAY ? [] : [{n: 46, sp: 0.25, c: [58, 53, 98]}, {n: 28, sp: 0.5, c: [107, 101, 152]}, {n: 14, sp: 0.9, c: [214, 208, 255]}]).forEach((L, li) => {
     for (let i = 0; i < L.n; i++) {
       const x = Math.floor(hash(li * 100 + i) * W), y = Math.floor((hash(li * 100 + i + 0.5) * GROUND + step * L.sp) % GROUND);
       set(x, y, L.c);
@@ -61,13 +62,18 @@ const drawBg = (ctx: CanvasRenderingContext2D, f: number, si: number, lf: number
     }
   });
   // étoile filante aux mesures 3 et 7
-  if ((S.bar === 3 || S.bar === 7) && S.dAge < 30) for (let k = 0; k < 8; k++) { const px = Math.round(235 - S.dAge * 7 + k * 5), py = Math.round(40 + S.dAge * 3.2 - k * 2.2); set(px, py, mix([255, 255, 255], sky[1], k / 8)); set(px + 1, py, mix([255, 255, 255], sky[1], k / 8)); }
+  if (!DAY && (S.bar === 3 || S.bar === 7) && S.dAge < 30) for (let k = 0; k < 8; k++) { const px = Math.round(235 - S.dAge * 7 + k * 5), py = Math.round(40 + S.dAge * 3.2 - k * 2.2); set(px, py, mix([255, 255, 255], sky[1], k / 8)); set(px + 1, py, mix([255, 255, 255], sky[1], k / 8)); }
   // 3. lune : halo qui pulse sur les basses
   const mx = 238, my = 62, hr = 24 + Math.round(8 * pq), hd = 0.28 + 0.3 * pq;
   for (let y = -hr; y <= hr; y++) for (let x = -hr; x <= hr; x++) {
     const r = Math.hypot(x, y);
-    if (r <= 15) set(mx + x, my + y, ((x + 4) ** 2 + (y - 3) ** 2 < 14 || (x - 6) ** 2 + (y + 6) ** 2 < 8) ? [163, 157, 200] : [207, 201, 234]);
-    else if (r < hr && bayer(mx + x, my + y) < (1 - (r - 15) / (hr - 15)) * hd) set(mx + x, my + y, mix([42, 35, 80], acc, 0.25));
+    if (r <= 15) set(mx + x, my + y, DAY ? (r < 9 ? [255, 238, 182] : [255, 214, 140]) : ((x + 4) ** 2 + (y - 3) ** 2 < 14 || (x - 6) ** 2 + (y + 6) ** 2 < 8) ? [163, 157, 200] : [207, 201, 234]);
+    else if (r < hr && bayer(mx + x, my + y) < (1 - (r - 15) / (hr - 15)) * hd) set(mx + x, my + y, DAY ? [255, 226, 186] : mix([42, 35, 80], acc, 0.25));
+  }
+  if (DAY) for (let i = 0; i < 5; i++) {                                         // nuages pixel (jour)
+    const cxp = Math.round(((hash(i * 2.7) * (W + 80) + f * 0.05 * (1 + i * 0.35)) % (W + 80)) - 40), cyp = 36 + Math.floor(hash(i + 9) * 150), sc = 0.8 + hash(i + 4) * 0.7;
+    [[-14, 2, 28], [-22, 5, 44], [-10, 8, 22]].forEach(([ox, oy, w], k) => rect(cxp + ox * sc, cyp + oy, w * sc, 4, k === 1 ? [255, 250, 242] : [255, 244, 236]));
+    rect(cxp - 22 * sc, cyp + 9, 44 * sc, 1, [232, 208, 222]);
   }
   // 4. skylines
   const layer = (city: Bld[], speed: number, col: C, winCol: C, prob: number, far: boolean) => {
@@ -80,38 +86,39 @@ const drawBg = (ctx: CanvasRenderingContext2D, f: number, si: number, lf: number
         if (b.ant) { rect(bx + (b.w >> 1), GROUND - b.h - 7, 1, 7, col); if (Math.floor(f / 20 + b.id) % 2) set(bx + (b.w >> 1), GROUND - b.h - 8, [255, 93, 115]); }
         for (let wy = 4; wy < b.h - 3; wy += 5) for (let wx = 3; wx < b.w - 2; wx += 4) {
           const k = b.id * 13 + wy * 7 + wx, base = hash(k) < prob && (hash(k + 1) < 0.85 || Math.floor((f + k * 3) / 70) % 2 === 0);
-          if (far) { if (base) rect(bx + wx, GROUND - b.h + wy, 2, 2, mix([40, 36, 70], winCol, 0.3 + 0.35 * q(S.mid))); continue; }
+          if (far) { if (base) rect(bx + wx, GROUND - b.h + wy, 2, 2, mix(WOFF, winCol, 0.3 + 0.35 * q(S.mid))); continue; }
           // skyline ÉGALISEUR : la bande dépend de la position écran, la hauteur du niveau sonore
           const sxp = bx + wx, band = Math.min(15, Math.max(0, Math.floor(sxp / W * 16))), lvl = S.bands[band] * 78, hh = b.h - wy;
           if (hh < lvl) rect(bx + wx, GROUND - b.h + wy, 2, 2, hh > lvl - 6 ? mix(winCol, [255, 255, 255], 0.65) : mix(winCol, [255, 255, 255], 0.12));
-          else if (base && hash(k + 5) < 0.4) rect(bx + wx, GROUND - b.h + wy, 2, 2, mix([40, 36, 70], winCol, 0.4));
+          else if (base && hash(k + 5) < 0.4) rect(bx + wx, GROUND - b.h + wy, 2, 2, mix(WOFF, winCol, 0.4));
         }
       }
     });
   };
-  layer(FAR, 0.05, [29, 22, 64], acc, 0.3, true);
+  layer(FAR, 0.05, DAY ? [200, 180, 214] : [29, 22, 64], DAY ? [255, 236, 190] : acc, 0.3, true);
   // 5. brume tramée (moyennes)
   for (let y = 330; y < GROUND; y++) for (let x = 0; x < W; x++) {
     const n = 0.5 + 0.5 * Math.sin(x * 0.045 + f * 0.05 + Math.sin(y * 0.12) * 1.6) * Math.sin(x * 0.021 - f * 0.03 + y * 0.05);
     const d = ((y - 330) / (GROUND - 330)) * n * (0.35 + 0.35 * q(S.mid)) * (nm === 'reflechit' ? 1.5 : 1);
-    if (bayer(x, y) < d) bl(x, y, mix([60, 52, 110], acc, 0.35), 0.45);
+    if (bayer(x, y) < d) bl(x, y, DAY ? [250, 216, 208] : mix([60, 52, 110], acc, 0.35), DAY ? 0.35 : 0.45);
   }
   // 6. faisceaux de lumière : explosion au 1er temps de chaque mesure, puis rémanence
   [0, 1].forEach((b) => {
     const bx = b ? 215 : 55, th = (b ? -1 : 1) * 0.7 * Math.sin((f / (FPB * 8)) * Math.PI * 2 + b * 2), thr = 0.16 + 0.45 * dq;
-    for (let y = 70; y < GROUND; y++) { const d = GROUND - y, cx = bx + Math.tan(th) * d, half = 2 + d * 0.085; for (let x = Math.floor(cx - half); x <= cx + half; x++) if (bayer(x, y) < thr * (1 - d / 360)) bl(x, y, mix(acc, [255, 255, 255], 0.5), 0.5); }
+    for (let y = 70; y < GROUND; y++) { const d = GROUND - y, cx = bx + Math.tan(th) * d, half = 2 + d * 0.085; for (let x = Math.floor(cx - half); x <= cx + half; x++) if (bayer(x, y) < thr * (1 - d / 360)) bl(x, y, DAY ? [255, 242, 200] : mix(acc, [255, 255, 255], 0.5), 0.5); }
   });
   if (nm === 'victorieux') { const B = f - S.bAge; for (const j of [0, 1]) { // feux d'artifice pixel : un par temps, derrière les immeubles
     const n = Math.round(B / FPB) - j, age = S.bAge + j * FPB; if (age > 26) continue;
     const cx = 40 + Math.floor(hash(n * 3.7) * 190), cy = 60 + Math.floor(hash(n * 9.1) * 110), col = ([[255, 215, 106], [255, 122, 168], [122, 208, 255]] as C[])[((n % 3) + 3) % 3];
     for (let p = 0; p < 18; p++) { if (age > 16 && (p + age) % 2) continue; const a = (p / 18) * Math.PI * 2, r = age * 1.5 + 2; rect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r + age * age * 0.012), 2, 2, mix(col, [255, 255, 255], age < 4 ? 0.7 : 0.1)); } } }
-  layer(NEAR, 0.12, [18, 13, 40], wc, 0.38, false);
-  if (nm === 'perplexe') for (let i = 0; i < 70; i++) { const sp = 5 + hash(i) * 4; rect(Math.floor(hash(i * 5.1) * W), Math.floor((hash(i + 0.3) * GROUND + f * sp) % GROUND), 1, 4, [140, 152, 205]); }   // pluie
+  layer(NEAR, 0.12, DAY ? [134, 108, 154] : [18, 13, 40], wc, 0.38, false);
+  if (nm === 'perplexe') for (let i = 0; i < 70; i++) { const sp = 5 + hash(i) * 4; rect(Math.floor(hash(i * 5.1) * W), Math.floor((hash(i + 0.3) * GROUND + f * sp) % GROUND), 1, 4, DAY ? [150, 150, 196] : [140, 152, 205]); }   // pluie
   // 7. sol : dalles, onde de lumière à chaque temps, liseré qui vibre
-  rect(0, GROUND, W, H - GROUND, [18, 14, 36]);
+  const GCOL: C = DAY ? [214, 192, 204] : [18, 14, 36], GLINE: C = DAY ? [198, 174, 190] : [28, 22, 54];
+  rect(0, GROUND, W, H - GROUND, GCOL);
   for (let y = GROUND + 1, r = 0; y < H; y += 9, r++) {
-    rect(0, y + 8, W, 1, [28, 22, 54]);
-    for (let x = (r % 2) * 14; x < W; x += 28) rect(x, y, 1, 9, [28, 22, 54]);
+    rect(0, y + 8, W, 1, GLINE);
+    for (let x = (r % 2) * 14; x < W; x += 28) rect(x, y, 1, 9, GLINE);
   }
   rect(0, GROUND, W, 1, mix(acc, [255, 255, 255], 0.5 * pq));
   // 8. reflet de la ville dans une rue mouillée (miroir tramé + ondulation)
@@ -119,7 +126,7 @@ const drawBg = (ctx: CanvasRenderingContext2D, f: number, si: number, lf: number
     const k = y - GROUND, a = Math.max(0, 1 - k / 64), wob = Math.round(Math.sin(k * 0.6 + f * 0.2) * 1.5 * (k / 64));
     for (let x = 0; x < W; x++) if (bayer(x, y) < a * 0.85) {
       const sx = Math.min(W - 1, Math.max(0, x + wob)), sy = GROUND - k, o = (sy * W + sx) * 4;
-      set(x, y, mix([18, 14, 36], [buf[o], buf[o + 1], buf[o + 2]], 0.6));
+      set(x, y, mix(GCOL, [buf[o], buf[o + 1], buf[o + 2]], 0.6));
     }
   }
   if (S.bAge < 26) for (let y = GROUND + 2; y < H; y += 1) for (let x = 0; x < W; x++) { // onde de dalles
@@ -129,7 +136,7 @@ const drawBg = (ctx: CanvasRenderingContext2D, f: number, si: number, lf: number
   // 9. transition d'état : balayage tramé doux (jamais plein écran, pas de flash)
   if (lf < 8 && f >= 8) { const cov = [0.5, 0.4, 0.3, 0.22, 0.15, 0.09, 0.04, 0.01][lf]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (bayer(x, y) < cov) bl(x, y, mix(acc, [255, 255, 255], 0.25), 0.7); }
   // 10. vignette tramée
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r2 = ((x - W / 2) / (W / 2)) ** 2 + ((y - H / 2) / (H / 2)) ** 2; if (r2 > 0.8 && bayer(x, y) < (r2 - 0.8) * 1.6) { const o = (y * W + x) * 4; buf[o] *= 0.55; buf[o + 1] *= 0.55; buf[o + 2] *= 0.55; } }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r2 = ((x - W / 2) / (W / 2)) ** 2 + ((y - H / 2) / (H / 2)) ** 2; if (r2 > 0.8 && bayer(x, y) < (r2 - 0.8) * 1.6) { const o = (y * W + x) * 4; const vk = DAY ? 0.9 : 0.55; buf[o] *= vk; buf[o + 1] *= vk; buf[o + 2] *= vk; } }
   ctx.putImageData(new ImageData(buf, W, H), 0, 0);
 };
 
@@ -142,8 +149,9 @@ const GL: Record<string, string[]> = {
   'n': ['..####', '..#..#', '..#...', '..#...', '###...', '###...'],
   'h': ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'],
 };
+const dk = (hex: string) => { const n = parseInt(hex.slice(1), 16); return `rgb(${[n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * 0.6)).join(',')})`; };   // glyphes plus foncés le jour
 const Glyph: React.FC<{g: string; x: number; y: number; s: number; c: string}> = ({g, x, y, s, c}) => y < GLYPH_MIN_Y ? null : (
-  <>{GL[g].flatMap((row, j) => row.split('').map((ch, i) => ch === '#' ? <rect key={`${i}-${j}`} x={x + i * s} y={y + j * s} width={s} height={s} fill={c} /> : null))}</>
+  <>{GL[g].flatMap((row, j) => row.split('').map((ch, i) => ch === '#' ? <rect key={`${i}-${j}`} x={x + i * s} y={y + j * s} width={s} height={s} fill={DAY ? dk(c) : c} /> : null))}</>
 );
 
 const spriteState = (si: number, lf: number, f: number, L: number) => {
@@ -228,12 +236,14 @@ const IslandFront: React.FC<{f: number; S: ReturnType<typeof sig>}> = ({f, S}) =
 };
 
 export const Retro: React.FC<RetroProps> = (props) => {
+  DAY = props.theme === 'day'; REACT = props.react ?? 0.6; ACC_OVERRIDE = (props.accent as C | undefined) ?? null;
   FT = props.features; GROUND = props.ground; FPB = FT.framesPerBeat; STATE_LEN = Math.round(FPB * 8); GLYPH_MIN_Y = props.glyphMinY;
   const f = useCurrentFrame(), sch = props.states;
   let ki = 0; sch.forEach((e, i) => { if (f >= e.f0) ki = i; });
   const si = Math.max(0, STATES.findIndex((x) => x.name === sch[ki].name)), lf = f - sch[ki].f0, SL = (sch[ki + 1] ? sch[ki + 1].f0 : FT.frames) - sch[ki].f0;
   const cv = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => { drawBg(cv.current!.getContext('2d')!, f, si, lf); });
+  if (props.bgOnly) return <AbsoluteFill style={{background: '#000'}}><div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: 'scale(4)'}}><canvas ref={cv} width={W} height={H} style={{position: 'absolute', width: W, height: H, imageRendering: 'pixelated'}} /></div></AbsoluteFill>;
   const mh = props.mascotH / 4, s = spriteState(si, lf, f, SL), st = STATES[si], S = sig(f), sw = Math.round((62 - Math.round(-s.dy * 0.7)) * mh / 164), headY = GROUND - mh + s.dy;
   const shake = s.k >= 8 && s.k <= 9 ? ((f % 2) ? 1 : -1) : 0;
   const sz = props.sizes[`${s.name}-${s.pose}-${s.v}`], acc = st.accent, rimA = 0.3 + 0.55 * S.beat;

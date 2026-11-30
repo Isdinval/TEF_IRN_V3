@@ -49,3 +49,12 @@ def test_concat_list_splits_long_still_images_into_one_second_slices(tmp_path):
     lines = dst.read_text().splitlines()
     durations = [float(x.split()[1]) for x in lines if x.startswith("duration")]
     assert len(durations) == 11 and max(durations) <= 1.1 and abs(sum(durations) - 11.4) < 1e-3   # sinon ffmpeg bufferise tout d'un coup
+
+
+def test_day_theme_only_for_serious_pillars_in_retro_short(monkeypatch):
+    monkeypatch.setattr(config, "RETRO", True)
+    assert config.retro_day("B") and config.retro_day("C")
+    assert not config.retro_day("A") and not config.retro_day("D")
+    assert not config.retro_day("B", "long")                                  # long : pas encore de version retro
+    monkeypatch.setattr(config, "RETRO", False)
+    assert not config.retro_day("B")

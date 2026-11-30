@@ -77,8 +77,8 @@ def _wrap(text: str, fnt, max_w: float) -> list[str]:
 
 
 # --- marque -------------------------------------------------------------------
-def render_brand(accent: str) -> Image.Image:
-    """Logo texte centré, gros et lisible : pastille d'accent + LLAMAKUSI en blanc."""
+def render_brand(accent: str, day: bool = False) -> Image.Image:
+    """Logo texte centré, gros et lisible : pastille d'accent + LLAMAKUSI en blanc (en encre foncée sur fond « jour »)."""
     img = canvas()
     d = ImageDraw.Draw(img)
     size = LAYOUT["brand_size"]
@@ -91,7 +91,7 @@ def render_brand(accent: str) -> Image.Image:
     y = LAYOUT["brand_y"]
     cy = y - 18 * k
     d.ellipse((x, cy - dot / 2, x + dot, cy + dot / 2), fill=rgb(config.ACCENT_BAR[accent]))
-    _tracked(d, (x + dot + gap, y), text, fnt, rgb(COLORS["white"], 235), tracking)
+    _tracked(d, (x + dot + gap, y), text, fnt, rgb(COLORS["ink"] if day else COLORS["white"], 235), tracking)
     return img
 
 

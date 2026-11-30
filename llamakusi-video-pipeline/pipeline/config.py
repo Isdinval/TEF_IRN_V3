@@ -237,6 +237,13 @@ BG_STYLE = env("BG_STYLE", "geo")
 # --- intégration de la mascotte au décor -------------------------------------------------------------------------
 MASCOT_FX = env("MASCOT_FX", "1") == "1"     # halo en contre-jour + liseré de lumière + bord adouci + étalonnage chaud (layers.py)
 FRONT_FX = env("FRONT_FX", "1") == "1"       # poussières/bokehs flous qui passent DEVANT la mascotte (assemble.py)
+RETRO_REACT = 0.6                       # réactivité du fond à la musique (1 = pleine ; calmée pour ne pas gêner la lecture)
+RETRO_DAY_PILLARS = ("B", "C")      # piliers au fond « jour » (ciel crème, plus sérieux : actu réglementaire, méthode) ; les quiz restent de nuit
+def retro_day(pillar: str, fmt: str = "short") -> bool:
+    """Fond « jour » pour ce pilier ? (seulement en mode retro et en Short)"""
+    return RETRO and fmt == "short" and pillar in RETRO_DAY_PILLARS
+
+
 RETRO = env("RETRO", "0") == "1"           # fond ville pixel art + mascotte animée sur la musique pour tous les Shorts (retro/, pipeline/retro.py)
 FINAL_FX = env("FINAL_FX", "1") == "1"       # grain + bloom appliqués à l'image finale : tous les calques partagent la même matière
 FINAL_GRAIN = int(env("FINAL_GRAIN", "4"))   # intensité du grain (0 = aucun)

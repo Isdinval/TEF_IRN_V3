@@ -160,6 +160,8 @@ def cmd_quiz(args) -> int:
 def cmd_build(args) -> int:
     script = schema.find_script(config.SCRIPTS_DIR, args.id)
     config.use_profile(script.format)          # 1080×1920 (short) ou 1920×1080 (long)
+    if getattr(args, "retro", False):
+        config.RETRO = True                    # vidéo ET miniatures (thumbnail, couverture TikTok) sur le fond retro
     for i in lint.lint_script(script, publish=False):
         if i.level == "error":
             print(f"✗ lint : {i.message}")
@@ -262,10 +264,10 @@ def cmd_build(args) -> int:
     custom = args.background or script.background
     if args.no_bg:
         pass
-    elif getattr(args, "retro", False) or config.RETRO:
+    elif config.RETRO:
         if not music:
             raise SystemExit("--retro cale le décor sur la musique : ajoute assets/music/bed.mp3 (ou MUSIC_FILE dans .env)")
-        bg = retro.render(bdir, tl, music)
+        bg = retro.render(bdir, tl, music, "day" if config.retro_day(script.pillar) else "night")
         tl["tracks"]["mascot"] = []            # la mascotte animée est déjà dans le fond
         config.FINAL_FX = False                # grain + bloom effaceraient la netteté du pixel art
     elif custom:
@@ -404,6 +406,7 @@ def cmd_studio(args) -> int:
 
 
 def cmd_thumbnail(args) -> int:
+    config.RETRO = config.RETRO or args.retro
     scripts = schema.load_all(config.SCRIPTS_DIR)
     if not args.all:
         scripts = [s for s in scripts if s.id in args.ids]
@@ -613,6 +616,7 @@ def main() -> int:
     p = sub.add_parser("thumbnail", help="miniature build/<id>/thumbnail.jpg (sans rendu vidéo ni API)")
     p.add_argument("ids", nargs="*")
     p.add_argument("--all", action="store_true")
+    p.add_argument("--retro", action="store_true", help="fond ville pixel art (comme la vidéo --retro)")
     p.set_defaults(fn=cmd_thumbnail)
 
     p = sub.add_parser("subs")

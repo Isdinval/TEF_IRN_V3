@@ -181,22 +181,29 @@ def states_from_timeline(tl: dict, fps: int | None = None) -> list[dict]:
 
 
 # --- 4. rendu -----------------------------------------------------------------------------------
-def render(build_dir: Path, tl: dict, music: Path, log=print) -> Path:
-    """Retourne `build_dir/retro_bg.mp4` (1080×1920, durée de la vidéo) : fond + mascotte, sans cartes ni sous-titres."""
-    if config.ACTIVE_PROFILE != "short":
-        raise RuntimeError("--retro : réservé au format Short (9:16) pour l'instant")
+def _npx() -> str:
     npx = shutil.which("npx")
     if not npx:
         raise RuntimeError("--retro : Node.js introuvable (https://nodejs.org) → puis `cd retro && npm install`")
     if not (RETRO_DIR / "node_modules").exists():
         raise RuntimeError("--retro : dépendances manquantes → `cd retro && npm install`")
+    return npx
+
+
+def render(build_dir: Path, tl: dict, music: Path, theme: str = "night", log=print) -> Path:
+    """Retourne `build_dir/retro_bg.mp4` (1080×1920, durée de la vidéo) : fond + mascotte, sans cartes ni sous-titres.
+    `theme` : « night » (quiz) ou « day » (piliers de config.RETRO_DAY_PILLARS)."""
+    if config.ACTIVE_PROFILE != "short":
+        raise RuntimeError("--retro : réservé au format Short (9:16) pour l'instant")
+    npx = _npx()
     fps, total = config.FPS, tl["duration"]
     n = round(total * fps)
     feat = tile_features(analyze_music(music, fps), n)
     sprite_dir, sizes = ensure_sprites()
     props = {"features": feat, "states": states_from_timeline(tl, fps), "sizes": sizes,
              "spriteDir": f"sprites/{sprite_dir.name}", "ground": config.LAYOUT["mascot_bottom"] // 4,
-             "mascotH": config.LAYOUT["mascot_h"], "glyphMinY": (config.LAYOUT["subs_cy"] + 60) // 4}
+             "mascotH": config.LAYOUT["mascot_h"], "glyphMinY": (config.LAYOUT["subs_cy"] + 60) // 4,
+             "theme": theme, "react": config.RETRO_REACT}
     code = "".join((RETRO_DIR / "src" / f).read_text(encoding="utf-8") for f in ("Retro.tsx", "Root.tsx"))
     sig = hashlib.sha1((json.dumps(props, sort_keys=True) + code).encode()).hexdigest()
     out, marker = build_dir / "retro_bg.mp4", build_dir / "retro_bg.sig"
@@ -218,3 +225,43 @@ def render(build_dir: Path, tl: dict, music: Path, log=print) -> Path:
     master.unlink(missing_ok=True)
     marker.write_text(sig)
     return out
+
+
+# --- miniatures ---------------------------------------------------------------------------------
+def thumb_background(script_id: str, w: int, h: int) -> Image.Image:
+    """Fond seul (ville de nuit, accent or) pour les miniatures : une image d'un 1er temps de mesure du morceau, choisie
+    d'après l'id du script (≈ 8 variantes), rendue une fois puis mise en cache. Portrait = tel quel ; paysage = bande
+    centrée sur l'horizon, agrandie sans lissage (le pixel art reste net)."""
+    import zlib
+    npx = _npx()
+    music = config.find_music()
+    if music:
+        feat = analyze_music(music, config.FPS)
+        downs = [i for i in range(60, feat["frames"]) if feat["barAge"][i] == 0]
+        i = downs[zlib.crc32(script_id.encode("utf-8")) % min(8, len(downs))] if downs else 0
+        one = {k: [feat[k][i]] for k in ("bands", "bass", "mid", "high", "beatAge", "barAge")}
+    else:
+        one = {"bands": [[0.5] * N_BANDS], "bass": [0.5], "mid": [0.4], "high": [0.3], "beatAge": [0], "barAge": [0]}
+    one.update(frames=1, framesPerBeat=19.5, barIdx=[3])
+    ground = 385
+    props = {"features": one, "states": [{"f0": 0, "name": "neutre"}], "sizes": {}, "spriteDir": "", "ground": ground, "mascotH": 0,
+             "glyphMinY": 0, "theme": "night", "react": 1.0, "bgOnly": True, "accent": [224, 185, 85]}
+    code = (RETRO_DIR / "src" / "Retro.tsx").read_text(encoding="utf-8")
+    key = hashlib.sha1((json.dumps(props, sort_keys=True) + code).encode()).hexdigest()[:16]
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    png = CACHE_DIR / f"thumb_{key}.png"
+    if not png.exists():
+        pf = CACHE_DIR / f"thumb_{key}.json"
+        pf.write_text(json.dumps(props), encoding="utf-8")
+        cmd = [npx, "remotion", "still", "src/index.ts", "Retro", str(png.resolve()), "--frame=0", f"--props={pf.resolve()}", "--log=error"]
+        if browser := os.environ.get("RETRO_BROWSER"):
+            cmd.append(f"--browser-executable={browser}")
+        proc = subprocess.run(cmd, cwd=RETRO_DIR, capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise RuntimeError(f"fond de miniature (Remotion) échoué :\n{(proc.stdout + proc.stderr)[-1500:]}")
+    base = Image.open(png).convert("RGB")
+    if (w, h) != base.size:
+        ch = round(base.width * h / w)
+        top = max(0, min(base.height - ch, ground * 4 + 100 - ch))
+        base = base.crop((0, top, base.width, top + ch)).resize((w, h), Image.NEAREST)
+    return base

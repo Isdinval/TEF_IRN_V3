@@ -152,6 +152,9 @@ def _video_background(w: int, h: int, script: VideoScript) -> Image.Image:
 
 
 def _background(w: int, h: int, script: VideoScript, lay: dict) -> Image.Image:
+    if config.RETRO:                                   # même ville pixel art que la vidéo --retro (toujours de nuit : le texte clair y reste lisible)
+        from . import retro
+        return retro.thumb_background(script.id, w, h)
     if config.BG_STYLE == "geo":
         return _video_background(w, h, script)
     """Noir chaud + lueur or en haut à gauche + lueur rose derrière la mascotte (émeraude pour l'Examen Civique)

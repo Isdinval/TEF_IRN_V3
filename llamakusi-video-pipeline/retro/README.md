@@ -29,3 +29,10 @@ Sur une machine sans accès à Chrome téléchargé : `RETRO_BROWSER=C:\chemin\c
 
 - Format Short (9:16) seulement. Le grain/bloom final est désactivé en mode retro (il rendrait le pixel flou).
 - Le rendu prend ~2 min pour 25 s de vidéo (résultat mis en cache dans `build/<id>/retro_bg.mp4`).
+
+## Thème jour / nuit, calme, miniatures
+
+- **Nuit** (quiz) ou **jour** (piliers `config.RETRO_DAY_PILLARS`, par défaut B et C : ciel crème et rosé, soleil, nuages, immeubles mauves, marque en encre foncée).
+- Le fond réagit à la musique à `config.RETRO_REACT` (0,6) : plus calme pour ne pas gêner la lecture des cartes et sous-titres.
+- **Miniatures** : avec `--retro` (ou `RETRO=1`), la miniature et la couverture TikTok prennent la même ville (de nuit, texte clair lisible) ;
+  `python cli.py thumbnail <id> --retro` pour les régénérer sans rendu vidéo. Le fond de chaque miniature est un 1er temps de mesure choisi d'après l'id du script (≈ 8 variantes, mises en cache).
