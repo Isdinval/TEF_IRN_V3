@@ -7,7 +7,7 @@ export default async function GuidesPage() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('guides')
-    .select('*')
+    .select('id, slug, title, parcours_id, level, category, type, product, silo_role, description, reading_time, image_url, image_caption, icon, is_published, created_at, updated_at')
     .eq('is_published', true)
     .order('created_at', { ascending: false });
 

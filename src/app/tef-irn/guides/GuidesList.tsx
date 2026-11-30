@@ -35,8 +35,7 @@ export default function GuidesList({ initialGuides }: { initialGuides: Guide[] }
     return guides.filter(guide => {
       const matchesSearch =
         guide.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        guide.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        guide.content?.toLowerCase().includes(searchQuery.toLowerCase());
+        guide.description?.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchesLevel = !activeLevel || guide.level?.includes(activeLevel);
       const matchesCategory = !activeCategory || guide.category === activeCategory;
