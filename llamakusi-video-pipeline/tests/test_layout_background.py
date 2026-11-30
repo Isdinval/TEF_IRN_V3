@@ -73,7 +73,10 @@ def test_loops_are_opt_in_and_card_has_glow(tmp_path, monkeypatch):
     (tmp_path / "short-loop-01.mp4").write_bytes(b"x")
     assert config.resolve_default_background("short", "short-01") is None      # fond généré par défaut
     monkeypatch.setattr(config, "CARD_GLOW_ALPHA", 70)                          # halo actif : déborde de la carte
-    img = layers.render_question_card({"question": "Q ?", "choices": ["a", "b", "c", "d"], "correct": "A"}, "initial", "gold")
+    q = {"question": "Q ?", "choices": ["a", "b", "c", "d"], "correct": "A", "label": "Examen civique · Question"}
+    img = layers.render_question_card(q, "initial", "gold", tag=False)
     solid = img.getchannel("A").point(lambda v: 255 if v > 200 else 0).getbbox()
     full = img.getchannel("A").getbbox()
     assert full[0] < solid[0] and full[1] < solid[1]
+    tagged = layers.render_question_card(q, "initial", "gold").getchannel("A").point(lambda v: 255 if v > 200 else 0).getbbox()
+    assert tagged[1] < solid[1]                                                  # l'étiquette est une pastille opaque AU-DESSUS de la carte

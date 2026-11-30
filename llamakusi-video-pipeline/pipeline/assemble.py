@@ -15,8 +15,10 @@ def _concat_list(segments: list[dict], blank: str, total: float, build_dir: Path
     def add(png: str, dur: float) -> None:
         nonlocal last
         p = (build_dir / png).resolve().as_posix().replace("'", r"'\''")
-        lines.append(f"file '{p}'")
-        lines.append(f"duration {dur:.5f}")
+        n = max(1, int(dur))                    # tranches de ~1 s : une image fixe de 11 s ferait matérialiser 340 images
+        for _ in range(n):                      # d'un coup à ffmpeg (fps) = plusieurs Go de RAM
+            lines.append(f"file '{p}'")
+            lines.append(f"duration {dur / n:.5f}")
         last = png
 
     for seg in segments:

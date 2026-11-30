@@ -216,7 +216,7 @@ def render_cta(text: str, arrow: bool = False) -> Image.Image:
     `arrow=True` réserve à droite la place de la flèche animée (voir render_cta_arrow)."""
     img = canvas()
     _pill(img, LAYOUT["cta_cx"], LAYOUT["cta_cy"], text, "montserrat", 32, 900,
-          COLORS["pill"], COLORS["white"], _CTA_PAD_X, 18, LAYOUT["cta_max_w"], upper=True,
+          COLORS["gold"], COLORS["ink"], _CTA_PAD_X, 18, LAYOUT["cta_max_w"], upper=True,
           reserve_right=config.ARROW_SLOT if arrow else 0)
     return img
 
@@ -235,7 +235,7 @@ def render_cta_arrow(phase: int, text: str) -> Image.Image:
     cy = LAYOUT["cta_cy"] + 2 + dy
     half, drop, width = 15, 10, 7
     pts = [(cx - half, cy - drop / 2), (cx, cy + drop / 2), (cx + half, cy - drop / 2)]
-    col = rgb(COLORS["gold"])
+    col = rgb(COLORS["ink"])
     d.line(pts, fill=col, width=width, joint="curve")
     for x, y in (pts[0], pts[2]):
         d.ellipse((x - width / 2, y - width / 2, x + width / 2, y + width / 2), fill=col)
@@ -331,16 +331,21 @@ def render_progress() -> Image.Image:
     return img
 
 
-def _paste_card(tile: Image.Image, w: int, h: int) -> Image.Image:
+def _paste_card(tile: Image.Image, w: int, h: int, tag: str | None = None) -> Image.Image:
+    """`tag` : étiquette (ex. « Examen civique · Question ») en pastille dorée juste au-dessus de la carte,
+    pour qu'un nouveau spectateur comprenne tout de suite de quoi il s'agit."""
     img = canvas()
     tile = tile.resize((w, h), Image.LANCZOS)
     y = LAYOUT["card_y"] + max(0, (LAYOUT["card_max_h"] - h) // 2)
     _glow(img, config.CONTENT_X0, y, w, h)
     img.alpha_composite(tile, (config.CONTENT_X0, y))
+    if tag:
+        _pill(img, config.CONTENT_CX, y - 58, tag, "montserrat", 32, 900, COLORS["gold"], COLORS["ink"], 34, 15,
+              config.CONTENT_W)
     return img
 
 
-def render_question_card(data: dict, state: str, accent: str) -> Image.Image:
+def render_question_card(data: dict, state: str, accent: str, tag: bool = True) -> Image.Image:
     S, pad = 2, 40
     cw = config.CONTENT_W
     question = data["question"]
@@ -353,15 +358,12 @@ def render_question_card(data: dict, state: str, accent: str) -> Image.Image:
         qf = font("montserrat", qs * S, 700)
         lines = _wrap(question, qf, (cw - 2 * pad) * S)
         q_h = len(lines) * qs * 1.28
-        h = pad + 8 + 24 + 16 + q_h + 22 + len(choices) * row_h + (len(choices) - 1) * gap + pad
+        h = pad + 8 + q_h + 22 + len(choices) * row_h + (len(choices) - 1) * gap + pad
         if h <= LAYOUT["card_max_h"]:
             break
     h = int(h)
     tile, d = _card_base(cw, h, accent, S)
     y = (pad + 8) * S
-    _tracked(d, (pad * S, y + 24 * S), label.upper(), font("montserrat", 24 * S, 900),
-             rgb(COLORS["ink2"]), 4 * S)
-    y += (24 + 16) * S
     for line in lines:
         d.text((pad * S, y), line, font=qf, fill=rgb(COLORS["ink"]), anchor="lt")
         y += int(qs * 1.28 * S)
@@ -389,7 +391,7 @@ def render_question_card(data: dict, state: str, accent: str) -> Image.Image:
                font=font("inter", size * S, 700 if is_correct else 500),
                fill=rgb(COLORS["ink"] if is_correct else (COLORS["muted"] if dim else COLORS["ink2"])))
         y += (row_h + gap) * S
-    img = _paste_card(tile, cw, h)
+    img = _paste_card(tile, cw, h, label if tag else None)
     if data.get("note") and state == "plain":        # rappel sous la carte (ex. « Active le son ») ; masqué à la réponse
         bottom = LAYOUT["card_y"] + max(0, (LAYOUT["card_max_h"] - h) // 2) + h
         ImageDraw.Draw(img).text((config.CONTENT_CX, bottom + 64), str(data["note"]).upper(), anchor="mm",
@@ -699,9 +701,9 @@ def render_placeholder_card(kind: str, note: str, accent: str) -> Image.Image:
 
 
 def render_card(kind: str, data: dict, state: str, accent: str, note: str = "",
-                visible: int | None = None, focus: bool = True) -> Image.Image:
+                visible: int | None = None, focus: bool = True, tag: bool = True) -> Image.Image:
     if kind == "question":
-        return render_question_card(data, state, accent)
+        return render_question_card(data, state, accent, tag)
     if kind == "compare" and data.get("rows"):
         return render_compare_card(data, state, accent)
     if kind == "terms" and data.get("items"):

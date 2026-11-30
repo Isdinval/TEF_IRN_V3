@@ -171,10 +171,11 @@ def build_timeline(script: VideoScript, words: list[Word], audio_duration: float
         if block.id in cards:
             card, state = cards[block.id]
             for seg_start, seg_end, visible, focus in _card_segments(card, state, bi, start, end, words):
+                tag = not block.overlay                      # le badge d'accroche prend la place de l'étiquette
                 key = json.dumps([card.kind, card.data, state, script.accent, block.visual_note,
-                                  visible, focus], sort_keys=True, ensure_ascii=False)
+                                  visible, focus, tag], sort_keys=True, ensure_ascii=False)
                 img = layers.render_card(card.kind, card.data, state, script.accent,
-                                         block.visual_note, visible, focus)
+                                         block.visual_note, visible, focus, tag)
                 tracks["card"].append({"start": seg_start, "end": seg_end,
                                        "png": _save(img, layers_dir, "card", key)})
         if block.overlay:

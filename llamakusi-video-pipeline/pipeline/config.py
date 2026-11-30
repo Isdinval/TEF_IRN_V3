@@ -123,8 +123,8 @@ PROFILES = {
             "brand_align": "center", "brand_x": 540, "brand_y": 175, "brand_size": 50,
             "overlay_cy": 300,       # badge d'accroche (centre vertical)
             "card_y": 390, "card_max_h": 640,
-            "subs_cy": 1105, "subs_size": 70, "progress_y": 96,
-            "mascot_cx": 540, "mascot_bottom": 1580, "mascot_h": 420,   # centrée, sous les sous-titres
+            "subs_cy": 1085, "subs_size": 70, "progress_y": 96,
+            "mascot_cx": 540, "mascot_bottom": 1580, "mascot_h": 380,   # centrée, sous les sous-titres
             "cta_cx": 540, "cta_cy": 1630, "cta_max_w": 900,           # pill « Lien en bio »
         },
     },
@@ -236,6 +236,7 @@ BG_STYLE = env("BG_STYLE", "geo")
 # --- intégration de la mascotte au décor -------------------------------------------------------------------------
 MASCOT_FX = env("MASCOT_FX", "1") == "1"     # halo en contre-jour + liseré de lumière + bord adouci + étalonnage chaud (layers.py)
 FRONT_FX = env("FRONT_FX", "1") == "1"       # poussières/bokehs flous qui passent DEVANT la mascotte (assemble.py)
+RETRO = env("RETRO", "0") == "1"           # fond ville pixel art + mascotte animée sur la musique pour tous les Shorts (retro/, pipeline/retro.py)
 FINAL_FX = env("FINAL_FX", "1") == "1"       # grain + bloom appliqués à l'image finale : tous les calques partagent la même matière
 FINAL_GRAIN = int(env("FINAL_GRAIN", "4"))   # intensité du grain (0 = aucun)
 FINAL_BLOOM = float(env("FINAL_BLOOM", "0.16"))   # opacité du bloom (lueur des hautes lumières), 0 = aucun
