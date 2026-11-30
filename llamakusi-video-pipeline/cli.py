@@ -32,7 +32,7 @@ from dataclasses import asdict
 from datetime import date, timedelta
 from pathlib import Path
 
-from pipeline import (align, assemble, assets, audio, background, config, lint, schema, subtitles,
+from pipeline import (align, assemble, assets, audio, background, config, lint, retro, schema, subtitles,
                       supabase_source, timeline, tts, voice as voice_mod)
 from pipeline import chapters as chapters_mod
 from pipeline import thumbnail as thumbnail_mod
@@ -262,6 +262,12 @@ def cmd_build(args) -> int:
     custom = args.background or script.background
     if args.no_bg:
         pass
+    elif getattr(args, "retro", False) or config.RETRO:
+        if not music:
+            raise SystemExit("--retro cale le décor sur la musique : ajoute assets/music/bed.mp3 (ou MUSIC_FILE dans .env)")
+        bg = retro.render(bdir, tl, music)
+        tl["tracks"]["mascot"] = []            # la mascotte animée est déjà dans le fond
+        config.FINAL_FX = False                # grain + bloom effaceraient la netteté du pixel art
     elif custom:
         src = config.resolve_background(custom)
         print(f"[fond] vidéo personnalisée : {src}")
@@ -585,6 +591,7 @@ def main() -> int:
     p.add_argument("--no-bg", action="store_true", help="fond noir uni (rendu plus rapide, pour tester)")
     p.add_argument("--background", help="vidéo de fond personnalisée (assets/backgrounds/<nom> ou chemin) ; "
                                         "répétée avant/arrière si trop courte. Prioritaire sur `background:` du script")
+    p.add_argument("--retro", action="store_true", help="fond ville pixel art + mascotte animée sur la musique (Short ; voir retro/README.md)")
     p.add_argument("--placeholder-mascots", action="store_true", help="silhouettes de test si assets absents")
     p.add_argument("--no-preview", action="store_true", help="ne génère pas l'image d'aperçu avec l'interface des réseaux")
     p.set_defaults(fn=cmd_build)

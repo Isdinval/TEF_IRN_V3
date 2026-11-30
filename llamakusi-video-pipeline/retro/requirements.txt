@@ -1,0 +1,2 @@
+# Analyse de la musique pour le mode --retro (une fois par morceau, résultat mis en cache)
+librosa>=0.10

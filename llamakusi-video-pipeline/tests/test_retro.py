@@ -1,0 +1,51 @@
+"""Mode --retro : états par bloc, répétition de la musique, sprites, découpage des listes ffmpeg (sans Node ni librosa)."""
+import json
+
+import numpy as np
+from PIL import Image
+
+from pipeline import assemble, config, retro
+
+
+def test_states_follow_script_blocks_and_map_heureux_to_neutre():
+    tl = {"blocks": [{"start": 0.0, "mascot": "perplexe"}, {"start": 3.6667, "mascot": "reflechit"},
+                     {"start": 15.0333, "mascot": "victorieux"}, {"start": 18.8333, "mascot": "heureux"}]}
+    st = retro.states_from_timeline(tl, 30)
+    assert [s["name"] for s in st] == ["perplexe", "reflechit", "victorieux", "neutre"]
+    assert [s["f0"] for s in st] == [0, 110, 451, 565]
+
+
+def test_tile_features_loops_the_track_and_keeps_bar_index_in_1_to_8():
+    feat = {"frames": 10, "framesPerBeat": 19.5, "bands": [[i] * 16 for i in range(10)], "bass": list(range(10)),
+            "mid": [0] * 10, "high": [0] * 10, "beatAge": list(range(10)), "barAge": [0] * 10, "barIdx": list(range(1, 11))}
+    out = retro.tile_features(feat, 25)
+    assert out["frames"] == 25 and out["bass"][10] == 0 and out["bass"][24] == 4          # le morceau reprend au début
+    assert set(out["barIdx"]) <= set(range(1, 9)) and out["barIdx"][8] == 1
+
+
+def test_build_sprites_makes_five_variants_per_pose(tmp_path):
+    src = tmp_path / "poses"
+    src.mkdir()
+    for mood in ("neutre", "perplexe"):
+        im = Image.new("RGBA", (120, 200), (0, 0, 0, 0))
+        px = np.array(im)
+        px[20:180, 30:90] = (230, 200, 160, 255)
+        px[100:140, 40:80] = (200, 40, 40, 255)
+        Image.fromarray(px).save(src / f"{mood}_1_transparent.webp")
+    sizes = retro.build_sprites(src, tmp_path / "out", rows=100, ncolors=16)
+    assert sorted(k.rsplit("-", 1)[1] for k in sizes) == sorted(["n", "i", "c", "s", "w"] * 2)
+    w, h = sizes["neutre-1-n"]
+    assert h == 102                                                                        # 100 lignes + 1 px de marge de chaque côté
+    assert sizes["neutre-1-c"][1] < h < sizes["neutre-1-s"][1]                             # écrasé < normal < étiré
+    white = np.array(Image.open(tmp_path / "out" / "neutre-1-w.png"))
+    assert (white[white[..., 3] > 0][:, :3] == 255).all()                                  # silhouette blanche pour le flash
+    assert json.loads((tmp_path / "out" / "sizes.json").read_text()) == sizes
+
+
+def test_concat_list_splits_long_still_images_into_one_second_slices(tmp_path):
+    (tmp_path / "layers").mkdir()
+    dst = tmp_path / "track.txt"
+    assemble._concat_list([{"start": 0.0, "end": 11.4, "png": "layers/a.png"}], "layers/blank.png", 11.4, tmp_path, dst)
+    lines = dst.read_text().splitlines()
+    durations = [float(x.split()[1]) for x in lines if x.startswith("duration")]
+    assert len(durations) == 11 and max(durations) <= 1.1 and abs(sum(durations) - 11.4) < 1e-3   # sinon ffmpeg bufferise tout d'un coup
