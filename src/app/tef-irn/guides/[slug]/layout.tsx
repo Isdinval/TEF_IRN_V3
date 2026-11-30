@@ -4,6 +4,9 @@ import { siteUrl } from '@/lib/site';
 
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await props.params;
+  // Canonique posée avant toute requête : le layout parent n'en déclare plus,
+  // et un échec Supabase ne doit jamais laisser la page sans canonique.
+  const url = `${siteUrl}/tef-irn/guides/${params.slug}`;
   const supabase = await createClient();
   const { data: guide } = await supabase
     .from('guides')
@@ -14,10 +17,9 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   if (!guide || guide.product === 'examen-civique') {
     return {
       title: 'Guide non trouvé',
+      alternates: { canonical: url },
     };
   }
-
-  const url = `${siteUrl}/tef-irn/guides/${params.slug}`;
 
   return {
     title: guide.title,

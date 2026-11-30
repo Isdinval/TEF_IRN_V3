@@ -1,8 +1,13 @@
+import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase-server';
 import GuidesList from './GuidesList';
 import { Guide } from '@/types/guides';
 import JsonLd from '@/components/shared/JsonLd';
 import { siteUrl } from '@/lib/site';
+
+export const metadata: Metadata = {
+  alternates: { canonical: `${siteUrl}/tef-irn/guides` },
+};
 
 export default async function GuidesPage() {
   const supabase = await createClient();

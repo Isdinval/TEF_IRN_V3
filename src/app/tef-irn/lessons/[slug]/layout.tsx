@@ -16,7 +16,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   }
 
   if (!lesson) {
-    return { title: 'Leçon non trouvée' };
+    return { title: 'Leçon non trouvée', alternates: { canonical: `/tef-irn/lessons/${slug}` } };
   }
 
   const title = `${lesson.title} (${lesson.level})`;
