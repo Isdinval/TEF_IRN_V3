@@ -30,7 +30,7 @@ Fond : déposer `assets/backgrounds/short-loop-01.mp4`, `-02.mp4`… et `long-lo
 Musique : déposer `assets/music/bed.wav` (30 s, générée avec le prompt de la stratégie). Absente → voix seule.
 
 **Mode retro** (fond ville pixel art + mascotte animée sur la musique, Shorts et Longs) : `python cli.py build <id> --retro`
-(ou `RETRO=1` dans `.env`). Installation une fois : Node.js 18+, `cd retro && npm install`, `pip install -r retro/requirements.txt`.
+(actif par défaut ; `RETRO=0` dans `.env` pour le désactiver). Installation une fois : Node.js 18+, `cd retro && npm install`, `pip install -r retro/requirements.txt`.
 Il faut une musique. Détails dans [`retro/README.md`](retro/README.md).
 
 ## Aide-mémoire : routine de la semaine

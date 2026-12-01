@@ -244,7 +244,7 @@ def retro_day(pillar: str, fmt: str = "short") -> bool:
     return RETRO and pillar in RETRO_DAY_PILLARS
 
 
-RETRO = env("RETRO", "0") == "1"           # fond ville pixel art + mascotte animée sur la musique pour tous les Shorts (retro/, pipeline/retro.py)
+RETRO = env("RETRO", "1") == "1"           # ACTIF PAR DÉFAUT (RETRO=0 dans .env pour revenir à l'ancien rendu) : fond ville pixel art + mascotte animée sur la musique pour tous les Shorts (retro/, pipeline/retro.py)
 FINAL_FX = env("FINAL_FX", "1") == "1"       # grain + bloom appliqués à l'image finale : tous les calques partagent la même matière
 FINAL_GRAIN = int(env("FINAL_GRAIN", "4"))   # intensité du grain (0 = aucun)
 FINAL_BLOOM = float(env("FINAL_BLOOM", "0.16"))   # opacité du bloom (lueur des hautes lumières), 0 = aucun
