@@ -1,0 +1,75 @@
+id: short-24
+format: short
+status: draft
+pillar: E
+product: examen_civique
+hook_formula: direct_promise
+accent: blue
+title: 'Dossier ANEF attestation examen civique : 3 mots'
+thumbnail:
+  text: 'ANEF : *3 mots* à connaître'
+publish:
+  keyword: dossier anef attestation examen civique
+  answer: Sur le dossier ANEF, l'attestation d'examen civique se joint au dépôt définitif ; tant qu'elle manque,
+    le dossier reste en brouillon.
+  description: 'ANEF, brouillon, dépôt : trois mots pour savoir quand joindre ton attestation d''examen civique
+    à ton dossier en ligne.'
+  tags:
+  - dossier ANEF attestation examen civique
+  - dossier ANEF
+  - ANEF examen civique
+  - attestation examen civique
+  - joindre attestation ANEF
+  - vocabulaire titre de séjour
+  - français administratif
+  - examen civique 2026
+  hashtags:
+  - ExamenCivique
+  - ANEF
+  - FrancaisAdministratif
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: 'Dossier ANEF, attestation d''examen civique : 3 mots à connaître.'
+  mascot: perplexe
+  overlay: 3 mots
+  card:
+    kind: terms
+    data:
+      label: Vocabulaire · Dossier ANEF
+      items:
+      - term: ANEF
+        definition: Le portail officiel de ton dossier
+        at: portail
+      - term: Brouillon
+        definition: Le statut tant qu'une pièce manque
+        at: brouillon
+      - term: Dépôt
+        definition: L'envoi définitif, attestation jointe
+        at: dépôt
+- id: build
+  voice: 'L''ANEF, c''est le portail officiel de ton dossier en ligne. Le brouillon : le statut de ton dossier tant
+    qu''une pièce manque. Le dépôt : l''envoi définitif, et c''est là que tu joins l''attestation, jamais avant
+    de l''avoir. Tu peux préparer presque tout pendant que tu révises.'
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: Brouillon d'abord, dépôt quand l'attestation est prête.
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: Et si ton attestation est illisible…
+  mascot: heureux
+  card_from: hook
+  card_state: initial
+claims:
+- text: L'ANEF est le portail officiel du ministère de l'Intérieur pour déposer en ligne une demande de titre de
+    séjour ou de naturalisation
+  source_guide: dossier-anef-attestation-examen-civique
+- text: L'attestation d'examen civique doit être téléversée au moment du dépôt définitif du dossier, jamais avant
+    de l'avoir obtenue
+  source_guide: dossier-anef-attestation-examen-civique
+- text: On peut préparer son dossier en statut brouillon pendant la préparation de l'examen civique, et ne finaliser
+    le dépôt que lorsque l'attestation arrive
+  source_guide: dossier-anef-attestation-examen-civique

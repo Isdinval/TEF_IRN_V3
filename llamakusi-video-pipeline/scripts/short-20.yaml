@@ -1,0 +1,82 @@
+id: short-20
+format: short
+status: draft
+pillar: A
+product: tef_irn
+hook_formula: contrarian
+accent: indigo
+title: Ton TEF IRN B2 ne suffit pas pour la naturalisation
+thumbnail:
+  text: Ton B2 ne *suffit pas*
+publish:
+  keyword: tef irn
+  answer: 'Le TEF IRN B2 ne suffit pas pour la naturalisation en 2026 : il faut aussi réussir l''examen civique,
+    avec 32 bonnes réponses sur 40, et passer l''entretien en préfecture.'
+  description: Le B2 au TEF IRN valide ta langue, pas tout ton dossier de naturalisation. L'examen civique, l'entretien
+    en préfecture et la stabilité de tes revenus comptent aussi.
+  tags:
+  - tef irn
+  - examen tef irn
+  - TEF IRN B2
+  - naturalisation 2026
+  - examen civique naturalisation
+  - entretien naturalisation
+  - TEF-IRN
+  - niveau B2 naturalisation
+  hashtags:
+  - TEFIRN
+  - Naturalisation
+  - ExamenCivique
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: Ton dossier de naturalisation n'est pas gagné avec le TEF IRN B2.
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: Naturalisation 2026 · Ton dossier
+      contrast: true
+      left:
+        title: TEF IRN
+        subtitle: la langue
+      right:
+        title: Le dossier
+        subtitle: tout le reste
+      rows:
+      - label: Prouve
+        left: Ton niveau de français
+        right: Civique, entretien, revenus
+        highlight: true
+      - label: Exigé en 2026
+        left: B2, oral et écrit
+        right: 32 bonnes réponses sur 40
+        highlight: false
+- id: build
+  voice: Depuis le 1er janvier 2026, le B2 est obligatoire pour la naturalisation par décret. Mais il faut aussi
+    réussir l'examen civique, avec 32 bonnes réponses sur 40, passer l'entretien en préfecture, et montrer des revenus
+    stables. Aucun seuil de salaire n'est fixé, mais la préfecture regarde la régularité.
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: Le TEF IRN valide ta langue, pas ton dossier entier.
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: Et la preuve, c'est que…
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: Depuis le 1er janvier 2026, le niveau B2 à l'oral et à l'écrit est obligatoire pour toute demande de naturalisation
+    par décret, à la place de l'ancien B1
+  source_guide: tef-irn-ne-suffit-pas
+- text: 'L''examen civique NAT est obligatoire : 40 questions à choix multiples, score minimum de 32 sur 40, et
+    l''attestation de réussite est une pièce du dossier'
+  source_guide: tef-irn-ne-suffit-pas
+- text: L'entretien en préfecture est maintenu en complément de l'examen civique
+  source_guide: tef-irn-ne-suffit-pas
+- text: Les préfectures examinent la stabilité et la régularité des revenus ; aucun seuil de salaire n'est fixé
+    par la loi
+  source_guide: tef-irn-ne-suffit-pas

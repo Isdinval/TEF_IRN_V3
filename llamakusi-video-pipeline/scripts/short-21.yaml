@@ -1,0 +1,78 @@
+id: short-21
+format: short
+status: draft
+pillar: D
+product: examen_civique
+hook_formula: curiosity_gap
+accent: blue
+title: '40 questions examen civique : vraiment 800 à réviser ?'
+thumbnail:
+  text: 40 questions, pas *800*
+publish:
+  keyword: 40 questions examen civique
+  answer: Aux 40 questions de l'examen civique, on se prépare avec une banque officielle d'environ 190 questions
+    de connaissance pour la carte de séjour et 210 pour la carte de résident, pas 800.
+  description: Certains sites annoncent plus de 800 questions pour l'examen civique. Le ministère de l'Intérieur
+    en publie environ 200 par liste, et tu en reçois 40 le jour J.
+  tags:
+  - 40 questions examen civique
+  - examen civique
+  - questions examen civique
+  - QCM examen civique
+  - révision examen civique
+  - examen civique carte de résident
+  - examen civique carte de séjour
+  - préparation examen civique
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  - TEFIRN
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: 40 questions à l'examen civique, mais 800 à réviser ? Faux.
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: Examen civique · Le vrai chiffre
+      contrast: true
+      left:
+        title: Annoncé
+        subtitle: certains sites
+      right:
+        title: Officiel
+        subtitle: liste du ministère
+      rows:
+      - label: Banque de questions
+        left: Plus de 800
+        right: 190 (CSP), 210 (CR)
+        highlight: true
+      - label: Posées le jour J
+        left: '40'
+        right: '40'
+        highlight: false
+- id: build
+  voice: Le ministère publie environ 190 questions de connaissance pour la carte de séjour, et environ 210 pour
+    la carte de résident. Le chiffre de 800 ne correspond à aucune liste officielle. Et le jour J, tu n'en as que
+    40.
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: Environ 200 questions par liste, pas 800.
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: Alors, comment réviser ces 200 questions…
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: D'après un comptage direct des listes publiées par le ministère de l'Intérieur, la liste officielle CSP
+    contient environ 190 questions de connaissance et la liste CR environ 210
+  source_guide: nombre-questions-officielles-examen-civique
+- text: Un chiffre de plus de 800 questions ne correspond à aucune liste officielle publiée, ni à leur somme brute
+  source_guide: nombre-questions-officielles-examen-civique
+- text: Il y a 40 questions posées le jour de l'examen, distinctes de la banque de questions publiée par le ministère
+  source_guide: nombre-questions-officielles-examen-civique

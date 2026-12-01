@@ -1,0 +1,336 @@
+id: long-05
+format: long
+status: draft
+pillar: D
+product: examen_civique
+accent: blue
+title: '40 questions examen civique : la méthode pour réviser'
+thumbnail:
+  text: 40 questions, pas *800*
+  variant_texts:
+  - 'Examen civique : le *vrai* chiffre'
+  - Réviser *200* questions, pas 800
+publish:
+  title_variants:
+  - '40 questions examen civique : 800 à réviser ? Faux'
+  - '40 questions examen civique : combien dans la banque ?'
+  keyword: 40 questions examen civique
+  answer: Aux 40 questions de l'examen civique, on se prépare avec une banque officielle d'environ 190 questions
+    de connaissance pour la carte de séjour et 210 pour la carte de résident, à réviser par thème.
+  description: 'Tu as sûrement lu deux chiffres sur l''examen civique : 40 questions le jour de l''examen, mais
+    des centaines, voire plus de 800, à réviser selon certains sites. Qui dit vrai ? Cette vidéo remet les chiffres
+    à leur place et te donne une méthode simple pour réviser.
+
+
+    Ce que tu vas apprendre :
+
+    • le vrai nombre de questions officielles : environ 190 questions de connaissance pour la carte de séjour pluriannuelle
+    et environ 210 pour la carte de résident, d''après un comptage direct des listes du ministère de l''Intérieur
+    ;
+
+    • pourquoi les sites annoncent des chiffres différents, et pourquoi le chiffre de 800 ne correspond à aucune
+    liste officielle ;
+
+    • les 5 thèmes du programme officiel, les mêmes que ceux de la formation civique de l''OFII ;
+
+    • la répartition des 40 questions : 28 questions de connaissance publiques et 12 mises en situation jamais publiées
+    ;
+
+    • trois vraies questions de l''examen, avec leur correction ;
+
+    • une méthode pour réviser : ta liste, thème par thème, régulièrement, en revenant sur tes erreurs.
+
+
+    Cette vidéo s''adresse aux personnes qui préparent l''examen civique pour une carte de séjour pluriannuelle,
+    une carte de résident ou une naturalisation, et qui veulent savoir quoi réviser sans se perdre. Pour t''entraîner
+    gratuitement et sans inscription, retrouve les liens ci-dessous.'
+  tags:
+  - 40 questions examen civique
+  - examen civique
+  - questions examen civique
+  - QCM examen civique
+  - révision examen civique
+  - programme examen civique
+  - examen civique carte de résident
+  - examen civique carte de séjour
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  - TEFIRN
+cta_overlay: null
+blocks:
+- id: hook
+  voice: '40 questions à l''examen civique, mais plus de 800 à réviser, selon certains sites. Alors, qui dit vrai
+    ? Dans cette vidéo : le vrai nombre de questions officielles, les cinq thèmes du programme, trois vraies questions
+    de l''examen, et une méthode pour réviser sans te perdre.'
+  mascot: perplexe
+  chapter: 800 questions ? Le vrai chiffre
+  card:
+    kind: compare
+    data:
+      label: Examen civique · Le vrai chiffre
+      contrast: true
+      left:
+        title: Annoncé
+        subtitle: certains sites
+      right:
+        title: Officiel
+        subtitle: liste du ministère
+      rows:
+      - label: Banque de questions
+        left: Plus de 800
+        right: 190 (CSP), 210 (CR)
+        highlight: true
+      - label: Posées le jour J
+        left: '40'
+        right: '40'
+        highlight: false
+- id: setup
+  voice: Au programme. Premièrement, le vrai nombre de questions officielles. Deuxièmement, les cinq thèmes du programme.
+    Troisièmement, trois vraies questions de l'examen. Enfin, une méthode pour réviser.
+  mascot: reflechit
+  card:
+    kind: plan
+    data:
+      label: Au programme
+      items:
+      - title: Le vrai nombre
+        detail: 190 ou 210, pas 800
+        at: Premièrement
+      - title: Les 5 thèmes
+        detail: Le programme officiel
+        at: Deuxièmement
+      - title: Trois vraies questions
+        detail: Avec la correction
+        at: Troisièmement
+      - title: Une méthode
+        detail: Réviser sans te perdre
+        at: Enfin
+- id: count
+  voice: Commençons par le nombre. D'après un comptage direct des listes publiées par le ministère de l'Intérieur,
+    la liste officielle de la carte de séjour pluriannuelle contient environ 190 questions de connaissance. Celle
+    de la carte de résident, environ 210. Ce comptage a été fait à la main, section par section, sur les pages officielles.
+    Donc si tu prépares ta carte de séjour, tu as un peu moins de 200 questions de connaissance à réviser. Pas plusieurs
+    centaines.
+  mascot: reflechit
+  card_from: hook
+  card_state: revealed
+- id: why_gap
+  voice: 'Pourquoi les sites donnent-ils des chiffres si différents ? Certains annoncent 242 questions. Ce chiffre
+    pourrait correspondre à peu près à l''une des deux listes, prise seule. D''autres annoncent plus de 800 questions.
+    Celui-là ne correspond à aucune liste officielle publiée, ni même à leur somme brute. Et beaucoup confondent
+    deux choses : les 40 questions posées le jour de l''examen, et la banque de questions publiée par le ministère.
+    Ce sont deux chiffres complètement différents.'
+  mascot: perplexe
+  card_from: setup
+  card_state: revealed
+- id: themes
+  voice: 'Passons au programme. Il se compose de cinq thèmes, fixés par l''arrêté du 10 octobre 2025. Un : les principes
+    et valeurs de la République. Deux : le système institutionnel et politique. Trois : les droits et devoirs. Quatre
+    : histoire, géographie et culture. Cinq : la vie dans la société française. Ce sont les mêmes thèmes que ceux
+    de la formation civique de l''OFII, de quatre jours. L''examen ne porte jamais sur une notion qui n''a pas été
+    présentée avant.'
+  mascot: reflechit
+  chapter: Les 5 thèmes du programme
+  card:
+    kind: plan
+    data:
+      label: Les 5 thèmes officiels
+      items:
+      - title: Principes et valeurs
+        detail: De la République
+        at: principes
+      - title: Système politique
+        detail: Institutions
+        at: système
+      - title: Droits et devoirs
+        detail: Du résident
+        at: droits
+      - title: Histoire et culture
+        detail: Géographie comprise
+        at: histoire
+      - title: Vie en société
+        detail: Démarches, santé, travail
+        at: vie
+- id: weight
+  voice: 'Sur les 40 questions de l''examen, 28 sont des questions de connaissance, et 12 sont des mises en situation.
+    Les 28 questions de connaissance sont publiques : tu peux les réviser à l''avance. Les 12 mises en situation,
+    elles, ne sont jamais publiées. Elles décrivent une situation de la vie quotidienne, et te demandent la bonne
+    règle ou le bon comportement. Pour celles-là, comprends les valeurs, plutôt que d''apprendre par cœur.'
+  mascot: heureux
+  card_from: themes
+  card_state: revealed
+- id: rehook_questions
+  voice: 'Assez de chiffres. Voyons à quoi ressemblent de vraies questions. Première question, thème des principes
+    et valeurs : qu''est-ce qu''une liberté ? A, la possibilité de faire tout ce qui ne nuit pas à autrui, dans
+    le respect de la loi. B, le droit de faire absolument tout, sans limite. C, un privilège réservé à certains
+    citoyens. D, une règle imposée par l''État. Prends dix secondes pour choisir.'
+  mascot: perplexe
+  chapter: Trois vraies questions de l'examen
+  card:
+    kind: question
+    data:
+      label: Examen civique · Question 1
+      question_id: d696134c-187d-46fc-81b2-2db6c6af1ca1
+      question: Qu'est-ce qu'une liberté ?
+      choices:
+      - La possibilité de faire tout ce qui ne nuit pas à autrui, dans le respect de la loi
+      - Le droit de faire absolument tout sans limite
+      - Un privilège réservé à certains citoyens
+      - Une règle imposée par l'État
+      correct: A
+- id: q1_answer
+  voice: 'La bonne réponse, c''est A. Une liberté, c''est pouvoir faire tout ce qui ne nuit pas à autrui. Cette
+    idée vient de l''article 4 de la Déclaration des droits de l''homme et du citoyen. Retiens le piège : la réponse
+    B, une liberté sans aucune limite.'
+  mascot: victorieux
+  card_from: rehook_questions
+  card_state: revealed
+- id: q2
+  voice: 'Deuxième question, thème de la vie dans la société française. L''autorité parentale prévoit l''obligation
+    : A, de protéger la sécurité, la santé et la moralité de l''enfant, et d''assurer son éducation. B, de choisir
+    la religion de l''enfant à sa place, définitivement. C, de faire travailler l''enfant dès dix ans. D, de limiter
+    les sorties scolaires de l''enfant.'
+  mascot: reflechit
+  card:
+    kind: question
+    data:
+      label: Examen civique · Question 2
+      question_id: b4a9b6fd-91e2-4260-ae49-2615ee0dd383
+      question: 'L''autorité parentale prévoit l''obligation :'
+      choices:
+      - De protéger la sécurité, la santé et la moralité de l'enfant et d'assurer son éducation
+      - De choisir la religion de l'enfant à sa place définitivement
+      - De faire travailler l'enfant dès 10 ans
+      - De limiter les sorties scolaires de l'enfant
+      correct: A
+- id: q2_answer
+  voice: 'Réponse A. L''autorité parentale est un ensemble de droits et de devoirs, qui a pour but l''intérêt de
+    l''enfant : protéger sa sécurité, sa santé, sa moralité, et assurer son éducation.'
+  mascot: victorieux
+  card_from: q2
+  card_state: revealed
+- id: q3
+  voice: 'Troisième question, thème du système politique : qui doit respecter la loi ? A, tous les citoyens et les
+    institutions, sans exception. B, uniquement les étrangers. C, uniquement les fonctionnaires. D, uniquement les
+    élus.'
+  mascot: reflechit
+  card:
+    kind: question
+    data:
+      label: Examen civique · Question 3
+      question_id: 67a01e7b-2e92-4180-88f6-aabe39bf1a27
+      question: Qui doit respecter la loi ?
+      choices:
+      - Tous les citoyens et les institutions, sans exception
+      - Uniquement les étrangers
+      - Uniquement les fonctionnaires
+      - Uniquement les élus
+      correct: A
+- id: q3_answer
+  voice: 'Réponse A. Dans un État de droit, la loi s''impose à tous, citoyens comme institutions, sans exception.
+    Trois questions, trois thèmes différents : c''est exactement la logique des cinq thèmes du programme.'
+  mascot: victorieux
+  card_from: q3
+  card_state: revealed
+- id: method
+  voice: 'Alors, comment réviser sans te perdre ? Un : choisis ta liste. Concentre-toi uniquement sur la liste qui
+    correspond à ta démarche, carte de séjour, carte de résident ou naturalisation, pas sur toutes. Deux : travaille
+    par thème. Environ 200 questions sur cinq thèmes, cela fait en moyenne 40 questions par thème. C''est un volume
+    tout à fait accessible. Trois : révise régulièrement, plutôt que de bachoter à la dernière minute. Quatre :
+    reviens sur tes erreurs.'
+  mascot: heureux
+  chapter: Comment réviser sans te perdre
+  card:
+    kind: terms
+    data:
+      label: Méthode · 4 réflexes
+      items:
+      - term: Ta liste
+        definition: Celle de ta démarche, pas toutes
+        at: choisis
+      - term: Par thème
+        definition: Environ 40 questions chacun
+        at: travaille
+      - term: Régulier
+        definition: Pas de bachotage de dernière minute
+        at: régulièrement
+      - term: Tes erreurs
+        definition: Reviens sur celles que tu rates
+        at: erreurs
+- id: method2
+  voice: 'Un dernier réflexe : vérifie toujours la source d''un chiffre. Quand un site annonce un nombre de questions,
+    regarde s''il parle de la liste de la carte de séjour, de celle de la carte de résident, ou d''une addition
+    des deux. Un chiffre sans source précise ne veut rien dire. Et rappelle-toi le jour J : 40 questions en 45 minutes
+    au maximum, dont 12 mises en situation.'
+  mascot: reflechit
+  card_from: method
+  card_state: revealed
+- id: recap
+  voice: 'Récapitulons. Le jour de l''examen, quarante questions, pas huit cents. La banque officielle : environ
+    deux cents questions par liste. Le programme : cinq thèmes. Et la méthode : ta liste, thème par thème, régulièrement.'
+  mascot: heureux
+  card:
+    kind: plan
+    data:
+      label: En résumé
+      items:
+      - title: Le jour J
+        detail: 40 questions, pas 800
+        at: quarante
+      - title: La banque
+        detail: Environ 200 par liste
+        at: banque
+      - title: Le programme
+        detail: 5 thèmes officiels
+        at: programme
+      - title: La méthode
+        detail: Ta liste, par thème
+        at: méthode
+- id: cta
+  voice: 'Tu sais maintenant que l''examen civique, ce n''est pas 800 questions : c''est environ 200 par liste,
+    sur cinq thèmes. Pour t''entraîner thème par thème, gratuitement et sans inscription, avec un mode qui cible
+    les questions où tu te trompes le plus, retrouve l''espace Examen Civique de LlamaKusi : le lien est dans la
+    description.'
+  mascot: heureux
+  chapter: À toi de jouer
+  card_from: recap
+  card_state: revealed
+claims:
+- text: D'après un comptage direct des listes du ministère de l'Intérieur, la liste officielle CSP contient environ
+    190 questions de connaissance et la liste CR environ 210, réparties sur les 5 thématiques
+  source_guide: nombre-questions-officielles-examen-civique
+- text: Un chiffre de 242 questions pourrait correspondre à peu près à l'une des deux listes prise isolément ; plus
+    de 800 questions ne correspond à aucune liste officielle publiée, ni à leur somme brute
+  source_guide: nombre-questions-officielles-examen-civique
+- text: Il faut distinguer les 40 questions posées le jour de l'examen et la banque de questions publiée par le
+    ministère, deux chiffres complètement différents souvent confondus
+  source_guide: nombre-questions-officielles-examen-civique
+- text: Les 12 questions de mise en situation ne sont jamais rendues publiques par le ministère
+  source_guide: nombre-questions-officielles-examen-civique
+- text: Une liste de 190 à 210 questions sur 5 thématiques représente en moyenne 40 questions par thématique, un
+    volume accessible avec des révisions régulières plutôt qu'un bachotage de dernière minute
+  source_guide: nombre-questions-officielles-examen-civique
+- text: Il faut se concentrer uniquement sur la liste correspondant à sa démarche réelle, pas sur plusieurs à la
+    fois
+  source_guide: nombre-questions-officielles-examen-civique
+- text: 'Vérifier toujours la source exacte d''un total annoncé : liste CSP, liste CR ou addition approximative
+    des deux'
+  source_guide: nombre-questions-officielles-examen-civique
+- text: Le mode Entraînement cible automatiquement les questions où l'on se trompe le plus souvent ; l'espace Examen
+    Civique est gratuit et sans inscription
+  source_guide: nombre-questions-officielles-examen-civique
+- text: 'Le programme comporte 5 thématiques fixées par l''arrêté du 10 octobre 2025 : principes et valeurs de la
+    République, système institutionnel et politique, droits et devoirs, histoire-géographie-culture, vie dans la
+    société française'
+  source_guide: programme-officiel-examen-civique-5-thematiques
+- text: Les 5 thématiques sont les mêmes que celles de la formation civique OFII de 4 jours ; l'examen ne porte
+    jamais sur une notion non présentée en amont
+  source_guide: programme-officiel-examen-civique-5-thematiques
+- text: Le QCM compte 28 questions de connaissance, publiques, et 12 questions de mise en situation, soit 40 questions
+    en 45 minutes maximum
+  source_guide: programme-officiel-examen-civique-5-thematiques
+- text: Pour les mises en situation, mieux vaut une compréhension générale des valeurs qu'un par-cœur
+  source_guide: programme-officiel-examen-civique-5-thematiques
+- text: 'Les listes officielles de questions de connaissance sont distinctes selon la démarche : CSP, CR, naturalisation'
+  source_guide: programme-officiel-examen-civique-5-thematiques

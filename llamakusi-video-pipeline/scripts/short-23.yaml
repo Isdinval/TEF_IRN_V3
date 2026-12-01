@@ -1,0 +1,80 @@
+id: short-23
+format: short
+status: draft
+pillar: B
+product: both
+hook_formula: stakes
+accent: gold
+title: '2026 : examen civique carte de résident + B1'
+thumbnail:
+  text: 'Carte de résident : *B1* + civique'
+publish:
+  keyword: examen civique carte de résident
+  answer: Depuis le 1er janvier 2026, la première demande de carte de résident exige un niveau B1 en français et
+    la réussite de l'examen civique carte de résident.
+  description: Avant 2026, le niveau A2 suffisait pour la carte de résident. Depuis le 1er janvier 2026, une première
+    demande demande aussi le B1 et l'examen civique.
+  tags:
+  - examen civique carte de résident
+  - carte de résident 2026
+  - carte de résident B1
+  - examen civique CR
+  - carte de résident 10 ans
+  - niveau B1 carte de résident
+  - TEF IRN B1
+  - titre de séjour 2026
+  hashtags:
+  - ExamenCivique
+  - TEFIRN
+  - CarteDeResident
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: 'Examen civique carte de résident : depuis 2026, le A2 ne suffit plus.'
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: Carte de résident · Ce qui change
+      contrast: true
+      left:
+        title: Avant 2026
+        subtitle: ancienne règle
+      right:
+        title: Depuis 2026
+        subtitle: première demande
+      rows:
+      - label: Niveau de français
+        left: A2
+        right: B1
+        highlight: true
+      - label: Examen civique
+        left: Aucun
+        right: Oui, mention CR
+        highlight: true
+- id: build
+  voice: Depuis le 1er janvier 2026, une première demande de carte de résident exige un niveau B1 en français, et
+    la réussite à l'examen civique. Avant 2026, le niveau A2 suffisait, sans examen civique. Ce sont deux évaluations
+    distinctes. Un renouvellement n'est pas concerné.
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: Avant, A2 suffisait. Maintenant, B1 et examen civique.
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: Et ton examen civique de la CSP…
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: Depuis le 1er janvier 2026, toute première demande de carte de résident exige un niveau de français B1 et
+    la réussite de l'examen civique mention carte de résident
+  source_guide: carte-resident-b1-examen-civique
+- text: Avant le 1er janvier 2026, le niveau A2 suffisait et aucun examen civique n'existait pour cette démarche
+  source_guide: carte-resident-b1-examen-civique
+- text: Le niveau B1 et l'examen civique sont deux évaluations cumulatives et distinctes
+  source_guide: carte-resident-b1-examen-civique
+- text: 'Seules les premières demandes sont concernées : un renouvellement n''exige ni le nouveau niveau ni l''examen'
+  source_guide: carte-resident-b1-examen-civique

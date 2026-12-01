@@ -1,0 +1,82 @@
+id: short-22
+format: short
+status: draft
+pillar: F
+product: both
+hook_formula: in_medias_res
+accent: gold
+title: 'Entretien naturalisation française : zéro réponse à réciter'
+thumbnail:
+  text: 'Entretien : *zéro* réponse à réciter'
+publish:
+  keyword: entretien naturalisation française
+  answer: 'À l''entretien de naturalisation française, il n''y a pas de liste figée de questions : mieux vaut des
+    réponses sincères et la révision des cinq thématiques officielles.'
+  description: L'entretien de naturalisation n'est pas un concours de culture générale. Voici comment aborder les
+    questions sans réciter de réponse apprise par cœur.
+  tags:
+  - entretien naturalisation française
+  - entretien naturalisation
+  - entretien naturalisation préfecture
+  - entretien d'assimilation
+  - questions entretien naturalisation
+  - préparation entretien naturalisation
+  - naturalisation 2026
+  - examen civique naturalisation
+  hashtags:
+  - Naturalisation
+  - ExamenCivique
+  - TEFIRN
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: 'Tu es à la préfecture, entretien naturalisation française : on te demande quoi ?'
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: Entretien · Naturalisation
+      contrast: true
+      left:
+        title: À éviter
+        subtitle: le piège
+      right:
+        title: À faire
+        subtitle: ce qui marche
+      rows:
+      - label: Réponses
+        left: Apprises par cœur
+        right: Sincères, personnelles
+        highlight: false
+      - label: Révision
+        left: 200 questions du web
+        right: 5 thématiques officielles
+        highlight: true
+- id: build
+  voice: Pas de liste figée de questions. L'agent te parle de ton parcours, de ta vie en France, et des valeurs
+    de la République. Il repère vite une réponse apprise par cœur. Révise plutôt les cinq thématiques officielles,
+    avec des exemples de ta vie.
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: Une réponse sincère vaut mieux qu'une réponse apprise.
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: Et ces questions trouvées en ligne…
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: 'L''entretien ne suit pas un programme figé de questions : il porte sur le parcours personnel, la vie en
+    France, la connaissance de la République et les droits et devoirs du citoyen'
+  source_guide: entretien-naturalisation-questions-frequentes
+- text: Un agent expérimenté repère facilement une réponse apprise par cœur ; mieux vaut des réponses personnelles
+    et sincères
+  source_guide: entretien-naturalisation-questions-frequentes
+- text: Réviser les 5 thématiques officielles plutôt qu'une liste de 100 ou 200 questions trouvée en ligne aide
+    à répondre à des questions inédites
+  source_guide: entretien-naturalisation-questions-frequentes
+- text: S'entraîner à illustrer une valeur avec un exemple tiré de sa vie quotidienne en France
+  source_guide: entretien-naturalisation-questions-frequentes
