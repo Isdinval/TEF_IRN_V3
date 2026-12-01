@@ -101,12 +101,35 @@ def test_youtube_uploads_scheduled_then_skips_duplicate_unless_forced(short, env
     monkeypatch.setattr(publish, "_http", fake)
     out = publish.publish(short, bdir, ["youtube"], at=AT)
     assert out["youtube"].startswith("https://youtu.be/abc")
-    body = next(c[2] for c in calls if c[2])
+    body = next(c[2] for c in calls if c[2] and "snippet" in c[2] and "title" in c[2]["snippet"])
+    assert body["status"]["containsPaidProductPlacement"] is False and body["status"]["containsSyntheticMedia"] is False
     assert body["status"]["privacyStatus"] == "private" and body["status"]["publishAt"].endswith("Z") and body["snippet"]["categoryId"] == "27"
     assert json.loads((bdir / "published.json").read_text())["youtube"].startswith("https://youtu.be/abc")
     n = len(calls)
     assert "déjà publié" in publish.publish(short, bdir, ["youtube"])["youtube"] and len(calls) == n
     assert publish.publish(short, bdir, ["youtube"], force=True, at=AT)["youtube"].startswith("https://youtu.be/abc")
+
+
+def test_youtube_adds_thumbnail_and_playlist_for_a_short(short, env, tmp_path, monkeypatch):
+    bdir = built(short, tmp_path)
+    (bdir / "thumbnail.jpg").write_bytes(b"jpg")
+    sent = []
+
+    def fake(method, url, **kw):
+        sent.append((method, url.split("?")[0], kw.get("json")))
+        if url == publish.YT_TOKEN:
+            return Resp({"access_token": "A"})
+        if "videos?uploadType" in url:
+            return Resp(headers={"Location": "https://upload/session"})
+        if "/playlists" in url:
+            return Resp({"items": [{"id": "PL1", "snippet": {"title": publish.PLAYLISTS[publish.playlist_key(short)][0]}}]})
+        return Resp({"id": "abc", "status": {"publishAt": "x"}})
+
+    monkeypatch.setattr(publish, "_http", fake)
+    out = publish.publish(short, bdir, ["youtube"], at=AT)["youtube"]
+    assert out == "https://youtu.be/abc"
+    assert any(u.endswith("/thumbnails/set") for _, u, _ in sent)
+    assert next(j for _, u, j in sent if u.endswith("/playlistItems"))["snippet"]["playlistId"] == "PL1"
 
 
 def test_youtube_warns_when_schedule_is_ignored_and_long_sends_thumbnail(long, env, tmp_path, monkeypatch):

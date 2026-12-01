@@ -82,7 +82,8 @@ YT_UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
 YT_AUTH = "https://accounts.google.com/o/oauth2/v2/auth"
 YT_TOKEN = "https://oauth2.googleapis.com/token"
 YT_TOKEN_FILE = config.ROOT / ".youtube_token.json"      # ignoré par git
-YT_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+YT_API = "https://www.googleapis.com/youtube/v3"
+YT_SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube"   # `youtube` : playlists
 
 
 class PublishError(RuntimeError):
@@ -323,11 +324,23 @@ def _youtube_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
+def _add_to_playlist(script: VideoScript, video_id: str, h: dict[str, str]) -> None:
+    """Ajoute la vidéo à la playlist du pilier (retrouvée par son NOM parmi les playlists de la chaîne ; à créer avant dans Studio)."""
+    name = PLAYLISTS[playlist_key(script)][0]
+    items = _http("GET", f"{YT_API}/playlists?part=snippet&mine=true&maxResults=50", headers=h).json().get("items", [])
+    pid = next((i["id"] for i in items if i.get("snippet", {}).get("title") == name), None)
+    if not pid:
+        raise PublishError(f"playlist « {name} » introuvable sur la chaîne : la créer dans Studio")
+    _http("POST", f"{YT_API}/playlistItems?part=snippet", headers=h,
+          json={"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": video_id}}})
+
+
 def _send_youtube(script: VideoScript, bdir: Path, video: Path, t: dict) -> str:
     h = _youtube_headers()
     body = {"snippet": {"title": t["title"], "description": t["text"], "tags": t["tags"], "categoryId": "27",
                         "defaultLanguage": "fr", "defaultAudioLanguage": "fr"},
-            "status": {"privacyStatus": "private", "publishAt": t["publish_at"], "selfDeclaredMadeForKids": False}}
+            "status": {"privacyStatus": "private", "publishAt": t["publish_at"], "selfDeclaredMadeForKids": False,
+                       "containsPaidProductPlacement": False, "containsSyntheticMedia": False}}   # « Non » aux deux questions de Studio
     r = _http("POST", f"{YT_UPLOAD}/videos?uploadType=resumable&part=snippet,status",
               headers={**h, "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(video.stat().st_size)}, json=body)
     with video.open("rb") as f:
@@ -336,12 +349,18 @@ def _send_youtube(script: VideoScript, bdir: Path, video: Path, t: dict) -> str:
     if not info.get("status", {}).get("publishAt"):
         notes.append("programmation NON prise en compte (vidéo privée) : projet API non audité ? Programmer à la main dans Studio")
     thumb = next((p for p in (bdir / "thumbnail.png", bdir / "thumbnail.jpg") if p.exists()), None)
-    if script.format == "long" and thumb:
+    if thumb:
         try:
             _http("POST", f"{YT_UPLOAD}/thumbnails/set?videoId={info['id']}", data=thumb.read_bytes(),
                   headers={**h, "Content-Type": "image/png" if thumb.suffix == ".png" else "image/jpeg"})
         except PublishError as e:
             notes.append(f"miniature non envoyée ({e})")
+    else:
+        notes.append("pas de miniature (python cli.py thumbnail " + script.id + ")")
+    try:
+        _add_to_playlist(script, info["id"], h)
+    except PublishError as e:
+        notes.append(f"playlist non renseignée ({e}) ; si HTTP 403 : relancer `publish-auth youtube` (nouveau droit)")
     return link + "".join(f"  ⚠ {n}" for n in notes)
 
 
