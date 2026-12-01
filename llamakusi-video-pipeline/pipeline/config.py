@@ -181,46 +181,46 @@ ARROW_CYCLE_S = 0.9          # durée d'un rebond
 ARROW_PHASES = 18            # images distinctes par rebond (18 → 20 i/s)
 
 # --- Palette (tokens du design system / globals.css) -------------------------
-# Charte « émeraude / or / rose » (inspirée de l'artefact The New York Tower) : fond sombre, cartes crème.
-STYLE_VERSION = "2026-11-geo-gold-fx"   # à changer quand la charte évolue (invalide le cache des calques)
+# Charte « violet / or / rose » : fond violet sombre (60 %), cartes crème (30 %), or + rose en accent (10 %).
+STYLE_VERSION = "2026-12-violet-gold-rose"   # à changer quand la charte évolue (invalide le cache des calques)
 COLORS = {
-    "bg": "#0A0D0B",         # noir chaud
+    "bg": "#0E0A1C",         # violet nuit
     "card": "#FFFEF8",       # crème (cartes)
-    "ink": "#14201A",
-    "ink2": "#55604F",
-    "muted": "#8F9988",
+    "ink": "#241A44",
+    "ink2": "#5B5280",
+    "muted": "#9A92B8",
     "line": "#D9CFAE",
     "soft": "#F0E9D2",
     "gold": "#E0B955",       # sous-titres actifs, badge, contours de cartes
     "gold_soft": "#FBF3D9",
     "white": "#F7F3E6",      # blanc chaud
     "black": "#000000",
-    "pill": "#17241C",       # CTA « Lien en bio »
+    "pill": "#1F1638",       # CTA « Lien en bio »
 }
 # L'accent ne distingue plus les produits par une teinte dominante : il colore la pastille du logo,
 # le liseré des cartes et les rôles du texte annoté. Les clés `indigo`/`blue`/`gold` sont conservées (scripts YAML).
 ACCENTS = {
     "indigo": "#A63D63",     # rose profond : TEF IRN (aplats sous texte clair)
-    "blue": "#0B7A58",       # émeraude : Examen Civique
+    "blue": "#5B3FB0",       # violet : Examen Civique
     "gold": "#E0B955",
 }
-ACCENT_BAR = {"indigo": "#E08AA8", "blue": "#5FCB9A", "gold": "#E0B955"}  # versions claires (liseré, pastille)
+ACCENT_BAR = {"indigo": "#E08AA8", "blue": "#B79CF5", "gold": "#E0B955"}  # versions claires (liseré, pastille)
 
 # --- Fond animé (background.py) : halos flous qui dérivent lentement, volontairement peu contrastés ----
 # (couleur, intensité 0-1, centre x, centre y, rayon d'orbite x, y, cycles/vidéo, phase, sigma)
 BG_PALETTES = {
-    "indigo": {"base": "#0A100C", "blobs": [          # TEF IRN : or + rose sur émeraude
+    "indigo": {"base": "#0E0A1C", "blobs": [          # TEF IRN : or + rose sur violet
         ("#C9A24A", 0.24, 0.25, 0.28, 0.16, 0.10, 1, 0.0, 0.36),
         ("#E08AA8", 0.18, 0.80, 0.62, 0.14, 0.12, 1, 2.1, 0.38),
-        ("#1F7A52", 0.42, 0.45, 0.92, 0.18, 0.06, 2, 4.0, 0.38)]},
-    "blue": {"base": "#08110F", "blobs": [            # Examen Civique : or + émeraude, rose discret
+        ("#6A4CC0", 0.42, 0.45, 0.92, 0.18, 0.06, 2, 4.0, 0.38)]},
+    "blue": {"base": "#0E0A1C", "blobs": [            # Examen Civique : or + violet, rose discret
         ("#C9A24A", 0.22, 0.75, 0.25, 0.16, 0.10, 1, 0.5, 0.36),
-        ("#2E8B73", 0.38, 0.20, 0.60, 0.14, 0.12, 1, 2.6, 0.38),
+        ("#7C5CD6", 0.38, 0.20, 0.60, 0.14, 0.12, 1, 2.6, 0.38),
         ("#E08AA8", 0.12, 0.55, 0.92, 0.18, 0.06, 2, 4.4, 0.34)]},
-    "gold": {"base": "#0C0D09", "blobs": [
+    "gold": {"base": "#0E0A1C", "blobs": [
         ("#C9A24A", 0.28, 0.22, 0.30, 0.16, 0.10, 1, 1.0, 0.38),
         ("#E08AA8", 0.16, 0.82, 0.58, 0.14, 0.12, 1, 3.0, 0.36),
-        ("#1F7A52", 0.36, 0.45, 0.92, 0.18, 0.06, 2, 5.0, 0.36)]},
+        ("#6A4CC0", 0.36, 0.45, 0.92, 0.18, 0.06, 2, 5.0, 0.36)]},
 }
 # --- Fond vidéo par défaut : boucles parfaites (ex. Pixabay) déposées dans assets/backgrounds/ ---------
 # Fichiers <préfixe>-01.mp4, -02.mp4… : rotation par numéro de script (short-03 → 3e boucle). Lues en boucle
@@ -251,7 +251,7 @@ FINAL_BLOOM = float(env("FINAL_BLOOM", "0.16"))   # opacité du bloom (lueur des
 BG_WORKERS = int(env("BG_WORKERS", str(min(os.cpu_count() or 1, 8))))   # processus pour calculer les images du fond
 BG_GEO_FPS = int(env("BG_GEO_FPS", "15"))            # images/s calculées (dupliquées à FPS) : mouvements lents, coût / 2
 GEO = {
-    "base": "#0A0D0B", "glow_gold": "#C9A24A", "glow_rose": "#E08AA8",
+    "base": "#0E0A1C", "glow_gold": "#C9A24A", "glow_rose": "#E08AA8",
     "gold": "#D9B65E", "rose": "#E08AA8", "core": "#FFF4D6",
     "poly": 14, "poly_alpha": (120, 170), "poly_width": 4,    # traits fins, 25-40 % d'opacité (px pour 1080 de large)
     "orbs": 18, "link_alpha": 70, "dust": 90, "stars": 3, "mesh": 1.0, "grid": 1.0,       # maillage de facettes / grille de points en onde (x intensité)

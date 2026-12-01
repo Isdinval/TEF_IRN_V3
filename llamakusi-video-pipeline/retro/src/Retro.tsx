@@ -50,7 +50,7 @@ const drawBg = (ctx: CanvasRenderingContext2D, f: number, si: number, lf: number
   const rect = (x: number, y: number, w: number, h: number, c: C) => { x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, c); };
   const pq = q(S.beat * 0.6 + S.bass * 0.4), dq = q(S.down), nm = STATES[si].name, wc: C = DAY ? [255, 236, 190] : nm === 'neutre' ? mix(acc, [255, 205, 130], 0.5) : acc, WOFF: C = DAY ? [150, 128, 170] : [40, 36, 70];
   // 1. ciel dithéré, légèrement "soulevé" par les basses
-  const sky: C[] = DAY ? [[206, 194, 228], [232, 214, 226], [246, 228, 220], mix([252, 232, 204], [250, 190, 170], 0.25 + 0.1 * pq)] : [[5, 4, 9], [11, 9, 20], [20, 16, 38], mix([36, 28, 66], acc, 0.18 + 0.14 * pq)];
+  const sky: C[] = DAY ? [[176, 160, 214], [206, 190, 230], [232, 212, 230], mix([250, 226, 214], [250, 190, 170], 0.25 + 0.1 * pq)] : [[30, 16, 64], [48, 28, 98], [72, 44, 132], mix([104, 66, 158], acc, 0.18 + 0.14 * pq)];
   for (let y = 0; y < H; y++) { const t = Math.min(1, y / GROUND) * 3, i = Math.min(2, Math.floor(t)), fr = t - i; for (let x = 0; x < W; x++) set(x, y, bayer(x, y) < fr ? sky[i + 1] : sky[i]); }
   // 2. étoiles (3 couches) : scintillement calé sur les temps
   const step = Math.floor(f / 2);
@@ -254,7 +254,7 @@ export const Retro: React.FC<RetroProps> = (props) => {
       <canvas ref={cv} width={W} height={H} style={{position: 'absolute', width: W, height: H, imageRendering: 'pixelated'}} />
       <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges">
         <Island f={f} S={S} />
-        {[0, 1, 2, 3, 4].map((r) => { const w = Math.round(sw * [0.55, 0.85, 1, 0.85, 0.55][r]); return <rect key={r} x={Math.round(MX - w / 2)} y={GROUND - 2 + r} width={w} height={1} fill="#1d4a3a" opacity={0.75} />; })}
+        {[0, 1, 2, 3, 4].map((r) => { const w = Math.round(sw * [0.55, 0.85, 1, 0.85, 0.55][r]); return <rect key={r} x={Math.round(MX - w / 2)} y={GROUND - 2 + r} width={w} height={1} fill="#2a1f52" opacity={0.75} />; })}
         {s.k >= 8 && s.k < 12 && [-1, 1].map((d) => { const j = s.k - 8; return <rect key={d} x={MX + d * (16 + j * 5) - 2} y={GROUND - 5 - j} width={4 - (j > 1 ? 1 : 0)} height={3} fill="#8a84a8" />; })}
         {st.name === 'perplexe' && s.tp >= 27 && <Glyph g="?" x={MX + (Math.floor((s.tp - 27) / 24) % 2 ? -44 : 30)} y={headY - 6 - (Math.floor(f / 8) % 2)} s={2} c="#ffd76a" />}
         {st.name === 'reflechit' && s.tp >= 27 && [0, 1, 2].map((i) => i <= Math.floor(((s.tp - 27) % 48) / 12) ? <rect key={i} x={MX + 28 + i * 7} y={headY + 6 - i * 2} width={3} height={3} fill="#cfc9ff" /> : null)}

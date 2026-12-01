@@ -165,7 +165,7 @@ def _background(w: int, h: int, script: VideoScript, lay: dict) -> Image.Image:
     """Noir chaud + lueur or en haut à gauche + lueur rose derrière la mascotte (émeraude pour l'Examen Civique)
     + constellation (polygones fins, orbes reliés, poussière) dont la disposition dépend de l'id du script."""
     img = Image.new("RGB", (w, h), GEO["base"])
-    second = "#1F7A52" if script.product == "examen_civique" else GEO["glow_rose"]
+    second = "#6A4CC0" if script.product == "examen_civique" else GEO["glow_rose"]
     glows = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     g = ImageDraw.Draw(glows)
     for (cx, cy, r, col, a) in ((0.12 * w, 0.14 * h, 0.42 * max(w, h), GEO["glow_gold"], 55),
@@ -249,9 +249,9 @@ def _kicker(d: ImageDraw.ImageDraw, x: float, y: float, text: str, size: int, fi
     if filled:
         d.rounded_rectangle((x, y, x + w, y + h), radius=h / 2, fill=rgb(COLORS["gold"]))
     else:
-        d.rounded_rectangle((x, y, x + w, y + h), radius=h / 2, fill=rgb("#FFFEF8", 220) if day else rgb("#0A0D0B", 150),
+        d.rounded_rectangle((x, y, x + w, y + h), radius=h / 2, fill=rgb("#FFFEF8", 220) if day else rgb("#0E0A1C", 150),
                             outline=rgb(config.ACCENTS["indigo"] if day else COLORS["gold"]), width=max(2, round(size / 10)))
-    _tracked(d, (x + pad, y + h / 2 + size * 0.36), text, fnt, rgb("#14201A" if filled or day else COLORS["gold_soft"]), tr)
+    _tracked(d, (x + pad, y + h / 2 + size * 0.36), text, fnt, rgb("#241A44" if filled or day else COLORS["gold_soft"]), tr)
     return w, h
 
 
