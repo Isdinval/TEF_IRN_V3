@@ -30,7 +30,7 @@ publish:
 cta_overlay: Lien en bio
 blocks:
 - id: hook
-  voice: 'Dossier ANEF, attestation d''examen civique : 3 mots à connaître.'
+  voice: Ton dossier ANEF te demande une attestation d'examen civique ? Retiens ces trois mots.
   mascot: perplexe
   overlay: 3 mots
   card:
@@ -48,9 +48,9 @@ blocks:
         definition: L'envoi définitif, attestation jointe
         at: dépôt
 - id: build
-  voice: 'L''ANEF, c''est le portail officiel de ton dossier en ligne. Le brouillon : le statut de ton dossier tant
-    qu''une pièce manque. Le dépôt : l''envoi définitif, et c''est là que tu joins l''attestation, jamais avant
-    de l''avoir. Tu peux préparer presque tout pendant que tu révises.'
+  voice: L'ANEF, c'est le portail officiel de ton dossier en ligne. Le brouillon, c'est le statut de ton dossier
+    tant qu'il manque une pièce. Et le dépôt, c'est l'envoi définitif. C'est là que tu joins l'attestation, jamais
+    avant de l'avoir. Tu peux préparer presque tout pendant que tu révises.
   mascot: reflechit
   card_from: hook
 - id: payoff

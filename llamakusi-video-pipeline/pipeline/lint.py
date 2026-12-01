@@ -111,6 +111,35 @@ def _lint_long(script: VideoScript, add) -> None:
                 add("warn", f"chapitre « {b.chapter[:30]}… » : titre trop long (> 48 caractères, illisible en haut à droite)")
 
 
+_WRITTEN_CONNECTORS = re.compile(
+    r"\ben effet\b|\bpar conséquent\b|\bil convient de\b|\bcependant\b|\btoutefois\b|\bafin de\b|\bnéanmoins\b|"
+    r"\bpar ailleurs\b|\bde surcroît\b|\bà savoir\b|\bil s'agit de\b",
+    re.IGNORECASE,
+)
+_ADDRESS = re.compile(r"\b(tu|te|t'|ton|ta|tes|toi|vous|votre|vos|on|je|j'|nous)\b|\?", re.IGNORECASE)
+
+
+def _lint_oral(script: VideoScript, add) -> None:
+    """Registre oral : la voix doit se dire, pas se lire. Heuristiques (avertissements : à calibrer sur un lot)."""
+    max_words = 15 if script.format == "short" else 20
+    for i, b in enumerate(script.blocks):
+        voice = b.voice.strip()
+        if not voice:
+            continue
+        if re.search(r"(?<!\d):(?!\d)", voice) or ";" in voice:
+            add("warn", f"oral (bloc '{b.id}') : « : » ou « ; » dans la voix = style écrit. "
+                        "Écrire deux phrases courtes ou une question")
+        if _WRITTEN_CONNECTORS.search(voice):
+            add("warn", f"oral (bloc '{b.id}') : connecteur écrit ({_WRITTEN_CONNECTORS.search(voice).group(0)}) "
+                        "→ « donc », « mais », « alors », ou rien")
+        for sentence in re.split(r"(?<=[.!?…])\s+", voice):
+            if count_words(sentence) > max_words:
+                add("warn", f"oral (bloc '{b.id}') : phrase de {count_words(sentence)} mots (> {max_words}) : "
+                            f"« {sentence[:40]}… » → couper en deux")
+        if i == 0 and not _ADDRESS.search(voice):
+            add("warn", "oral (hook) : ni « tu/ton/on » ni question → phrase d'intitulé ? S'adresser à quelqu'un")
+
+
 def estimate_seconds(script: VideoScript) -> float:
     words = sum(count_words(b.voice) for b in script.blocks)
     return words / config.SPEECH_WPS
@@ -274,6 +303,8 @@ def lint_script(script: VideoScript, publish: bool = False,
         add("warn", "plus de 8 tags : seuls 8 sont gardés")
     if script.format == "long" and not trailer and len(((info.answer or "") + " " + (info.description or "")).split()) < 200:
         add("warn", "description de moins de 200 mots (SEO/GEO : viser 200-300 mots pour un long)")
+
+    _lint_oral(script, add)
 
     if script.format == "short":
         add("todo", "à vérifier à l'oreille : la dernière phrase se raccorde-t-elle à la première ? "

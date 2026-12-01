@@ -99,3 +99,17 @@ def test_long_block_without_card_is_an_error():
     s = schema.find_script(config.SCRIPTS_DIR, "long-04")
     s.blocks[3].card_from = None
     assert any(i.level == "error" and "aucune carte" in i.message for i in lint.lint_script(s))
+
+
+def test_oral_register_flags_written_hook():
+    s = schema.find_script(config.SCRIPTS_DIR, "short-24")
+    s.blocks[0].voice = "Dossier ANEF, attestation d'examen civique : 3 mots à connaître."
+    msgs = [i.message for i in lint.lint_script(s) if i.level == "warn" and i.message.startswith("oral")]
+    assert any("« : »" in m for m in msgs) and any("hook" in m for m in msgs)
+
+
+def test_oral_register_accepts_spoken_hook():
+    s = schema.find_script(config.SCRIPTS_DIR, "short-24")
+    s.blocks[0].voice = "Ton dossier ANEF te demande une attestation d'examen civique ? Retiens ces trois mots."
+    assert not [i for i in lint.lint_script(s) if i.message.startswith("oral (bloc 'hook')")
+                or i.message.startswith("oral (hook)")]
