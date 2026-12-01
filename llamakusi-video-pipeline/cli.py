@@ -29,7 +29,8 @@ import re
 import subprocess
 import sys
 from dataclasses import asdict
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 from pipeline import (align, assemble, assets, audio, background, config, lint, retro, schema, subtitles,
@@ -343,6 +344,15 @@ def _parse_start(text: str) -> date:
     return d
 
 
+def _parse_at(text: str) -> datetime:
+    """`--at` : « JJ/MM[/AAAA] HH:MM » ou « AAAA-MM-JJ HH:MM », heure de Paris."""
+    d, _, hm = text.strip().partition(" ")
+    m = re.fullmatch(r"(\d{1,2})[:h](\d{2})", hm.strip())
+    if not m:
+        raise argparse.ArgumentTypeError(f"date « {text} » invalide : attendu « JJ/MM HH:MM »")
+    return datetime.combine(_parse_start(d), time(int(m[1]), int(m[2])), tzinfo=ZoneInfo("Europe/Paris"))
+
+
 def _publish_slot(position: int, start: date | None = None) -> str:
     """Date + heure de publication prévue pour le n-ième script du lot (1-based) : `start` + (n-1) jours si
     `--start` est donné, sinon aujourd'hui + n jours ; 12h30/19h30 en semaine selon la parité de n, créneau
@@ -439,11 +449,11 @@ def cmd_publish(args) -> int:
     platforms = [x.strip() for x in args.platforms.split(",") if x.strip()]
     bdir = config.build_dir(script)
     if not args.dry:
-        publish_mod.check_publishable(script, platforms, args.confirm_public)
+        publish_mod.check_publishable(script, platforms, args.confirm_public, args.at)
         if lint.has_errors(lint.lint_all([script], publish=True)):
             print(f"✗ lint --publish en erreur : corriger d'abord (python cli.py lint --publish {script.id})")
             return 1
-    results = publish_mod.publish(script, bdir, platforms, dry=args.dry, force=args.force)
+    results = publish_mod.publish(script, bdir, platforms, dry=args.dry, force=args.force, at=args.at)
     for name, result in results.items():
         print(f"  {name} : {result}")
     return 1 if any(r.startswith("✗") for r in results.values()) else 0
@@ -632,6 +642,7 @@ def main() -> int:
                    help="youtube,facebook,instagram (défaut : les trois ; instagram = Shorts seulement)")
     p.add_argument("--confirm-public", action="store_true",
                    help="obligatoire (hors --dry) : la publication est PUBLIQUE et immédiate, sans brouillon")
+    p.add_argument("--at", type=_parse_at, help="YouTube (obligatoire hors --dry) : mise en ligne programmée, « JJ/MM HH:MM » heure de Paris")
     p.add_argument("--dry", action="store_true", help="affiche les textes par plateforme, aucun appel réseau")
     p.add_argument("--force", action="store_true", help="republie même si déjà envoyé (crée un doublon)")
     p.set_defaults(fn=cmd_publish)

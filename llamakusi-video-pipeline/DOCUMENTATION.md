@@ -177,11 +177,12 @@ Prérequis : `build/<id>/out.mp4`, `lint --publish` sans erreur (script `approve
 | Option | Effet |
 |---|---|
 | `--platforms youtube,facebook,instagram` | défaut : les trois ; Instagram = Shorts seulement (Reels) |
+| `--at "JJ/MM HH:MM"` | YouTube, obligatoire hors `--dry` : heure de Paris, dans le futur. La vidéo est envoyée **privée** avec `publishAt` et devient publique à l'heure dite |
 | `--confirm-public` | obligatoire hors `--dry` |
 | `--force` | republie même si `build/<id>/published.json` contient déjà la plateforme (doublon) |
 
 - **YouTube, envoi manuel (choix actuel, sans audit Google)** : `python cli.py pack <id>` écrit `build/<id>/studio.txt` (titre, description avec chapitres, hashtags) et liste `out.mp4` + `thumbnail.jpg` à importer dans YouTube Studio. L'API reste inutilisable en public tant que le projet n'a pas passé l'audit « API Services ».
-- **YouTube, API** : une fois `python cli.py publish-auth youtube` (client OAuth « application de bureau »). Long : chapitres (`chapters.txt`) dans la description + `thumbnail.png|jpg` s'il existe. Un projet API non audité par YouTube laisse la vidéo **privée** (avertissement affiché).
+- **YouTube, API** : une fois `python cli.py publish-auth youtube` (client OAuth « application de bureau »). Long : chapitres (`chapters.txt`) dans la description + `thumbnail.png|jpg` s'il existe. L'envoi est toujours programmé (privé + `publishAt`) ; si YouTube n'a pas pris la date en compte (projet API non audité), un avertissement est affiché et la vidéo reste privée : la programmer à la main dans Studio.
 - **Facebook** : Short → Reel de Page ; long → vidéo de Page. **Instagram** : Reel (envoi direct du fichier, attente du traitement).
 - Titre = `title` ; description = `publish.description` (sinon : titre + phrase de présentation selon `product` + lien llamakusi.com) + hashtags `publish.hashtags` (sinon jeu par `product`, ex. Examen Civique : `#LlamaKusi #ExamenCivique #CSP #CarteDeResident #Naturalisation`).
 - Une erreur sur une plateforme n'arrête pas les autres ; code de sortie 1 si au moins une échoue.

@@ -10,6 +10,7 @@ import json
 import secrets
 import time
 import webbrowser
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
@@ -258,9 +259,14 @@ def studio_file(script: VideoScript, bdir: Path, publish_slot: str | None = None
     return out
 
 
-def check_publishable(script: VideoScript, platforms: list[str], confirm_public: bool) -> None:
-    """Garde-fous avant tout envoi (la publication est PUBLIQUE et immédiate). Quitte avec un message si KO."""
+def check_publishable(script: VideoScript, platforms: list[str], confirm_public: bool, at: datetime | None = None) -> None:
+    """Garde-fous avant tout envoi (la publication est PUBLIQUE ; YouTube est toujours programmé). Quitte avec un message si KO."""
     errors = []
+    if "youtube" in platforms:
+        if at is None:
+            errors.append("youtube : date de programmation obligatoire (--at \"JJ/MM HH:MM\", heure de Paris)")
+        elif at <= datetime.now(timezone.utc):
+            errors.append("youtube : la date de programmation doit être dans le futur")
     if not confirm_public:
         errors.append("publication publique immédiate : relancer avec --confirm-public")
     errors += [f"plateforme inconnue « {p} » (youtube, facebook, instagram)" for p in platforms if p not in PLATFORMS]
@@ -321,14 +327,14 @@ def _send_youtube(script: VideoScript, bdir: Path, video: Path, t: dict) -> str:
     h = _youtube_headers()
     body = {"snippet": {"title": t["title"], "description": t["text"], "tags": t["tags"], "categoryId": "27",
                         "defaultLanguage": "fr", "defaultAudioLanguage": "fr"},
-            "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
+            "status": {"privacyStatus": "private", "publishAt": t["publish_at"], "selfDeclaredMadeForKids": False}}
     r = _http("POST", f"{YT_UPLOAD}/videos?uploadType=resumable&part=snippet,status",
               headers={**h, "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(video.stat().st_size)}, json=body)
     with video.open("rb") as f:
         info = _http("PUT", r.headers["Location"], headers={**h, "Content-Type": "video/mp4"}, data=f).json()
     link, notes = f"https://youtu.be/{info['id']}", []
-    if info.get("status", {}).get("privacyStatus") != "public":
-        notes.append("vidéo restée PRIVÉE : projet API non audité par YouTube (formulaire d'audit « API Services »)")
+    if not info.get("status", {}).get("publishAt"):
+        notes.append("programmation NON prise en compte (vidéo privée) : projet API non audité ? Programmer à la main dans Studio")
     thumb = next((p for p in (bdir / "thumbnail.png", bdir / "thumbnail.jpg") if p.exists()), None)
     if script.format == "long" and thumb:
         try:
@@ -382,13 +388,17 @@ def _send_instagram(script: VideoScript, bdir: Path, video: Path, t: dict) -> st
 SENDERS = {"youtube": _send_youtube, "facebook": _send_facebook, "instagram": _send_instagram}
 
 
-def publish(script: VideoScript, bdir: Path, platforms: list[str], dry: bool = False, force: bool = False) -> dict[str, str]:
-    """Envoie la vidéo ; renvoie plateforme → lien (ou « ✗ erreur »). Une erreur n'empêche pas les autres plateformes."""
+def publish(script: VideoScript, bdir: Path, platforms: list[str], dry: bool = False, force: bool = False,
+            at: datetime | None = None) -> dict[str, str]:
+    """Envoie la vidéo ; renvoie plateforme → lien (ou « ✗ erreur »). Une erreur n'empêche pas les autres plateformes.
+    `at` : date de mise en ligne YouTube (envoi privé + `publishAt`, UTC)."""
     state_path = bdir / "published.json"
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
     out: dict[str, str] = {}
     for p in platforms:
         t = texts(script, bdir, p)
+        if p == "youtube" and at:
+            t["publish_at"] = at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         if dry:
             out[p] = f"[dry] « {t['title']} »\n" + "\n".join("      " + line for line in t["text"].splitlines())
         elif p in state and not force:

@@ -1,9 +1,13 @@
 """Publication : textes, garde-fous, flux YouTube / Facebook / Instagram (HTTP simulé, aucun réseau)."""
 import json
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
 from pipeline import config, publish, schema
+
+
+AT = datetime.now(timezone.utc) + timedelta(days=3)       # mise en ligne programmée, dans le futur
 
 
 class Resp:
@@ -64,9 +68,11 @@ def test_texts_long_youtube_gets_chapters_only_on_youtube(long, tmp_path):
 def test_check_requires_confirmation_video_credentials_and_short_for_instagram(short, long, env, tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as e:
         publish.check_publishable(short, ["youtube"], confirm_public=False)
-    assert "--confirm-public" in str(e.value) and "out.mp4 absent" in str(e.value)
+    assert "--confirm-public" in str(e.value) and "out.mp4 absent" in str(e.value) and "--at" in str(e.value)
     built(short, tmp_path)
-    publish.check_publishable(short, list(publish.PLATFORMS), confirm_public=True)      # tout est en règle
+    with pytest.raises(SystemExit, match="dans le futur"):
+        publish.check_publishable(short, ["youtube"], True, AT - timedelta(days=9))
+    publish.check_publishable(short, list(publish.PLATFORMS), confirm_public=True, at=AT)      # tout est en règle
     built(long, tmp_path)
     with pytest.raises(SystemExit, match="Reels verticaux"):
         publish.check_publishable(long, ["instagram"], confirm_public=True)
@@ -81,7 +87,7 @@ def test_dry_run_prints_texts_and_sends_nothing(short, tmp_path, monkeypatch):
     assert out["youtube"].startswith("[dry]") and not (tmp_path / "published.json").exists()
 
 
-def test_youtube_uploads_public_then_skips_duplicate_unless_forced(short, env, tmp_path, monkeypatch):
+def test_youtube_uploads_scheduled_then_skips_duplicate_unless_forced(short, env, tmp_path, monkeypatch):
     bdir, calls = built(short, tmp_path), []
 
     def fake(method, url, **kw):
@@ -90,20 +96,20 @@ def test_youtube_uploads_public_then_skips_duplicate_unless_forced(short, env, t
             return Resp({"access_token": "A"})
         if "videos?uploadType" in url:
             return Resp(headers={"Location": "https://upload/session"})
-        return Resp({"id": "abc", "status": {"privacyStatus": "public"}})
+        return Resp({"id": "abc", "status": {"privacyStatus": "private", "publishAt": "x"}})
 
     monkeypatch.setattr(publish, "_http", fake)
-    out = publish.publish(short, bdir, ["youtube"])
+    out = publish.publish(short, bdir, ["youtube"], at=AT)
     assert out["youtube"].startswith("https://youtu.be/abc")
     body = next(c[2] for c in calls if c[2])
-    assert body["status"]["privacyStatus"] == "public" and body["snippet"]["categoryId"] == "27"
+    assert body["status"]["privacyStatus"] == "private" and body["status"]["publishAt"].endswith("Z") and body["snippet"]["categoryId"] == "27"
     assert json.loads((bdir / "published.json").read_text())["youtube"].startswith("https://youtu.be/abc")
     n = len(calls)
     assert "déjà publié" in publish.publish(short, bdir, ["youtube"])["youtube"] and len(calls) == n
-    assert publish.publish(short, bdir, ["youtube"], force=True)["youtube"].startswith("https://youtu.be/abc")
+    assert publish.publish(short, bdir, ["youtube"], force=True, at=AT)["youtube"].startswith("https://youtu.be/abc")
 
 
-def test_youtube_warns_when_video_stays_private_and_long_sends_thumbnail(long, env, tmp_path, monkeypatch):
+def test_youtube_warns_when_schedule_is_ignored_and_long_sends_thumbnail(long, env, tmp_path, monkeypatch):
     bdir = built(long, tmp_path)
     (bdir / "thumbnail.png").write_bytes(b"png")
     urls = []
@@ -117,8 +123,8 @@ def test_youtube_warns_when_video_stays_private_and_long_sends_thumbnail(long, e
         return Resp({"id": "abc", "status": {"privacyStatus": "private"}})
 
     monkeypatch.setattr(publish, "_http", fake)
-    out = publish.publish(long, bdir, ["youtube"])["youtube"]
-    assert "PRIVÉE" in out and f"{publish.YT_UPLOAD}/thumbnails/set" in urls
+    out = publish.publish(long, bdir, ["youtube"], at=AT)["youtube"]
+    assert "NON prise en compte" in out and f"{publish.YT_UPLOAD}/thumbnails/set" in urls
 
 
 def test_facebook_short_uses_reels_flow_and_instagram_polls_until_finished(short, env, tmp_path, monkeypatch):
