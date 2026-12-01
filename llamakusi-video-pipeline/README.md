@@ -65,7 +65,7 @@ régler la « Vidéo associée » (Short → long), publier/programmer, puis pos
 | Miniatures | `python cli.py thumbnail <id…>` ou `--all` (`--retro` : fond ville pixel art) |
 | Sous-titres | `python cli.py subs <id> [--langs ar,en] [--dry] [--force]` |
 | Dossier d'envoi manuel | `python cli.py pack <id>` |
-| Publication directe | `python cli.py publish <id> --dry` puis `--confirm-public` (`--platforms youtube,facebook,instagram`, `--force` = doublon) |
+| Publication directe | `python cli.py publish <id> --platforms youtube --at "JJ/MM HH:MM" --dry` puis `--confirm-public` : YouTube est **programmé** (privé + `publishAt`, heure de Paris, `--at` obligatoire), avec miniature, playlist du pilier, « promotion rémunérée : non » et « IA : non » ; `--force` = doublon ; `publish-auth youtube` à relancer une fois pour le droit playlists |
 | Vraies questions civiques | `python cli.py fetch-question <mot> [--limit 10]` |
 | Tests | `python -m pytest -q` |
 
