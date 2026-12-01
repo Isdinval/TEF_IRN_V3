@@ -324,6 +324,17 @@ def _youtube_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
+def _wait_processed(video_id: str, h: dict[str, str], tries: int = 36, pause: float = 5.0) -> None:
+    """Attend la fin du traitement YouTube (jusqu'à ~3 min) : une miniature posée pendant le traitement peut être remplacée
+    par une image automatique. Si le statut n'est pas lisible, on n'attend pas."""
+    for _ in range(tries):
+        items = _http("GET", f"{YT_API}/videos?part=processingDetails&id={video_id}", headers=h).json().get("items", [])
+        status = items[0].get("processingDetails", {}).get("processingStatus") if items else None
+        if status in (None, "succeeded", "failed", "terminated"):
+            return
+        time.sleep(pause)
+
+
 def _add_to_playlist(script: VideoScript, video_id: str, h: dict[str, str]) -> None:
     """Ajoute la vidéo à la playlist du pilier (retrouvée par son NOM parmi les playlists de la chaîne ; à créer avant dans Studio)."""
     name = PLAYLISTS[playlist_key(script)][0]
@@ -351,6 +362,7 @@ def _send_youtube(script: VideoScript, bdir: Path, video: Path, t: dict) -> str:
     thumb = next((p for p in (bdir / "thumbnail.png", bdir / "thumbnail.jpg") if p.exists()), None)
     if thumb:
         try:
+            _wait_processed(info["id"], h)
             _http("POST", f"{YT_UPLOAD}/thumbnails/set?videoId={info['id']}", data=thumb.read_bytes(),
                   headers={**h, "Content-Type": "image/png" if thumb.suffix == ".png" else "image/jpeg"})
         except PublishError as e:
