@@ -53,9 +53,7 @@ blocks:
         right: 32 bonnes réponses sur 40
         highlight: false
 - id: build
-  voice: Depuis le 1er janvier 2026, le B2 est obligatoire pour la naturalisation par décret. Mais il faut aussi
-    réussir l'examen civique, avec 32 bonnes réponses sur 40, passer l'entretien en préfecture, et montrer des revenus
-    stables. Aucun seuil de salaire n'est fixé, mais la préfecture regarde la régularité.
+  voice: "Depuis le 1er janvier 2026, le B2 est obligatoire pour la naturalisation par décret. Il faut aussi réussir l'examen civique, avec 32 bonnes réponses sur 40. Puis il y a l'entretien en préfecture. Et tu dois montrer des revenus stables. Aucun seuil de salaire n'est fixé, mais la préfecture regarde la régularité."
   mascot: reflechit
   card_from: hook
 - id: payoff

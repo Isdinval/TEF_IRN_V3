@@ -30,7 +30,7 @@ publish:
 cta_overlay: Lien en bio
 blocks:
 - id: hook
-  voice: 'Tu es à la préfecture, entretien naturalisation française : on te demande quoi ?'
+  voice: "Tu passes ton entretien de naturalisation française ? On te demande quoi ?"
   mascot: perplexe
   card:
     kind: compare
@@ -53,9 +53,7 @@ blocks:
         right: 5 thématiques officielles
         highlight: true
 - id: build
-  voice: Pas de liste figée de questions. L'agent te parle de ton parcours, de ta vie en France, et des valeurs
-    de la République. Il repère vite une réponse apprise par cœur. Révise plutôt les cinq thématiques officielles,
-    avec des exemples de ta vie.
+  voice: "Il n'y a pas de liste figée de questions. L'agent te parle de ton parcours et de ta vie en France. Il te parle aussi des valeurs de la République. Il repère vite une réponse apprise par cœur. Révise plutôt les cinq thématiques officielles, avec des exemples de ta vie."
   mascot: reflechit
   card_from: hook
 - id: payoff

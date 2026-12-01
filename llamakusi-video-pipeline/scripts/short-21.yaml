@@ -53,9 +53,7 @@ blocks:
         right: '40'
         highlight: false
 - id: build
-  voice: Le ministère publie environ 190 questions de connaissance pour la carte de séjour, et environ 210 pour
-    la carte de résident. Le chiffre de 800 ne correspond à aucune liste officielle. Et le jour J, tu n'en as que
-    40.
+  voice: "Le ministère publie environ 190 questions de connaissance pour la carte de séjour. Pour la carte de résident, c'est environ 210. Le chiffre de 800 ne correspond à aucune liste officielle. Et le jour J, tu n'en as que 40."
   mascot: reflechit
   card_from: hook
 - id: payoff

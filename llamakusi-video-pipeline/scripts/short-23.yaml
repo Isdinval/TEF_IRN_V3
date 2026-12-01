@@ -30,7 +30,7 @@ publish:
 cta_overlay: Lien en bio
 blocks:
 - id: hook
-  voice: 'Examen civique carte de résident : depuis 2026, le A2 ne suffit plus.'
+  voice: "Pour ta carte de résident, le A2 ne suffit plus depuis 2026."
   mascot: perplexe
   card:
     kind: compare
@@ -53,9 +53,7 @@ blocks:
         right: Oui, mention CR
         highlight: true
 - id: build
-  voice: Depuis le 1er janvier 2026, une première demande de carte de résident exige un niveau B1 en français, et
-    la réussite à l'examen civique. Avant 2026, le niveau A2 suffisait, sans examen civique. Ce sont deux évaluations
-    distinctes. Un renouvellement n'est pas concerné.
+  voice: "Depuis le 1er janvier 2026, la carte de résident demande un niveau B1 en français. Cela vaut pour une première demande. Il faut aussi réussir l'examen civique. Avant 2026, le A2 suffisait, sans examen civique. Ce sont deux évaluations distinctes. Un renouvellement n'est pas concerné."
   mascot: reflechit
   card_from: hook
 - id: payoff
