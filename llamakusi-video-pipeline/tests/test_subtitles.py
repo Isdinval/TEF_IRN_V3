@@ -94,5 +94,5 @@ def test_generate_dry_is_offline_and_writes_no_request(tmp_path):
 
 
 def test_default_langs_are_the_same_five_for_longs_and_shorts():
-    five = ["ar", "es", "en", "zh-Hans", "uk"]
+    five = ["ar", "es"]
     assert config.SUB_LANGS_SHORT == five and config.SUB_LANGS_LONG == five

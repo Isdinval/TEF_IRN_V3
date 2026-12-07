@@ -64,7 +64,7 @@ ASR_LANGUAGE = "fr-FR"
 # --- Sous-titres .srt (pistes YouTube natives ; le français est gravé dans l'image) ------------
 # Décision (07/12/2026) : mêmes langues pour les longs ET les Shorts, envoyées automatiquement à la publication.
 # Codes = ceux de YouTube Studio (chinois simplifié = zh-Hans).
-_SUB_DEFAULT = "ar,es,en,zh-Hans,uk"
+_SUB_DEFAULT = "ar,es"
 SUB_LANGS_LONG = [x for x in env("SUB_LANGS_LONG", _SUB_DEFAULT).split(",") if x.strip()]
 SUB_LANGS_SHORT = [x for x in env("SUB_LANGS_SHORT", _SUB_DEFAULT).split(",") if x.strip()]
 SUB_LANG_NAMES = {"ar": "arabe standard moderne", "en": "anglais", "es": "espagnol (neutre)",

@@ -193,7 +193,7 @@ La traduction est faite **par Claude, avec le skill `llamakusi-sous-titres`** (p
 
 ```
 python cli.py subs short-03                     # écrit subs.fr.srt + les .srt des langues déjà traduites ; demande les autres
-python cli.py subs short-03 --langs ar,en       # forcer des langues (défaut : ar, es, en, zh-Hans, uk, longs ET Shorts)
+python cli.py subs short-03 --langs ar,en       # forcer des langues (défaut : ar, es, longs ET Shorts ; l'anglais vient du doublage YouTube)
 python cli.py subs short-03 --dry               # traduction factice « [ar] texte », sans fichier de demande
 ```
 
@@ -275,7 +275,7 @@ llamakusi-video-pipeline/
 | `MUSIC_GAIN_DB` | niveau de la musique **sous la voix**, en dB (défaut **-14**) |
 | `TAIL_SECONDS` | silence final après le dernier mot, en secondes (défaut **0.7**) |
 | `SEG_MAX_WORDS` | vidéo longue : taille maximale d'un segment de voix, en mots (défaut **150**, ~47 s) |
-| `SUB_LANGS_LONG` / `SUB_LANGS_SHORT` | langues `.srt` par défaut (défaut pour les deux : `ar,es,en,zh-Hans,uk`) |
+| `SUB_LANGS_LONG` / `SUB_LANGS_SHORT` | langues `.srt` par défaut (défaut pour les deux : `ar,es`) |
 
 > ⚠ Si votre `.env` contient encore `MUSIC_GAIN_DB=-20` (copié de l'ancien `.env.example`), **supprimez la ligne ou mettez -14**.
 > Plus le nombre est proche de 0, plus la musique est forte : `-10` fort · `-14` défaut · `-18` discret.

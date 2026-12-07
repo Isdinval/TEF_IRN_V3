@@ -227,10 +227,10 @@ def test_captions_are_uploaded_for_every_language_and_existing_ones_are_skipped(
     monkeypatch.setattr(publish, "_http", fake)
     assert publish._send_captions(short, bdir, "abc", {}) == []
     langs = [j["snippet"]["language"] for m, u, j, _ in sent if m == "POST" and u.endswith("/captions")]
-    assert langs == ["ar", "es", "en", "zh-Hans", "uk"] and publish.sub_langs(short)[0] == "fr"
+    assert langs == ["ar", "es"] and publish.sub_langs(short)[0] == "fr"
     assert all(j["snippet"]["videoId"] == "abc" and j["snippet"]["isDraft"] is False
                for m, u, j, _ in sent if m == "POST" and u.endswith("/captions"))
-    assert sum(1 for m, *_ in sent if m == "PUT") == 5 and any(d and b"[uk]" in d for *_, d in sent)
+    assert sum(1 for m, *_ in sent if m == "PUT") == 2 and any(d and b"[es]" in d for *_, d in sent)
 
 
 def test_captions_stop_on_quota_and_tell_how_to_resume(short, env, tmp_path, monkeypatch):
@@ -262,7 +262,7 @@ def test_captions_send_translated_langs_only_and_ask_for_the_skill_for_the_other
     monkeypatch.setattr(publish, "_http", fake)
     notes = publish._send_captions(short, bdir, "abc", {})
     assert [j["snippet"]["language"] for m, u, j in sent if m == "POST"] == ["fr", "ar"]
-    assert any("traductions manquantes (es, en, zh-Hans, uk)" in n and "llamakusi-sous-titres" in n for n in notes)
+    assert any("traductions manquantes (es)" in n and "llamakusi-sous-titres" in n for n in notes)
     assert (bdir / subtitles.REQUEST_FILE).exists()
 
 
