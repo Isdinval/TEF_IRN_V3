@@ -1,0 +1,73 @@
+id: short-29
+format: short
+status: draft
+pillar: F
+product: tef_irn
+hook_formula: direct_promise
+accent: indigo
+title: "Prix TEF IRN 2026 : un tarif national ? Non"
+thumbnail:
+  text: "TEF IRN 2026 : *120* à *320* €"
+publish:
+  keyword: prix tef irn 2026
+  answer: "Le prix du TEF IRN varie entre 120 et 320 euros selon le centre choisi, car il n'existe aucun tarif national imposé."
+  description: "Le prix du TEF IRN 2026 va de 120 à 320 euros selon le centre, sans tarif national imposé. Le CPF aide à financer, mais une participation de 150 euros reste à ta charge."
+  tags:
+  - prix tef irn 2026
+  - coût tef irn
+  - tef irn tarif centre
+  - tef irn cpf
+  - examen tef irn
+  - tef irn centres agréés
+  hashtags:
+  - TEFIRN
+  - Naturalisation
+  - CPF
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Le prix du TEF IRN 2026 ? Trois chiffres à connaître avant de payer."
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "Prix TEF IRN 2026 · Fourchette"
+      contrast: true
+      left:
+        title: "Minimum"
+        subtitle: "centres économiques"
+      right:
+        title: "Maximum"
+        subtitle: "centres chers"
+      rows:
+      - label: "Tarif observé"
+        left: "120 €"
+        right: "320 €"
+        highlight: true
+      - label: "Tarif courant"
+        left: "170 €"
+        right: "240 €"
+        highlight: false
+- id: build
+  voice: "Le prix varie entre cent vingt et trois cent vingt euros selon le centre choisi. Il n'existe aucun prix national imposé, chaque centre fixe son tarif librement. Le CPF ajoute une participation obligatoire de cent cinquante euros, même avec des droits suffisants."
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Entre cent vingt et trois cent vingt euros, selon le centre."
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et le repassage, au même prix…"
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "Le prix du TEF IRN se situe généralement entre 170 et 240 euros pour les quatre épreuves obligatoires, certains centres descendant à 120 euros et d'autres montant jusqu'à 320 euros"
+  source_guide: cout-tef-irn-centre-examen
+- text: "Il n'existe aucun prix national imposé pour le TEF IRN, chaque centre agréé fixe librement son tarif"
+  source_guide: cout-tef-irn-centre-examen
+- text: "Depuis le 1er avril 2026, une participation financière obligatoire de 150 euros s'applique à toute formation TEF IRN payée par le CPF, même si les droits disponibles couvrent le reste, et ne peut pas être remboursée"
+  source_guide: cout-tef-irn-centre-examen
+- text: "Le repassage du TEF IRN coûte le même prix que le passage initial, sans réduction, avec un délai de carence d'environ 20 à 30 jours selon le centre"
+  source_guide: cout-tef-irn-centre-examen

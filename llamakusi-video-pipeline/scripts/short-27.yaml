@@ -1,0 +1,61 @@
+id: short-27
+format: short
+status: draft
+pillar: D
+product: examen_civique
+hook_formula: curiosity_gap
+accent: blue
+title: "Laïcité examen civique : interdire la religion ?"
+thumbnail:
+  text: "Laïcité : ne pas *interdire*"
+publish:
+  keyword: laïcité examen civique
+  answer: "À l'examen civique, la laïcité est définie comme la séparation entre les institutions publiques et les religions, pas comme une interdiction de la religion."
+  description: "Une vraie question du programme de l'examen civique : qu'est-ce que la laïcité ? Beaucoup répondent interdiction, la vraie réponse est séparation des institutions et liberté de croire."
+  tags:
+  - laïcité examen civique
+  - examen civique question
+  - valeurs de la République
+  - QCM examen civique
+  - 40 questions examen civique
+  - examen civique 2026
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  - ValeursDeLaRepublique
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "La laïcité à l'examen civique, c'est interdire la religion ?"
+  mascot: perplexe
+  card:
+    kind: question
+    data:
+      label: "Examen civique · Question"
+      question_id: e7d3fa2b-cfb5-493c-8537-dd8048b5f36c
+      question: "Qu'est-ce que la laïcité ?"
+      choices:
+      - "Le principe de séparation entre les institutions publiques et les organisations religieuses"
+      - "L'interdiction de toute religion"
+      - "La religion officielle de l'État"
+      - "Une religion parmi d'autres"
+      correct: A
+- id: build
+  voice: "La laïcité sépare les institutions publiques et les religions, sans rien interdire. Elle garantit la liberté de croire ou de ne pas croire. L'État reste neutre, il ne finance aucun culte."
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "La laïcité garantit la liberté, elle n'interdit rien."
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et à l'école, cette même liberté…"
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "La laïcité repose sur le principe de séparation entre les institutions publiques et les organisations religieuses, ce n'est pas une interdiction des religions mais une garantie de liberté de croire ou de ne pas croire"
+  source_guide: comprendre-examen-civique-guide-complet
+- text: "La laïcité garantit la neutralité de l'État, qui ne finance aucun culte religieux"
+  source_guide: comprendre-examen-civique-guide-complet

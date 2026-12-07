@@ -1,0 +1,66 @@
+id: short-28
+format: short
+status: draft
+pillar: E
+product: examen_civique
+hook_formula: in_medias_res
+accent: blue
+title: "Attestation examen civique : 3 mots à connaître"
+thumbnail:
+  text: "Après l'examen : *3 mots*"
+publish:
+  keyword: attestation examen civique
+  answer: "Après l'examen civique, retiens trois mots : résultat (envoyé par e-mail), attestation (valable à vie) et recours (seulement pour un incident technique, sous 30 jours)."
+  description: "Résultat, attestation, recours : trois mots à connaître juste après ton examen civique, pour savoir à quoi t'attendre et ce que tu peux vraiment faire en cas de problème."
+  tags:
+  - attestation examen civique
+  - résultat examen civique
+  - recours examen civique
+  - examen civique 2026
+  - après examen civique
+  - ANEF examen civique
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  - FrancaisAdministratif
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Tu viens de passer ton examen civique ? Retiens ces trois mots."
+  mascot: perplexe
+  overlay: "3 mots"
+  card:
+    kind: terms
+    data:
+      label: "Après l'examen · 3 mots"
+      items:
+      - term: "Résultat"
+        definition: "Ton score, reçu par e-mail en 12 à 48h"
+        at: "résultat"
+      - term: "Attestation"
+        definition: "Le PDF de réussite, valable sans limite"
+        at: "attestation"
+      - term: "Recours"
+        definition: "Pour un incident technique, pas une mauvaise réponse"
+        at: "recours"
+- id: build
+  voice: "Le résultat arrive par e-mail, en douze à quarante-huit heures selon le centre. L'attestation de réussite reste valable sans limite de temps. Le recours existe seulement pour un incident technique signalé le jour même."
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Résultat, attestation, recours, les trois mots à retenir."
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et si ton résultat n'arrive jamais…"
+  mascot: heureux
+  card_from: hook
+  card_state: initial
+claims:
+- text: "Les résultats de l'examen civique sont transmis par e-mail, en général sous 12 heures pour un centre France Éducation International et jusqu'à 24 à 48 heures pour un centre CCI"
+  source_guide: resultats-attestation-recours-examen-civique
+- text: "L'attestation de réussite à l'examen civique reste valable sans limite de temps, aucun texte officiel ne fixe de date d'expiration"
+  source_guide: resultats-attestation-recours-examen-civique
+- text: "Un recours existe dans un délai de 30 jours après l'édition de l'attestation de résultats, mais il n'est recevable qu'en cas d'incident technique grave pendant l'épreuve, jamais pour contester le contenu des réponses"
+  source_guide: resultats-attestation-recours-examen-civique

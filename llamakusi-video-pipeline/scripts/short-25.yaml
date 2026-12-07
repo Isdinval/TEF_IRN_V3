@@ -1,0 +1,71 @@
+id: short-25
+format: short
+status: draft
+pillar: A
+product: tef_irn
+hook_formula: stakes
+accent: indigo
+title: "TEF IRN section B : un plan avant d'écrire"
+thumbnail:
+  text: "Section B : un *plan* avant tout"
+publish:
+  keyword: tef irn section b
+  answer: "À l'expression écrite TEF IRN section B, la correction valorise surtout un plan clair et une position stable, pas le nombre de mots."
+  description: "À l'expression écrite TEF IRN section B, deux correcteurs notent surtout ton plan et ta position, pas le nombre de mots. Le hors-sujet coûte plus cher qu'un niveau de langue imparfait."
+  tags:
+  - tef irn section b
+  - expression écrite tef irn
+  - essai argumentatif tef irn
+  - tef irn b2
+  - méthode tef irn écrit
+  - plan essai tef irn
+  hashtags:
+  - TEFIRN
+  - ExpressionEcrite
+  - Naturalisation
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Ton texte TEF IRN section B part dans tous les sens ?"
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "TEF IRN écrit · Le vrai critère"
+      contrast: true
+      left:
+        title: "Sans plan"
+        subtitle: "hors-sujet"
+      right:
+        title: "Avec plan"
+        subtitle: "3 blocs clairs"
+      rows:
+      - label: "Ce qui est noté"
+        left: "Le nombre de mots"
+        right: "Le plan et la position"
+        highlight: true
+      - label: "Risque"
+        left: "Dérive hors-sujet"
+        right: "Texte cohérent"
+        highlight: false
+- id: build
+  voice: "Deux correcteurs indépendants notent surtout ton plan, ta position et tes connecteurs. Sans brouillon, le texte part souvent dans plusieurs directions. Beaucoup perdent des points pour un hors-sujet, pas pour leur niveau de français."
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "La note vient du plan, pas du nombre de mots."
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et ce plan en trois blocs…"
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "L'épreuve d'Expression Écrite Section B est corrigée par deux correcteurs indépendants, sur une copie anonyme, selon des critères alignés sur le CECRL"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "Le principal piège de cette épreuve est un texte qui part dans plusieurs directions faute de plan préalable établi avant de rédiger"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "Le hors-sujet reste la faute la plus fréquente et la plus coûteuse à cette épreuve, plus que le niveau de langue lui-même"
+  source_guide: reussir-expression-ecrite-section-b

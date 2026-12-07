@@ -1,0 +1,216 @@
+id: long-06
+format: long
+status: draft
+pillar: C
+product: tef_irn
+accent: indigo
+title: "Essai TEF IRN section B : la méthode en 3 temps"
+thumbnail:
+  text: "Section B : un *plan* avant tout"
+  variant_texts:
+  - "Essai TEF IRN : la structure en *3 temps*"
+  - "Comment tu es *vraiment* noté"
+publish:
+  title_variants:
+  - "TEF IRN section B : comment tu es vraiment noté"
+  - "TEF IRN section B : le plan qui sauve ton essai"
+  keyword: tef irn section b
+  answer: "Pour réussir la Section B de l'Expression Écrite du TEF IRN, structure ton essai en 3 temps (introduction, développement, conclusion) et vise les 4 critères notés par les correcteurs (contenu, organisation, grammaire, vocabulaire)."
+  description: "La Section B de l'expression écrite du TEF IRN demande de défendre une opinion en 200 mots minimum, sur un sujet de société. Beaucoup de candidats ont un bon niveau de français, mais perdent des points à cause d'un texte qui part dans plusieurs directions, faute d'avoir préparé un plan avant d'écrire. Cette vidéo donne une structure simple en trois temps, un exemple complet, et les critères exacts qui comptent pour la correction.
+
+
+    Ce que tu vas apprendre :
+
+    • ce que demande vraiment la Section B : une opinion argumentée, sans format de lettre obligatoire, en 200 mots minimum ;
+
+    • la structure en 3 temps, introduction, développement, conclusion, avec un exemple complet traité du début à la fin ;
+
+    • les 4 critères vraiment notés par les deux correcteurs indépendants de ta copie, contenu, organisation, grammaire et vocabulaire ;
+
+    • pourquoi le niveau B2, obligatoire depuis le 1er janvier 2026 pour la naturalisation, se joue sur l'ensemble de ces critères, pas seulement sur l'orthographe ;
+
+    • comment varier tes connecteurs logiques sans les répéter, pour montrer une vraie maîtrise de la langue ;
+
+    • les 3 pièges qui coûtent le plus de points : le hors-sujet, la répétition de mots simples, et l'absence de plan.
+
+
+    Cette vidéo s'adresse aux candidats qui préparent le TEF IRN, notamment pour la naturalisation, et qui veulent structurer leur essai avant l'examen plutôt que de découvrir la méthode le jour J. Pour une correction détaillée de ton propre essai, retrouve les liens ci-dessous."
+  tags:
+  - tef irn section b
+  - expression écrite tef irn
+  - essai argumentatif tef irn
+  - tef irn b2
+  - méthode tef irn écrit
+  - tef-irn
+  - naturalisation 2026
+  - structure essai tef irn
+  hashtags:
+  - TEFIRN
+  - ExpressionEcrite
+  - Naturalisation
+cta_overlay: null
+blocks:
+- id: hook
+  voice: "À l'expression écrite du TEF IRN section B, tu dois défendre une opinion en au moins deux cents mots. Beaucoup de candidats ont un bon niveau de français. Ils perdent quand même des points, à cause d'un texte qui part dans tous les sens. Dans cette vidéo, tu vas voir la vraie structure de cet essai, avec un exemple complet. Tu verras aussi les erreurs qui coûtent le plus de points."
+  mascot: perplexe
+  chapter: "Le piège de la page blanche"
+  card:
+    kind: compare
+    data:
+      label: "TEF IRN écrit · Les deux sections"
+      contrast: true
+      left:
+        title: "Section A"
+        subtitle: "Résumé neutre"
+      right:
+        title: "Section B"
+        subtitle: "Opinion argumentée"
+      rows:
+      - label: "Ton"
+        left: "Neutre, factuel"
+        right: "Personnel, engagé"
+        highlight: true
+      - label: "Longueur mini"
+        left: "Voir section A"
+        right: "200 mots"
+        highlight: false
+- id: setup
+  voice: "Au programme. D'abord, ce que demande vraiment la section B. Ensuite, la structure en trois temps, avec un exemple complet. Puis, comment tu es vraiment noté. Et pour finir, les erreurs qui coûtent le plus de points."
+  mascot: reflechit
+  card:
+    kind: plan
+    data:
+      label: "Au programme"
+      items:
+      - title: "Ce que demande la section B"
+        detail: "Une opinion en 200 mots"
+        at: "D'abord"
+      - title: "La structure en 3 temps"
+        detail: "Un exemple complet"
+        at: "Ensuite"
+      - title: "Comment tu es noté"
+        detail: "4 critères des correcteurs"
+        at: "Puis"
+      - title: "Les erreurs à éviter"
+        detail: "Ce qui coûte le plus de points"
+        at: "finir"
+- id: format
+  voice: "Commençons par l'épreuve. L'Expression Écrite dure trente minutes en tout, pour la section A et la section B, à répartir toi-même. La section B te demande de défendre une opinion sur un sujet de société, en deux cents mots minimum. Certains appellent cette épreuve l'épreuve de la lettre, mais aucun format de lettre n'est obligatoire. Le vrai objectif, c'est d'exposer un point de vue personnel. Appuie-toi sur des arguments et des exemples tirés de la vie courante."
+  mascot: reflechit
+  card_from: hook
+  card_state: revealed
+- id: why_plan
+  voice: "Pourquoi le plan compte autant ? Sans plan, le texte dérive souvent vers la fin, et part dans plusieurs directions. Le correcteur a alors l'impression d'un texte décousu, même avec un bon niveau de langue. Un plan simple évite ce piège, et te fait gagner du temps le jour de l'examen. Avant d'écrire, prends trois à quatre minutes pour noter ta position et tes arguments sur un brouillon."
+  mascot: perplexe
+  card_from: setup
+  card_state: revealed
+- id: structure_intro
+  voice: "La structure gagnante, simple et efficace, tient en trois blocs. D'abord, une introduction courte qui annonce ta position. Ensuite, un développement de deux à trois arguments illustrés. Enfin, une conclusion qui résume, sans ajouter d'idée nouvelle. Fixe ta position dès la première ligne, et ne change plus d'avis ensuite."
+  mascot: reflechit
+  chapter: "La structure en 3 temps"
+  card:
+    kind: terms
+    data:
+      label: "Structure · 3 temps"
+      items:
+      - term: "Introduction"
+        definition: "Annonce ta position en une phrase"
+        at: "introduction"
+      - term: "Développement"
+        definition: "Deux à trois arguments illustrés"
+        at: "développement"
+      - term: "Conclusion"
+        definition: "Résume, sans idée nouvelle"
+        at: "conclusion"
+- id: structure_example
+  voice: "Prenons un exemple. Le sujet demande si le télétravail favorise vraiment l'équilibre de vie. Tu choisis une position, par exemple favorable. Ton introduction annonce aussitôt cette position, avec une phrase comme « je pense que le télétravail améliore l'équilibre de vie ». Ton développement donne deux arguments, le temps de trajet économisé et plus de flexibilité au quotidien. Pour viser le B2, ajoute une concession, le télétravail isole parfois certains salariés, mais il libère du temps de trajet. Ta conclusion résume, sans rien ajouter de neuf."
+  mascot: heureux
+  card_from: structure_intro
+  card_state: revealed
+- id: rehook_notation
+  voice: "Mais une question compte autant que ton plan. Qui te note, et sur quoi exactement ? Deux correcteurs indépendants lisent ta copie, rendue anonyme. Ils jugent quatre critères, le contenu, la bonne organisation, la grammaire et le vocabulaire."
+  mascot: perplexe
+  chapter: "Comment tu es vraiment noté"
+  card:
+    kind: plan
+    data:
+      label: "Section B · 4 critères notés"
+      items:
+      - title: "Contenu"
+        detail: "Pertinent par rapport au sujet"
+        at: "contenu"
+      - title: "Organisation"
+        detail: "Cohérence du plan"
+        at: "organisation"
+      - title: "Grammaire"
+        detail: "Correction de la langue"
+        at: "grammaire"
+      - title: "Vocabulaire"
+        detail: "Richesse du lexique"
+        at: "vocabulaire"
+- id: notation_details
+  voice: "Depuis le premier janvier 2026, le niveau B2 est exigé à l'écrit comme à l'oral pour la naturalisation. Cela suppose un score élevé sur l'ensemble des critères, pas seulement sur l'orthographe. Un texte mal centré sur le sujet reçoit une pénalité sévère, même avec un bon niveau de langue. Deux copies avec le même contenu, mais des niveaux de langue différents, peuvent recevoir des notes très différentes."
+  mascot: reflechit
+  card_from: rehook_notation
+  card_state: revealed
+- id: connecteurs
+  voice: "Pour montrer ce niveau, varie tes connecteurs logiques, d'abord, de plus, en revanche. Une vingtaine de connecteurs bien choisis suffit, s'ils relient de vraies idées entre elles. Évite de répéter le même connecteur d'un paragraphe à l'autre. Garde ta nuance la plus forte pour un vrai contraste, pas pour remplir l'espace."
+  mascot: heureux
+  card_from: rehook_notation
+  card_state: revealed
+- id: erreurs
+  voice: "Les candidats qui réussissent évitent trois pièges. Le hors-sujet, d'abord, souvent causé par une lecture trop rapide du sujet, et c'est la faute la plus coûteuse. La répétition de mots simples comme « il y a » ou « faire », ensuite, qui donne une impression de vocabulaire pauvre. Remplacer il y a beaucoup d'avantages par cette mesure présente plusieurs avantages change déjà la perception de ton niveau. Et un texte rédigé sans brouillon, qui dérive vers la fin."
+  mascot: perplexe
+  chapter: "Les 3 pièges à éviter"
+  card:
+    kind: terms
+    data:
+      label: "3 pièges · Section B"
+      items:
+      - term: "Hors-sujet"
+        definition: "Lire deux fois le sujet avant d'écrire"
+        at: "hors-sujet"
+      - term: "Répétitions"
+        definition: "Varier il y a, faire, par des synonymes"
+        at: "répétition"
+      - term: "Sans brouillon"
+        definition: "Noter le plan avant de rédiger"
+        at: "brouillon"
+- id: recap
+  voice: "Récapitulons point par point. Garde d'abord ton plan en trois temps. Une introduction qui annonce ta position, puis un développement de deux à trois arguments. Une conclusion résume le tout, sans rien ajouter de neuf. Retiens ensuite les quatre critères notés par tes deux correcteurs, le contenu, la bonne organisation, la grammaire et le vocabulaire. Évite enfin les trois pièges qui coûtent le plus de points. Le hors-sujet, les répétitions de mots simples, et un texte rédigé sans brouillon."
+  mascot: reflechit
+  card_from: erreurs
+  card_state: revealed
+- id: cta
+  voice: "Tu as maintenant la structure en trois temps. Tu connais aussi les quatre critères de notation, et les pièges qui coûtent le plus de points. La prochaine fois que tu rédiges un essai argumentatif, prends d'abord quelques minutes pour noter ton plan sur un brouillon. Pour une correction détaillée de ton propre essai, avec un retour sur ton niveau réel. Retrouve le Coach Écriture de LlamaKusi. Le lien est dans la description."
+  mascot: heureux
+  chapter: "À toi de jouer"
+  card_from: erreurs
+  card_state: revealed
+claims:
+- text: "L'Expression Écrite du TEF IRN dure 30 minutes au total pour les deux sections, à répartir soi-même entre la Section A et la Section B"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "La Section B de l'Expression Écrite du TEF IRN demande de défendre une opinion argumentée sur un sujet de société, en 200 mots minimum, sans format de lettre obligatoire"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "Consacrer 3 à 4 minutes à noter sa position et ses arguments sur un brouillon avant d'écrire améliore nettement la qualité du résultat final"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "La structure gagnante tient en 3 blocs : une introduction courte qui annonce la position, un développement de 2 à 3 arguments illustrés, puis une conclusion qui résume sans ajouter d'idée neuve"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "L'épreuve d'Expression Écrite est évaluée par deux correcteurs indépendants, sur une copie rendue anonyme, selon des critères alignés sur le CECRL (pertinence du contenu, cohérence de l'organisation, correction grammaticale, richesse du vocabulaire)"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "Depuis le 1er janvier 2026, le niveau B2 est exigé à l'écrit comme à l'oral pour une demande de naturalisation, ce qui suppose un score global élevé sur l'ensemble des épreuves du TEF IRN"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "Varier les connecteurs logiques (d'abord, de plus, cependant, par conséquent, en revanche) montre une maîtrise linguistique proche du niveau B2 ; une vingtaine bien choisis suffit, à condition qu'ils relient des idées réellement liées"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "Les candidats qui réussissent cette épreuve évitent 3 pièges : le hors-sujet, la répétition de mots simples comme « il y a » ou « faire », et l'absence totale de plan"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "Un texte hors-sujet, même bien écrit, reçoit une pénalité sévère ; le hors-sujet reste la faute la plus fréquente et la plus coûteuse de cette épreuve"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "Deux à trois arguments solides et bien illustrés valent mieux que cinq arguments effleurés en surface pour viser le niveau B2"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "Une concession suivie d'un contre-argument (certes… mais) montre une vraie maturité argumentative, particulièrement valorisée au niveau B2 ; réserver cette nuance à un vrai contraste, jamais pour remplir l'espace"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "Deux copies identiques en contenu mais avec des niveaux de langue différents peuvent recevoir des notes très différentes de la part des deux correcteurs"
+  source_guide: reussir-expression-ecrite-section-b
+- text: "Remplacer une formule passe-partout comme « il y a beaucoup d'avantages » par « cette mesure présente plusieurs avantages » change immédiatement la perception du niveau de langue"
+  source_guide: reussir-expression-ecrite-section-b

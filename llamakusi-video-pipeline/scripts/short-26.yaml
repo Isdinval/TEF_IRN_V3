@@ -1,0 +1,71 @@
+id: short-26
+format: short
+status: draft
+pillar: B
+product: both
+hook_formula: contrarian
+accent: gold
+title: "Dispense examen civique diplôme : le vrai sens du mot"
+thumbnail:
+  text: "Diplôme : dispense d'un *seul* examen"
+publish:
+  keyword: dispense examen civique diplôme
+  answer: "Un diplôme français dispense uniquement du test de langue (TCF ou TEF), jamais de l'examen civique, qui reste dû même avec un master obtenu en France."
+  description: "Beaucoup pensent qu'un diplôme français dispense de l'examen civique. En réalité, il dispense seulement du test de langue : l'examen civique reste à passer, sauf cas précis de scolarité en France."
+  tags:
+  - dispense examen civique diplôme
+  - examen civique diplôme
+  - dispense examen civique
+  - diplôme français naturalisation
+  - CIR dispense scolarité
+  - examen civique carte de résident
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  - TEFIRN
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Ton diplôme français te dispense de l'examen civique ? Pas vraiment."
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "Diplôme français · Deux dossiers"
+      contrast: true
+      left:
+        title: "Dispensé"
+        subtitle: "par le diplôme"
+      right:
+        title: "Reste dû"
+        subtitle: "par le diplôme"
+      rows:
+      - label: "Test de langue"
+        left: "Oui, TCF ou TEF"
+        right: "—"
+        highlight: false
+      - label: "Examen civique"
+        left: "—"
+        right: "Oui, obligatoire"
+        highlight: true
+- id: build
+  voice: "Un diplôme français dispense seulement du test de langue, jamais de l'examen civique. Ce sont deux obligations distinctes, avec deux bases légales différentes. Même un master obtenu en France n'y change rien."
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Le diplôme dispense du test de langue, pas de l'examen civique."
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et la vraie dispense vient d'ailleurs…"
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "Un diplôme français, même de niveau licence ou master, dispense uniquement du test de langue (TCF ou TEF), jamais de l'examen civique lui-même"
+  source_guide: dispense-examen-civique-diplome
+- text: "Un candidat titulaire d'un diplôme français n'a pas à repasser le test de langue, mais doit tout de même réussir l'examen civique pour une première demande de carte de résident ou de naturalisation"
+  source_guide: dispense-examen-civique-diplome
+- text: "La vraie dispense de l'ensemble du Contrat d'Intégration Républicaine (formation linguistique et civique) vient d'avoir suivi au moins 3 ans de scolarité secondaire ou 1 an d'études supérieures dans un établissement français, indépendamment du diplôme final obtenu"
+  source_guide: dispense-examen-civique-diplome
