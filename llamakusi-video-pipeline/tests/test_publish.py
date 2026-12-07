@@ -275,3 +275,13 @@ def test_captions_are_skipped_when_build_has_no_words_and_youtube_captions_reads
     monkeypatch.setattr(publish, "_youtube_headers", lambda: {})
     monkeypatch.setattr(publish, "_send_captions", lambda sc, bd, vid, h: seen.append(vid) or [])
     assert publish.youtube_captions(short, bdir)[0].startswith("✓ pistes à jour") and seen == ["AAAAAAAAAAA"]
+
+
+def test_record_youtube_id_appends_once_and_keeps_comments(short, tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    f = tmp_path / "youtube_ids.yaml"
+    f.write_text("# commentaire\nlong-01: abc\n", encoding="utf-8")
+    publish._record_youtube_id(short, "XYZ123")
+    publish._record_youtube_id(short, "AUTRE")                 # déjà noté : inchangé
+    assert f.read_text(encoding="utf-8").startswith("# commentaire\nlong-01: abc\n")
+    assert publish._youtube_ids()[short.id] == "XYZ123" and f.read_text(encoding="utf-8").count(short.id) == 1

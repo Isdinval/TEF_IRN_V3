@@ -212,6 +212,15 @@ def _youtube_ids() -> dict[str, str]:
     return (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}
 
 
+def _record_youtube_id(script: VideoScript, video_id: str) -> None:
+    """Après un envoi API : note l'id YouTube dans `youtube_ids.yaml` (une ligne ajoutée, commentaires conservés)."""
+    path = config.ROOT / "youtube_ids.yaml"
+    if script.id in _youtube_ids():
+        return
+    with path.open("a", encoding="utf-8") as f:
+        f.write(f"{script.id}: {video_id}      # {script.title}\n")
+
+
 def _youtube_url(script_id: str) -> str:
     ids = _youtube_ids()
     return f"https://youtu.be/{ids[script_id]}" if script_id in ids else "URL : à renseigner après publication"
@@ -442,6 +451,7 @@ def _send_youtube(script: VideoScript, bdir: Path, video: Path, t: dict) -> str:
     with video.open("rb") as f:
         info = _http("PUT", r.headers["Location"], headers={**h, "Content-Type": "video/mp4"}, data=f).json()
     link, notes = f"https://youtu.be/{info['id']}", []
+    _record_youtube_id(script, info["id"])
     if not info.get("status", {}).get("publishAt"):
         notes.append("programmation NON prise en compte (vidéo privée) : projet API non audité ? Programmer à la main dans Studio")
     thumb = next((p for p in (bdir / "thumbnail.png", bdir / "thumbnail.jpg") if p.exists()), None)
