@@ -1,0 +1,25 @@
+# Correspondance id de script -> identifiant YouTube (vidéos publiées). Lue par pipeline/publish.py
+# pour afficher l'URL de la « Vidéo associée » dans studio.txt. À compléter après chaque publication.
+long-01: Ip0helH6KG4      # Expression écrite TEF IRN section B : la méthode en 4 blocs
+long-03: VD8M8CGWcNM      # Programme de l'examen civique : les 5 thèmes officiels
+long-04: oGEhczsWN8Y      # TEF IRN oral, section B : la méthode PRAC en 4 étapes
+trailer-01: XQAwu56F82E   # Nouveau ici ? Réussis ta naturalisation étape par étape
+short-01: bBuv6zhsE4Y     # Expression écrite TEF IRN : passer de B1 à B2
+short-02: XHAe00mScOI     # Naturalisation 2026 : le niveau B2 est obligatoire
+short-03: 4R6KNe3rvms     # Examen civique : contravention, combien de jours ?
+short-04: nPJmwqXvMUY     # Récépissé préfecture : 3 mots que personne n'explique
+short-05: w6U4WIXPJIQ     # TEF IRN ou TCF IRN : la vraie question à se poser
+short-06: qyFZMQFy5gc     # Examen civique : la question piège sur la laïcité
+short-07: gSpPgeuT59I     # Notation du TEF IRN : ce que regarde vraiment l'examinateur
+short-08: mCA4V9uQrjo     # Naturalisation : niveau B2 obligatoire depuis 2026
+short-09: IbjNj1JUecw     # Vocabulaire administratif du TEF IRN : 3 verbes clés
+short-10: fzAL3oRP1tU     # Prix du TEF IRN 2026 : pourquoi il varie autant
+short-11: maeOdnH4848     # À l'examen TEF IRN, l'examinateur refuse tout : exprès
+short-12: luTNhY-QAVE     # Examen civique naturalisation : peut-on tout dire ?
+short-13: QMKp0_1YnME     # CSP : l'examen civique carte de séjour ne suffit plus
+short-14: tUvxflbthjo     # 3 mots du décret de naturalisation que tu dois connaître
+short-15: IcDZqdi_iIo     # Financer le TEF IRN avec le CPF : oui. L'examen civique ?
+short-20: Gpe4mE7SXHY     # Ton TEF IRN B2 ne suffit pas pour la naturalisation
+short-21: o9izWbl0Zak     # 40 questions examen civique : vraiment 800 à réviser ?
+short-22: EejBqsIMaLQ     # Entretien naturalisation française : zéro réponse à réciter
+# à ajouter à la publication : long-05, short-23, short-24

@@ -76,16 +76,26 @@ def test_long_studio_file_lists_its_linked_shorts_and_no_related_means_none(tmp_
     out = publish.studio_file(schema.find_script(config.SCRIPTS_DIR, "long-01"), tmp_path).read_text(encoding="utf-8")
     assert "SHORTS LIÉS" in out and "short-01" in out
     other = publish.studio_file(schema.find_script(config.SCRIPTS_DIR, "short-04"), tmp_path).read_text(encoding="utf-8")
-    assert "aucune (pas de vidéo longue liée)" in other and publish.PLAYLISTS["prefecture"][0] in other
+    assert "aucune (pas de vidéo liée)" in other and publish.PLAYLISTS["prefecture"][0] in other
 
 
-def test_related_must_be_an_existing_long_and_playlist_key_must_exist(tmp_path):
+def test_related_can_be_a_short_but_must_exist_and_not_be_itself_and_playlist_key_must_exist(tmp_path):
     import pytest
     short = schema.find_script(config.SCRIPTS_DIR, "short-02")
-    with pytest.raises(ValueError):
-        publish.studio_file(short.model_copy(update={"publish": schema.PublishInfo(related="short-03")}), tmp_path)
+    out = publish.studio_file(short.model_copy(update={"publish": schema.PublishInfo(related="short-03")}), tmp_path).read_text(encoding="utf-8")
+    assert "short-03 (Short)" in out and "https://youtu.be/4R6KNe3rvms" in out                 # cible Short + URL du fichier d'ids
+    for bad in ("short-02", "short-999"):
+        with pytest.raises((ValueError, FileNotFoundError)):
+            publish.studio_file(short.model_copy(update={"publish": schema.PublishInfo(related=bad)}), tmp_path)
     with pytest.raises(ValueError):
         publish.studio_file(short.model_copy(update={"publish": schema.PublishInfo(playlist="nope")}), tmp_path)
+
+
+def test_related_long_shows_url_and_unpublished_target_asks_to_fill_it(tmp_path):
+    short = schema.find_script(config.SCRIPTS_DIR, "short-02")
+    out = publish.studio_file(short.model_copy(update={"publish": schema.PublishInfo(related="long-01")}), tmp_path).read_text(encoding="utf-8")
+    assert "long-01 (long)" in out and "https://youtu.be/Ip0helH6KG4" in out
+    assert "à renseigner après publication" in publish._related_section(schema.find_script(config.SCRIPTS_DIR, "short-23"))   # long-05 pas encore publié
 
 
 def test_studio_file_short_has_tiktok_caption_and_long_has_none(tmp_path):

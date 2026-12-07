@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import requests
+import yaml
 
 from . import config, schema
 from .schema import VideoScript
@@ -204,16 +205,26 @@ def pinned_question(script: VideoScript) -> str:
     return script.publish.pinned_question or PINNED_QUESTION[script.pillar]
 
 
+def _youtube_url(script_id: str) -> str:
+    """URL YouTube d'un script déjà publié (`youtube_ids.yaml`, à la racine de la pipeline), sinon « à renseigner »."""
+    path = config.ROOT / "youtube_ids.yaml"
+    ids = yaml.safe_load(path.read_text(encoding="utf-8")) or {} if path.exists() else {}
+    return f"https://youtu.be/{ids[script_id]}" if script_id in ids else "URL : à renseigner après publication"
+
+
 def _related_section(script: VideoScript) -> str:
-    """Short → long à lier ; long → Shorts qui pointent vers lui (réglage manuel : Studio > Contenu > Short > Détails)."""
+    """Short → long (ou Short, à défaut de long pertinent) à lier ; long → Shorts qui pointent vers lui (réglage manuel :
+    Studio > Contenu > Short > Détails)."""
     if script.format == "short":
         if not script.publish.related:
-            return "VIDÉO ASSOCIÉE\naucune (pas de vidéo longue liée)"
+            return "VIDÉO ASSOCIÉE\naucune (pas de vidéo liée)"
+        if script.publish.related == script.id:
+            raise ValueError(f"{script.id} : related ne peut pas pointer vers lui-même")
         target = schema.find_script(config.SCRIPTS_DIR, script.publish.related)
-        if target.format != "long":
-            raise ValueError(f"{script.id} : related « {target.id} » n'est pas une vidéo longue")
-        return f"VIDÉO ASSOCIÉE (Studio > Contenu > ce Short > Détails)\n{target.id} — « {target.title} »"
-    shorts = [s for s in schema.load_all(config.SCRIPTS_DIR) if s.publish.related == script.id]
+        kind = "long" if target.format == "long" else "Short"
+        return (f"VIDÉO ASSOCIÉE (Studio > Contenu > ce Short > Détails)\n{target.id} ({kind}) — « {target.title} »\n"
+                f"{_youtube_url(target.id)}")
+    shorts = [s for d in (config.SCRIPTS_DIR, config.SCRIPTS_DIR / "OLD") for s in schema.load_all(d) if s.publish.related == script.id]
     lines = "\n".join(f"{s.id} — « {s.title} »" for s in shorts) or "aucun"
     return f"SHORTS LIÉS (leur « Vidéo associée » = cette vidéo)\n{lines}"
 

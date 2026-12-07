@@ -99,7 +99,7 @@ class PublishInfo(BaseModel):
     tags: list[str] = Field(default_factory=list)       # tags YouTube (variantes d'orthographe, 8 max) ; défaut par produit
     guide: Optional[str] = None                         # slug du guide à lier (défaut : source_guide de la 1re claim)
     playlist: Optional[str] = None                      # clé de playlist (publish.PLAYLISTS) ; défaut selon pilier/produit
-    related: Optional[str] = None                       # Short : id du long à lier (« Vidéo associée » dans Studio)
+    related: Optional[str] = None                       # Short : id du long (ou d'un autre Short, à défaut) à lier (« Vidéo associée » dans Studio)
     title_variants: list[str] = Field(default_factory=list)   # long : titres B et C du test A/B (A = `title`) ; 0 ou 2
     pinned_question: Optional[str] = None               # 1er commentaire à épingler ; défaut selon pilier
 
@@ -164,5 +164,7 @@ def load_all(directory: Path) -> list[VideoScript]:
 def find_script(directory: Path, script_id: str) -> VideoScript:
     path = Path(directory) / f"{script_id}.yaml"
     if not path.exists():
-        raise FileNotFoundError(f"script introuvable : {path}")
+        path = Path(directory) / "OLD" / f"{script_id}.yaml"      # scripts déjà publiés, rangés à part
+    if not path.exists():
+        raise FileNotFoundError(f"script introuvable : {Path(directory) / f'{script_id}.yaml'}")
     return load_script(path)
