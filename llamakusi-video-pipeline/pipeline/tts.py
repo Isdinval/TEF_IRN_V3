@@ -11,7 +11,7 @@ import time
 import wave
 from pathlib import Path
 
-from . import config
+from . import config, cost
 from .schema import VideoScript
 
 
@@ -61,6 +61,10 @@ def synthesize(text: str, out_path: Path, *, model: str | None = None, voice: st
             )
             data = base64.b64decode(interaction.output_audio.data)
             out_path.write_bytes(_ensure_wav(data))
+            try:
+                cost.record(len(text), cost.wav_seconds(out_path))
+            except Exception:  # noqa: BLE001 — le suivi des coûts ne doit jamais faire échouer la voix
+                pass
             return out_path
         except Exception as exc:  # noqa: BLE001 — on réessaie puis on remonte
             last_err = exc

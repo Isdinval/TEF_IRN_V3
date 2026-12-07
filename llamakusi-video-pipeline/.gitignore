@@ -13,3 +13,4 @@ __pycache__/
 !.env.example
 assets/backgrounds/*
 !assets/backgrounds/.gitkeep
+tts_ledger.json

@@ -6,6 +6,7 @@ product: tef_irn
 hook_formula: stakes
 accent: indigo
 title: "TEF IRN section B : un plan avant d'écrire"
+loop_sentence: "Et dis-moi, est-ce que ton texte TEF IRN section B part dans tous les sens ?"
 thumbnail:
   text: "Section B : un *plan* avant tout"
 publish:
@@ -68,10 +69,10 @@ blocks:
   card_from: hook
   card_state: revealed
 - id: loop
-  voice: "Et ce plan en trois blocs…"
+  voice: "Et dis-moi, est-ce que…"
   subs:
-    ar: ["وهذه الخطّة من ثلاث كتل…"]
-    es: ["Y ese plan en tres bloques…"]
+    ar: ["وقل لي…"]
+    es: ["Y dime…"]
   mascot: heureux
   card_from: hook
   card_state: plain

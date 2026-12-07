@@ -6,6 +6,7 @@ product: both
 hook_formula: contrarian
 accent: gold
 title: "Dispense examen civique diplôme : le vrai sens du mot"
+loop_sentence: "Et c'est pour ça que ton diplôme français ne te dispense pas de l'examen civique."
 thumbnail:
   text: "Diplôme : dispense d'un *seul* examen"
 publish:
@@ -27,10 +28,10 @@ publish:
 cta_overlay: Lien en bio
 blocks:
 - id: hook
-  voice: "Ton diplôme français te dispense de l'examen civique ? Pas vraiment."
+  voice: "Ton diplôme français ne te dispense pas de l'examen civique."
   subs:
-    ar: ["هل شهادتك الفرنسية تعفيك من الامتحان المدني؟", "ليس تمامًا."]
-    es: ["¿Tu diploma francés te dispensa del examen cívico?", "No exactamente."]
+    ar: ["شهادتك الفرنسية لا تعفيك من الامتحان المدني."]
+    es: ["Tu diploma francés no te dispensa del examen cívico."]
   mascot: perplexe
   card:
     kind: compare
@@ -68,10 +69,10 @@ blocks:
   card_from: hook
   card_state: revealed
 - id: loop
-  voice: "Et la vraie dispense vient d'ailleurs…"
+  voice: "Et c'est pour ça que…"
   subs:
-    ar: ["والإعفاء الحقيقي يأتي من مكان آخر…"]
-    es: ["Y la verdadera dispensa viene de otro lado…"]
+    ar: ["ولهذا السبب…"]
+    es: ["Y por eso…"]
   mascot: heureux
   card_from: hook
   card_state: plain

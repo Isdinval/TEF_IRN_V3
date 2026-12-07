@@ -34,7 +34,7 @@ from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
-from pipeline import (align, assemble, assets, audio, background, config, lint, retro, schema, subtitles,
+from pipeline import (align, assemble, assets, audio, background, config, cost, lint, retro, schema, subtitles,
                       supabase_source, timeline, tts, voice as voice_mod)
 from pipeline import chapters as chapters_mod
 from pipeline import thumbnail as thumbnail_mod
@@ -171,6 +171,7 @@ def cmd_build(args) -> int:
     bdir = config.build_dir(script)
     bdir.mkdir(parents=True, exist_ok=True)
     until = STAGES.index(args.until)
+    cost_mark = cost.mark()
 
     if args.placeholder_mascots:
         assets.make_placeholder_mascots()
@@ -194,6 +195,8 @@ def cmd_build(args) -> int:
             force=args.force, synth=_dry_synth if args.dry else None,
             sdir_name="voice_segments_dry" if args.dry else "voice_segments")
         print(f"[voix] durée totale : {dur:.2f}s")
+        if not args.dry:
+            print(cost.note(cost_mark))
         if until < STAGES.index("align"):
             return 0
         if not args.proportional:
@@ -212,6 +215,7 @@ def cmd_build(args) -> int:
         cached = meta_path.exists() and json.loads(meta_path.read_text()) == meta and raw.exists()
         if args.force or not cached:
             print(f"[tts] {config.TTS_MODEL} / {config.TTS_VOICE} — {len(text.split())} mots")
+            print(cost.preview(len(text), align.estimate_duration(words)))
             tts.synthesize(text, raw)
             meta_path.write_text(json.dumps(meta))
             (bdir / "words_asr.json").unlink(missing_ok=True)
@@ -220,6 +224,7 @@ def cmd_build(args) -> int:
             audio.trim_silence(raw, voice)
         dur = audio.probe_duration(voice)
         print(f"[tts] durée voix : {dur:.2f}s")
+        print(cost.note(cost_mark))
         if until < STAGES.index("asr"):
             return 0
 
@@ -397,7 +402,8 @@ def cmd_week(args) -> int:
             rc = 1
         if rc:
             failed.append(sid)
-    print(f"\n{len(ids) - len(failed)}/{len(ids)} vidéo(s) générée(s)" + (f" · échec : {', '.join(failed)}" if failed else ""))
+    print("\n" + (cost.note(0) if not args.dry else "[note] --dry : aucun appel TTS, 0 $"))
+    print(f"{len(ids) - len(failed)}/{len(ids)} vidéo(s) générée(s)" + (f" · échec : {', '.join(failed)}" if failed else ""))
     return 1 if failed else 0
 
 

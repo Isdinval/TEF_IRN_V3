@@ -59,6 +59,7 @@ TTS_MODEL = env("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
 TTS_VOICE = env("GEMINI_TTS_VOICE", "Kore")
 TTS_STYLE = env("GEMINI_TTS_STYLE", "")
 ASR_MODEL = env("GEMINI_ASR_MODEL", "gemini-3.5-transcribe")
+TTS_BUDGET_USD = env("TTS_BUDGET_USD", "")           # solde de départ du suivi des coûts TTS (voir pipeline/cost.py) ; vide = non défini
 ASR_LANGUAGE = "fr-FR"
 
 # --- Sous-titres .srt (pistes YouTube natives ; le français est gravé dans l'image) ------------
@@ -84,7 +85,7 @@ PRONUNCIATIONS: dict[str, str] = {}
 
 # --- Vidéo -------------------------------------------------------------------
 FPS = 30
-TAIL_SECONDS = float(env("TAIL_SECONDS", "0.7"))   # silence final après le dernier mot (0,5-1 s ; plus = boucle moins serrée)
+TAIL_SECONDS = float(env("TAIL_SECONDS", "0.4"))   # silence final après le dernier mot (0,3-0,5 s : la fin de la phrase de boucle se prolonge dans le hook ; plus = boucle moins serrée)
 MUSIC_FADE_S = 0.8           # fondu de sortie de la musique (démarre à total - MUSIC_FADE_S)
 SPEECH_WPS = 3.18            # mesuré : Short 3, voix Charon, 74 mots en 23,27 s ≈ 3,18 mots/s
 MUSIC_GAIN_DB = float(env("MUSIC_GAIN_DB", "-14"))   # relatif à la voix (musique normalisée à la même loudness)

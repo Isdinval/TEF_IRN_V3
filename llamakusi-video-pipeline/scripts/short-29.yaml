@@ -6,6 +6,7 @@ product: tef_irn
 hook_formula: direct_promise
 accent: indigo
 title: "Prix TEF IRN 2026 : un tarif national ? Non"
+loop_sentence: "Et voilà pourquoi tu dois savoir que le prix du TEF IRN 2026 varie selon ton centre."
 thumbnail:
   text: "TEF IRN 2026 : *120* à *320* €"
 publish:
@@ -27,10 +28,10 @@ publish:
 cta_overlay: Lien en bio
 blocks:
 - id: hook
-  voice: "Le prix du TEF IRN 2026 ? Trois chiffres à connaître avant de payer."
+  voice: "Le prix du TEF IRN 2026 varie selon ton centre."
   subs:
-    ar: ["كم سعر TEF IRN في 2026؟", "ثلاثة أرقام يجب أن تعرفها قبل الدفع."]
-    es: ["¿Cuánto cuesta el TEF IRN en 2026?", "Tres cifras que debes conocer antes de pagar."]
+    ar: ["سعر TEF IRN في 2026 يختلف حسب المركز الذي تختاره."]
+    es: ["El precio del TEF IRN en 2026 varía según el centro que elijas."]
   mascot: perplexe
   card:
     kind: compare
@@ -68,10 +69,10 @@ blocks:
   card_from: hook
   card_state: revealed
 - id: loop
-  voice: "Et le repassage, au même prix…"
+  voice: "Et voilà pourquoi tu dois savoir que…"
   subs:
-    ar: ["وإعادة الاختبار، بالسعر نفسه…"]
-    es: ["Y repetirlo, al mismo precio…"]
+    ar: ["ولهذا عليك أن تعرف أن…"]
+    es: ["Y por eso debes saber que…"]
   mascot: heureux
   card_from: hook
   card_state: plain

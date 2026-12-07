@@ -75,3 +75,4 @@ def test_arrow_animation_cycles_and_can_be_disabled(tmp_path):
     words = align.proportional_timings(words, dur)
     assert timeline.build_timeline(s, words, dur, tmp_path / "a")["tracks"]["arrow"]
     assert timeline.build_timeline(s2, words, dur, tmp_path / "b")["tracks"]["arrow"] == []
+

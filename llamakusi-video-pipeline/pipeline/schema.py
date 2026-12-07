@@ -121,6 +121,7 @@ class VideoScript(BaseModel):
     hook_formula: Optional[HookFormula] = None
     accent: Literal["indigo", "blue", "gold"] = "indigo"
     title: str
+    loop_sentence: Optional[str] = None          # SHORT : la phrase ENTIÈRE de la boucle ; fin du dernier bloc + début du hook la reconstituent
     cta_overlay: Optional[str] = "Lien en bio"   # appliqué au dernier bloc d'un Short
     background: Optional[str] = None             # fond VIDÉO personnalisé (assets/backgrounds/<nom> ou chemin) ; défaut = fond animé généré
     cta_arrow: bool = True                       # flèche animée au-dessus du CTA (Short, dernier bloc)

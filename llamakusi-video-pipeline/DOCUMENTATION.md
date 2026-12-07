@@ -283,6 +283,7 @@ llamakusi-video-pipeline/
 | `GEMINI_API_KEY` | clé Google AI Studio (TTS + transcription) |
 | `GEMINI_TTS_VOICE` | voix (ex. `Charon`) — changer de voix régénère la voix |
 | `GEMINI_TTS_STYLE` | consigne de ton optionnelle (ex. « voix posée, chaleureuse ») |
+| `TTS_BUDGET_USD` | solde de départ du suivi des coûts TTS (voir `pipeline/cost.py`) : `build` et `week` affichent `[note] TTS Gemini ≈ … $ · reste ≈ … $` ; registre local `tts_ledger.json` (non versionné). Tarif Gemini 3.8 Flash TTS : 0,50 / 9,00 $ par million de jetons (texte / audio, 25 jetons audio par seconde) jusqu'au 31/12/2026, puis 1,00 / 18,00 $ ; surcharge `TTS_PRICE_IN_PER_M`, `TTS_PRICE_OUT_PER_M`. L'ASR n'est pas compté ; Google ne donne pas le solde par l'API |
 | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | lecture des questions civiques (lues aussi dans `..\.env.local` de l'app) |
 | `MUSIC_FILE` | chemin d'un fichier musique (sinon `assets\music\bed.*`) |
 | `MUSIC_GAIN_DB` | niveau de la musique **sous la voix**, en dB (défaut **-14**) |
@@ -406,7 +407,14 @@ algorithmes). Le `lint` vérifie ce qui est automatisable ; le raccord de phrase
 | Même `overlay` (ou aucun) sur `hook` et `loop` | avertissement |
 | **Dernière phrase suspendue** : finit par `…` `:` `—` `,` (pas de point final) | avertissement |
 | Mascotte du `loop` ≠ celle du `hook` | rappel (compromis assumé, voir ci-dessous) |
-| La dernière phrase se raccorde-t-elle à la première ? | **à l'oreille** : lire `loop` puis `hook` à la suite |
+| **`loop_sentence`** : la phrase ENTIÈRE, coupée en deux (fin du dernier bloc + 1re phrase du hook) | erreur de lint si `fin + début` ≠ `loop_sentence` ; avertissement si absent |
+| La boucle lue à la suite forme-t-elle UNE phrase correcte ? | **à l'oreille** : le lint affiche la phrase reconstituée |
+
+**Boucle grammaticale** : on écrit d'abord la phrase entière, puis on la coupe en deux. La fin du Short en est la première moitié (≤ 8 mots,
+terminée par un mot-pivot : « que », « si »…, puis `…`), le début en est la seconde moitié, qui doit rester une phrase autonome (le spectateur
+ne l'a pas entendue la première fois). Ex. : `loop_sentence: "Et c'est pour ça que ton diplôme français ne te dispense pas de l'examen civique."`
+→ fin : « Et c'est pour ça que… » ; hook : « Ton diplôme français ne te dispense pas de l'examen civique. » Si le hook a plusieurs phrases, seule la
+première complète la fin. Cette phrase entière est exemptée de la limite des 15 mots. `TAIL_SECONDS` par défaut 0,4 s (une virgule).
 
 Écriture : la dernière phrase reste en suspens et la première la complète, ou du moins la relance sans « salut ».
 Exemple : `… sans jamais l'avoir apprise…` → `Il y a une raison qui bloque 9 candidats…`.
@@ -414,9 +422,9 @@ Exemple : `… sans jamais l'avoir apprise…` → `Il y a une raison qui bloque
 **Pas de CTA parlé** : dire « lien en bio » à voix haute casserait le raccord. Le CTA est visuel : pill « Lien en bio » +
 **flèche animée** (`cta_arrow: true` par défaut, désactivable par script).
 
-**Silence final** : `TAIL_SECONDS` (défaut 0,7 s, `.env` ou `config.py`) laisse un peu de vide après le dernier mot : la carte, la
+**Silence final** : `TAIL_SECONDS` (défaut 0,4 s, `.env` ou `config.py`) laisse un peu de vide après le dernier mot : la carte, la
 mascotte, le fond et le CTA sont prolongés, la musique continue puis s'estompe (`MUSIC_FADE_S`, 0,8 s). Plus le silence est long, plus le
-redémarrage de la boucle est retardé : rester entre 0,5 et 1 s.
+redémarrage de la boucle est retardé : rester entre 0,3 et 0,7 s.
 
 ---
 

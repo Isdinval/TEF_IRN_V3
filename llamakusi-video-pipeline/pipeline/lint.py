@@ -35,6 +35,16 @@ class Issue:
 _OPEN_END = ("…", "...", ":", "—", "–", ",")
 
 
+def _first_sentence(voice: str) -> str:
+    from .subtitles import fr_sentences
+    return (fr_sentences(voice) or [""])[0]
+
+
+def _flat(text: str) -> str:
+    """Comparaison tolérante : casse, ponctuation et espaces ignorés."""
+    return re.sub(r"[\W_]+", "", text.casefold())
+
+
 def _lint_loop(script: VideoScript, add) -> None:
     """Règle de boucle Short : la fin doit redémarrer sur le début sans que le spectateur le remarque."""
     hook, loop = script.blocks[0], script.blocks[-1]
@@ -55,6 +65,15 @@ def _lint_loop(script: VideoScript, add) -> None:
     if end and not end.endswith(_OPEN_END):
         add("warn", "boucle : la dernière phrase est « fermée » (point final). Écrire une phrase SUSPENDUE qui se "
                     "raccorde au hook (ex. « …sans jamais l'avoir » → « Il y a une raison… »), terminée par … ou : ou —")
+    if script.loop_sentence:
+        first = _first_sentence(hook.voice)
+        joined = f"{end.rstrip(' …:—–,.')} {first}"
+        if _flat(joined) != _flat(script.loop_sentence):
+            add("error", "boucle : `loop_sentence` ≠ fin du dernier bloc + 1re phrase du hook. Lue à la suite, la boucle donne : "
+                         f"« {joined} » (attendu : « {script.loop_sentence} »)")
+    else:
+        add("warn", "boucle : `loop_sentence` absent. Écrire d'abord la phrase ENTIÈRE, la couper en deux (fin du dernier bloc + "
+                    "début du hook), la reporter dans `loop_sentence`")
     if loop.mascot != hook.mascot:
         add("todo", f"boucle visuelle : mascotte {hook.mascot} (hook) ≠ {loop.mascot} (loop) → coupe visible au redémarrage "
                     "(compromis assumé tant que la progression narrative prime)")
@@ -320,8 +339,9 @@ def lint_script(script: VideoScript, publish: bool = False,
     _lint_subs(script, add)
 
     if script.format == "short":
-        add("todo", "à vérifier à l'oreille : la dernière phrase se raccorde-t-elle à la première ? "
-                    "(lire loop puis hook à la suite)")
+        end = script.blocks[-1].voice.rstrip(" …:—–,.")
+        add("todo", "à vérifier à l'oreille : la boucle lue à la suite forme-t-elle UNE phrase correcte ? "
+                    f"« {end} {_first_sentence(script.blocks[0].voice)} »")
     return out
 
 

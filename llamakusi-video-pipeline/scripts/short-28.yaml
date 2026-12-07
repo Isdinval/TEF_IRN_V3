@@ -6,6 +6,7 @@ product: examen_civique
 hook_formula: in_medias_res
 accent: blue
 title: "Attestation examen civique : 3 mots à connaître"
+loop_sentence: "Et dis-moi, est-ce que tu viens de passer ton examen civique ?"
 thumbnail:
   text: "Après l'examen : *3 mots*"
 publish:
@@ -63,10 +64,10 @@ blocks:
   card_from: hook
   card_state: revealed
 - id: loop
-  voice: "Et si ton résultat n'arrive jamais…"
+  voice: "Et dis-moi, est-ce que…"
   subs:
-    ar: ["وإذا لم تصلك النتيجة أبدًا…"]
-    es: ["Y si tu resultado no llega nunca…"]
+    ar: ["وقل لي…"]
+    es: ["Y dime…"]
   mascot: heureux
   card_from: hook
   card_state: initial
