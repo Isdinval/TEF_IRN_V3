@@ -141,3 +141,10 @@ def test_studio_file_lists_the_subtitle_tracks_with_their_status(tmp_path):
     out = publish.studio_file(short, tmp_path).read_text(encoding="utf-8")
     assert "SOUS-TITRES (3 pistes" in out and "fr — subs.fr.srt" in out
     assert "es — à générer (python cli.py subs short-01)" in out and out.index("SOUS-TITRES") < out.index("\nTAGS (")
+
+
+def test_lot_order_puts_the_long_first_then_shorts_in_order():
+    import cli
+    from types import SimpleNamespace as S
+    lot = [S(id="short-25", format="short"), S(id="long-06", format="long"), S(id="short-26", format="short")]
+    assert [s.id for s in cli._lot_order(lot)] == ["long-06", "short-25", "short-26"]

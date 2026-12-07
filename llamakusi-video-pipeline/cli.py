@@ -321,9 +321,9 @@ _WEEKEND_HOUR = "11h00"   # créneau unique week-end : best practice 2026, pic p
 
 
 def _lot_order(scripts: list) -> list:
-    """Ordre de publication voulu : les Shorts dans leur ordre existant, puis le(s) Long en dernier — PAS l'ordre
-    alphabétique des fichiers (`long-*` passerait sinon toujours avant `short-*`)."""
-    return [s for s in scripts if s.format != "long"] + [s for s in scripts if s.format == "long"]
+    """Ordre de publication voulu : le(s) Long d'abord (hub : son URL sert de « vidéo associée » aux Shorts du lot),
+    puis les Shorts dans leur ordre existant — PAS l'ordre alphabétique des fichiers."""
+    return [s for s in scripts if s.format == "long"] + [s for s in scripts if s.format != "long"]
 
 
 def _parse_start(text: str) -> date:
@@ -379,7 +379,7 @@ def cmd_week(args) -> int:
         print("✗ aucun script `approved` à générer (donner des ids, ou passer les scripts validés en `status: approved`)")
         return 1
     ids = [s.id for s in scripts]
-    print(f"Lot (Shorts puis Long en dernier) : {' · '.join(ids)}")
+    print(f"Lot (Long d'abord, puis Shorts) : {' · '.join(ids)}")
     if lint.has_errors(lint.lint_all(scripts, publish=False)):
         print("✗ lint en erreur : corriger d'abord (python cli.py lint " + " ".join(ids) + ")")
         return 1

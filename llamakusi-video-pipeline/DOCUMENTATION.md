@@ -133,7 +133,7 @@ Sans id : tous les scripts `approved` qui n'ont pas encore `build/<id>/out.mp4` 
 Le lint du lot passe **avant** tout appel payant ; ensuite `build` de chaque vidéo (miniature comprise, sans ouvrir l'aperçu réseaux),
 un échec n'arrête pas les suivantes, récapitulatif et code de sortie 1 en fin de lot. Cache par étape : relancer ne repaie que ce qui a changé.
 
-**Ordre et date de publication du lot :** les Shorts sont traités dans leur ordre existant, puis le(s) Long en dernier — jamais
+**Ordre et date de publication du lot :** le(s) Long d'abord (son URL sert de « vidéo associée » aux Shorts), puis les Shorts dans leur ordre existant — jamais
 l'ordre alphabétique des fichiers (qui mettrait un `long-*` avant les `short-*`). Chaque vidéo reçoit une date de publication
 prévue (aujourd'hui + sa position dans le lot, 1 jour de plus par vidéo ; ou à partir de `--start`) écrite dans `studio.txt` — détail dans `studio` ci-dessous.
 
@@ -143,7 +143,7 @@ prévue (aujourd'hui + sa position dans le lot, 1 jour de plus par vidéo ; ou �
 la commande sert pour les vidéos déjà générées (aucun rendu, aucun réseau).
 
 **Date de publication prévue** : calculée uniquement quand `studio` reçoit une liste d'ids explicite (même ordre que `week` :
-Shorts puis Long en dernier) — un jour de plus par position dans ce lot, 12h30 les jours pairs / 19h30 les jours impairs de la
+Long d'abord, puis Shorts) — un jour de plus par position dans ce lot, 12h30 les jours pairs / 19h30 les jours impairs de la
 semaine, créneau fixe 11h00 le week-end. Avec `--all`, ou pour une vidéo passée seule par `build`/`pack` (hors génération de lot),
 aucun lot n'est connu : la ligne affiche `à définir (hors génération de lot via cli.py week)`.
 **`--start JJ/MM`** (aussi `JJ/MM/AAAA` ou `AAAA-MM-JJ` ; accepté par `studio` et `week`) fixe la date de la **première** vidéo du lot : les suivantes = un jour de plus chacune, mêmes créneaux horaires. Utile quand le lot est généré avant que le planning précédent soit épuisé. Sans année, l'année en cours (la suivante si la date est passée). `--all --start` date tous les scripts de `scripts/` : préférer des ids explicites (`studio short-11 … long-04 --start 29/11`) si le dossier contient d'anciennes vidéos.

@@ -40,7 +40,7 @@ python cli.py list                          # état de tous les scripts (draft /
 python cli.py lint --publish                # GATE 1 : claims sourcées, status approved
 python cli.py approve                       # GATE 1 : approuve les drafts déjà propres en lint --publish (`approve <id> --force` pour forcer un cas précis)
 python cli.py week --dry                    # essai SANS API de toutes les vidéos du lot
-python cli.py week                          # génère TOUTES les vidéos `approved` pas encore faites (Shorts puis Long en dernier ; ids possibles : week short-01 long-01)
+python cli.py week                          # génère TOUTES les vidéos `approved` pas encore faites (Long d'abord, puis Shorts ; ids possibles : week short-01 long-01)
 python cli.py studio --all                  # build/<id>/studio.txt : 3 sections YOUTUBE (titre, hashtags, description, playlist, date, vidéo associée, tags, commentaire à épingler), TIKTOK et INSTAGRAM (description, hashtags, date)
 python cli.py studio --all --start 29/11    # idem, la 1re vidéo est publiée le 29/11, les suivantes un jour de plus chacune (aussi : week --start 29/11)
 python cli.py thumbnail --all               # miniatures de tout le lot (build/<id>/thumbnail.jpg ; Shorts : + tiktok_cover.jpg)
@@ -97,7 +97,7 @@ Un Short = 4 blocs `hook / build / payoff / loop`. Par bloc : `voice`, `mascot` 
   format long 16:9 (L1 mise en page, L2 voix par segments en cache, L3 chapitres + `chapters.txt` + lint des longs),
   sous-titres `.srt` multilingues (`subs`), fond vidéo personnalisé (`--background`, boucle boomerang),
   mode `--retro` (ville pixel art nuit/jour, îlot andin, mascotte animée sur la musique, miniatures assorties),
-  commande `approve` (GATE 1), date de publication auto-calculée dans `studio.txt` (lot : Shorts puis Long en dernier).
+  commande `approve` (GATE 1), date de publication auto-calculée dans `studio.txt` (lot : Long d'abord, puis Shorts).
 - ✅ Testé hors-ligne : schéma, lint, alignement (bruit ASR simulé), karaoké, timeline, rendu ffmpeg en `--dry`.
 - ✅ Premier run réel TTS + ASR effectué (lot 2026-S48 : 5 Shorts + 1 long rendus pour de vrai sur la machine d'Olivier).
 - ⚠ Contenu : 14 scripts en `status: draft` ; `long-03` et `short-06` à `short-10` ont toutes leurs claims sourcées
