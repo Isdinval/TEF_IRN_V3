@@ -97,3 +97,19 @@ def test_lint_reports_card_overflow_as_error():
     s = schema.find_script(config.SCRIPTS_DIR, "short-27")
     s.blocks[0].card.data["choices"][0] = "mot " * 80
     assert any(i.level == "error" and "trop long" in i.message for i in lint.lint_script(s))
+
+
+# --- short-25 : timestamps ASR aberrants (+10 s) -------------------------------------------------
+def test_asr_timestamps_off_by_ten_seconds_are_repaired():
+    raw = asr(("ton", 0.0, 0.1), ("texte", 0.1, 0.4), ("part", 2.1, 12.3), ("dans", 12.3, 12.4), ("tous", 12.4, 12.6),
+              ("les", 12.6, 12.7), ("sens,", 12.7, 3.0), ("deux", 3.6, 3.8))
+    out, notes = align.sanitize_asr(raw, 19.0)
+    assert [(round(w["start"], 2), round(w["end"], 2)) for w in out[2:7]] == [(2.1, 2.3), (2.3, 2.4), (2.4, 2.6), (2.6, 2.7), (2.7, 3.0)]
+    assert notes and out[-1]["start"] == 3.6
+
+
+def test_valid_asr_is_never_modified_and_hopeless_words_are_dropped():
+    good = asr(("a", 0.0, 0.2), ("b", 0.3, 0.6), ("c", 1.2, 1.5))
+    assert align.sanitize_asr(good, 3.0) == (good, [])
+    out, notes = align.sanitize_asr(good + asr(("zz", 90.0, 91.0)), 3.0)
+    assert len(out) == 3 and any("écarté" in n for n in notes)

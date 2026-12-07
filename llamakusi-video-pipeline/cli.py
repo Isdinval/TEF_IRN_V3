@@ -244,6 +244,8 @@ def cmd_build(args) -> int:
                 json.dumps(asdict(report), ensure_ascii=False, indent=1), encoding="utf-8")
             print(f"[align] couverture {report.coverage:.0%} · interpolés : {report.interpolated or '-'} "
                   f"· faibles : {report.weak or '-'}")
+            if report.asr_fixed:
+                print(f"[align] timestamps ASR aberrants corrigés : {report.asr_fixed}")
             if not report.ok:
                 print("✗ alignement insuffisant (<90 %) : écouter voice.wav, ou relancer avec --proportional")
                 return 2

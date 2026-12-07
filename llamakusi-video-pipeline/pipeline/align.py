@@ -35,6 +35,7 @@ class AlignReport:
     coverage: float                       # part des mots avec sim >= 0.6
     interpolated: list[str] = field(default_factory=list)
     weak: list[str] = field(default_factory=list)
+    asr_fixed: list[str] = field(default_factory=list)     # mots ASR aux timestamps aberrants, corrigés ou écartés
 
     @property
     def ok(self) -> bool:
@@ -115,6 +116,40 @@ def _nw(script: list[str], asr: list[str], max_merge: int = 3):
     return path
 
 
+MAX_WORD_S, MAX_GAP_S, TOL_S = 3.0, 3.0, 0.15
+
+
+def sanitize_asr(asr: list[dict], audio_end: float) -> tuple[list[dict], list[str]]:
+    """Timestamps ASR aberrants (constaté short-25 : « part dans tous les sens » à 12.3 s au lieu de 2.3, et
+    « sens, » avec fin 3.0 < début 12.7). Un mot est suspect s'il recule dans le temps, dure plus de 3 s ou saute de
+    plus de 3 s. On essaie alors ±10 s / ±20 s sur chaque borne (erreur de dizaine) ; sinon le mot est écarté
+    (l'alignement l'interpole entre ses voisins). Un mot valide n'est jamais modifié."""
+    def valid(st: float, en: float, prev_end: float) -> bool:
+        return (prev_end - TOL_S <= st <= prev_end + MAX_GAP_S and st <= en <= st + MAX_WORD_S
+                and en <= audio_end + 0.5)
+
+    out: list[dict] = []
+    notes: list[str] = []
+    prev_end = 0.0
+    for a in asr:
+        st, en = float(a["start"]), float(a["end"])
+        if not valid(st, en, prev_end):
+            fixed = None
+            for d1 in (0, -10, 10, -20, 20):
+                for d2 in (0, -10, 10, -20, 20):
+                    if valid(st + d1, en + d2, prev_end) and (fixed is None or abs(st + d1 - prev_end) < abs(fixed[0] - prev_end)):
+                        fixed = (st + d1, en + d2)
+            if fixed:
+                notes.append(f"« {a['text']} » {st:.1f}-{en:.1f} → {fixed[0]:.1f}-{fixed[1]:.1f}")
+                st, en = fixed
+            else:
+                notes.append(f"« {a['text']} » {st:.1f}-{en:.1f} écarté")
+                continue
+        out.append({**a, "start": st, "end": en})
+        prev_end = en
+    return out, notes
+
+
 def expand_asr(asr: list[dict]) -> list[dict]:
     """L'ASR écrit « 120 », « 320 € » ; la voix (et le script) disent « cent vingt », « trois cent vingt euros » :
     chaque nombre est remplacé par ses mots, la durée du mot ASR répartie à parts égales."""
@@ -136,6 +171,7 @@ def expand_asr(asr: list[dict]) -> list[dict]:
 def align_words(words: list[Word], asr: list[dict], audio_end: float) -> tuple[list[Word], AlignReport]:
     """asr = [{"text","start","end"}, ...] (secondes). Modifie `words` en place."""
     n_asr = len(asr)
+    asr, asr_fixed = sanitize_asr(asr, audio_end)
     asr = expand_asr(asr)
     asr_norm = [normalize(a["text"]) for a in asr]
     path = _nw([w.norm for w in words], asr_norm)
@@ -187,6 +223,7 @@ def align_words(words: list[Word], asr: list[dict], audio_end: float) -> tuple[l
         coverage=good / n if n else 0.0,
         interpolated=[w.text for w in words if w.sim == 0.0],
         weak=[w.text for w in words if 0.0 < w.sim < 0.6],
+        asr_fixed=asr_fixed,
     )
     return words, report
 
