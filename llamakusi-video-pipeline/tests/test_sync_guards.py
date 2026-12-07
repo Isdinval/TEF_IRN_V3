@@ -1,10 +1,7 @@
 """Garde-fous contre les défauts constatés au visionnage du lot S50 (short-25, 27, 28, 29)."""
-import wave
-
-import numpy as np
 import pytest
 
-from pipeline import align, config, layers, lint, sanity, schema, textutil, timeline
+from pipeline import align, config, layers, lint, schema, textutil, timeline
 from pipeline.align import Word
 
 needs_fonts = pytest.mark.skipif(not (config.FONTS_DIR / "Montserrat.ttf").exists(),
@@ -67,43 +64,6 @@ def test_digits_from_asr_match_spoken_numbers():
     out, rep = align.align_words(words, a, 2.2)
     assert rep.coverage == 1.0 and rep.ok and not rep.interpolated
     assert out[1].start == pytest.approx(0.3) and out[7].end == pytest.approx(2.1)
-
-
-# --- short-25 : sous-titres coupés alors que la voix continue -----------------------------------
-def _wav(path, segs, total, sr=24000):
-    t = np.arange(int(sr * total)) / sr
-    x = np.zeros_like(t)
-    rng = np.random.default_rng(1)
-    for s, e in segs:
-        m = (t >= s) & (t < e)
-        x[m] = (0.6 + 0.4 * np.sin(2 * np.pi * 4 * t[m])) * (0.4 * np.sin(2 * np.pi * 180 * t[m]) +
-                                                            0.1 * rng.standard_normal(m.sum()))
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
-        w.writeframes((x * 20000).astype(np.int16).tobytes())
-
-
-def _words(timings):
-    return [W(f"w{i}", 0, a, b) for i, (a, b) in enumerate(timings)]
-
-
-def test_good_timings_pass(tmp_path):
-    _wav(tmp_path / "v.wav", [(0, 3.2), (3.7, 8.0)], 8.2)
-    words = _words([(i * 0.29, i * 0.29 + 0.25) for i in range(11)] +
-                   [(3.7 + i * 0.36, 3.7 + i * 0.36 + 0.3) for i in range(12)])
-    res = sanity.verify_and_repair(words, tmp_path / "v.wav")
-    assert res.ok and not res.issues and not res.repaired
-
-
-def test_subtitles_stopping_while_voice_continues_are_repaired(tmp_path):
-    """Symptôme short-25 : « les sens » dit à voix haute sans sous-titre, puis tous les mots d'un coup à la fin."""
-    _wav(tmp_path / "v.wav", [(0, 3.2), (3.7, 8.0)], 8.2)
-    words = _words([(i * 0.29, i * 0.29 + 0.25) for i in range(9)] + [(2.6, 2.9), (2.9, 3.2)] +
-                   [(7.0 + i * 0.08, 7.0 + i * 0.08 + 0.07) for i in range(12)])
-    res = sanity.verify_and_repair(words, tmp_path / "v.wav")
-    assert res.issues and any("sans sous-titre" in i for i in res.issues)
-    assert res.repaired and res.ok
-    assert not sanity.check_timings(res.words, sanity.speech_intervals(tmp_path / "v.wav"))
 
 
 # --- short-27 : un choix trop long ne doit jamais sortir de la carte ----------------------------

@@ -34,7 +34,7 @@ from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
-from pipeline import (align, assemble, assets, audio, background, config, cost, lint, retro, sanity, schema, subtitles,
+from pipeline import (align, assemble, assets, audio, background, config, cost, lint, retro, schema, subtitles,
                       supabase_source, timeline, tts, voice as voice_mod)
 from pipeline import chapters as chapters_mod
 from pipeline import thumbnail as thumbnail_mod
@@ -207,9 +207,6 @@ def cmd_build(args) -> int:
             if not report.ok:
                 print("✗ alignement insuffisant (<90 %) : voir build/<id>/voice_segments.json puis écouter le segment fautif")
                 return 2
-            if not has_clip and not args.dry:
-                for issue in sanity.check_timings(words, sanity.speech_intervals(voice))[:5]:
-                    print(f"[sync] ⚠ {issue}")
     else:
         text = tts.spoken_text(script)
         meta_path = bdir / "voice.meta.json"
@@ -247,20 +244,9 @@ def cmd_build(args) -> int:
                 json.dumps(asdict(report), ensure_ascii=False, indent=1), encoding="utf-8")
             print(f"[align] couverture {report.coverage:.0%} · interpolés : {report.interpolated or '-'} "
                   f"· faibles : {report.weak or '-'}")
-            sync = sanity.verify_and_repair(words, voice)       # timings contre l'audio réel (VAD) + repli
-            if sync.issues:
-                print("[sync] " + " ; ".join(sync.issues[:4]))
-            if not sync.ok:
-                print("✗ sous-titres désynchronisés de la voix et repli impossible : écouter voice.wav, ou relancer avec --proportional")
-                return 2
-            words = sync.words
-            if sync.repaired:
-                print("[sync] corrigé : mots répartis sur la parole réelle (repli VAD, précision ~±150 ms)")
             if not report.ok:
-                if report.coverage < 0.75 and not sync.repaired:
-                    print("✗ alignement insuffisant (<75 %) : écouter voice.wav, ou relancer avec --proportional")
-                    return 2
-                print(f"[align] couverture {report.coverage:.0%} < 90 % mais timings cohérents avec l'audio : accepté")
+                print("✗ alignement insuffisant (<90 %) : écouter voice.wav, ou relancer avec --proportional")
+                return 2
 
     (bdir / "words.json").write_text(
         json.dumps([w.to_dict() for w in words], ensure_ascii=False, indent=1), encoding="utf-8")

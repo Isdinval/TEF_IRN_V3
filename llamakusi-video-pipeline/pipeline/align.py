@@ -75,7 +75,7 @@ def _sim(a: str, b: str) -> float:
     return SequenceMatcher(None, a, b).ratio()
 
 
-def _nw(script: list[str], asr: list[str], max_merge: int = 4):
+def _nw(script: list[str], asr: list[str], max_merge: int = 3):
     """Alignement global. Un mot du script peut couvrir 1 à `max_merge` mots ASR consécutifs
     (« B1 » transcrit « B 1 »). Retourne des triplets (i, j0, j1) :
       (i, j0, j1)   mot script i ↔ mots ASR [j0, j1)
