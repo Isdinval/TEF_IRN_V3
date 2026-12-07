@@ -28,6 +28,9 @@ cta_overlay: Lien en bio
 blocks:
 - id: hook
   voice: "Ton diplôme français te dispense de l'examen civique ? Pas vraiment."
+  subs:
+    ar: ["هل شهادتك الفرنسية تعفيك من الامتحان المدني؟", "ليس تمامًا."]
+    es: ["¿Tu diploma francés te dispensa del examen cívico?", "No exactamente."]
   mascot: perplexe
   card:
     kind: compare
@@ -51,15 +54,24 @@ blocks:
         highlight: true
 - id: build
   voice: "Un diplôme français dispense seulement du test de langue, jamais de l'examen civique. Ce sont deux obligations distinctes, avec deux bases légales différentes. Même un master obtenu en France n'y change rien."
+  subs:
+    ar: ["الشهادة الفرنسية تعفي من اختبار اللغة فقط، ولا تعفي أبدًا من الامتحان المدني.", "هما التزامان منفصلان، لكلٍّ منهما أساس قانوني مختلف.", "حتى ماجستير حصلتَ عليه في فرنسا لا يغيّر شيئًا."]
+    es: ["Un diploma francés solo dispensa de la prueba de idioma, nunca del examen cívico.", "Son dos obligaciones distintas, con dos bases legales diferentes.", "Ni siquiera un máster obtenido en Francia cambia nada."]
   mascot: reflechit
   card_from: hook
 - id: payoff
   voice: "Le diplôme dispense du test de langue, pas de l'examen civique."
+  subs:
+    ar: ["الشهادة تعفي من اختبار اللغة لا من الامتحان المدني."]
+    es: ["El diploma dispensa de la prueba de idioma, no del examen cívico."]
   mascot: victorieux
   card_from: hook
   card_state: revealed
 - id: loop
   voice: "Et la vraie dispense vient d'ailleurs…"
+  subs:
+    ar: ["والإعفاء الحقيقي يأتي من مكان آخر…"]
+    es: ["Y la verdadera dispensa viene de otro lado…"]
   mascot: heureux
   card_from: hook
   card_state: plain

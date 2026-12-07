@@ -52,6 +52,9 @@ cta_overlay: null
 blocks:
 - id: hook
   voice: "À l'expression écrite du TEF IRN section B, tu dois défendre une opinion en au moins deux cents mots. Beaucoup de candidats ont un bon niveau de français. Ils perdent quand même des points, à cause d'un texte qui part dans tous les sens. Dans cette vidéo, tu vas voir la vraie structure de cet essai, avec un exemple complet. Tu verras aussi les erreurs qui coûtent le plus de points."
+  subs:
+    ar: ["في التعبير الكتابي من القسم B في TEF IRN، عليك الدفاع عن رأي في 200 كلمة على الأقل.", "كثير من المرشحين مستواهم في الفرنسية جيد.", "ومع ذلك يخسرون نقاطًا بسبب نصّ يتشتّت في كل الاتجاهات.", "في هذا الفيديو سترى البنية الحقيقية لهذا المقال، مع مثال كامل.", "وسترى أيضًا الأخطاء التي تكلّفك أكبر عدد من النقاط."]
+    es: ["En la expresión escrita del TEF IRN, sección B, debes defender una opinión en al menos 200 palabras.", "Muchos candidatos tienen un buen nivel de francés.", "Aun así pierden puntos por un texto que se va por las ramas.", "En este vídeo verás la estructura real de este ensayo, con un ejemplo completo.", "También verás los errores que cuestan más puntos."]
   mascot: perplexe
   chapter: "Le piège de la page blanche"
   card:
@@ -76,6 +79,9 @@ blocks:
         highlight: false
 - id: setup
   voice: "Au programme. D'abord, ce que demande vraiment la section B. Ensuite, la structure en trois temps, avec un exemple complet. Puis, comment tu es vraiment noté. Et pour finir, les erreurs qui coûtent le plus de points."
+  subs:
+    ar: ["على جدول اليوم.", "أولًا، ما الذي يطلبه القسم B فعلًا.", "ثم البنية على ثلاث مراحل، مع مثال كامل.", "ثم كيف يتم تقييمك فعلًا.", "وأخيرًا، الأخطاء التي تكلّف أكبر عدد من النقاط."]
+    es: ["En el programa.", "Primero, lo que pide realmente la sección B.", "Después, la estructura en tres tiempos, con un ejemplo completo.", "Luego, cómo te califican de verdad.", "Y para terminar, los errores que cuestan más puntos."]
   mascot: reflechit
   card:
     kind: plan
@@ -96,16 +102,25 @@ blocks:
         at: "finir"
 - id: format
   voice: "Commençons par l'épreuve. L'Expression Écrite dure trente minutes en tout, pour la section A et la section B, à répartir toi-même. La section B te demande de défendre une opinion sur un sujet de société, en deux cents mots minimum. Certains appellent cette épreuve l'épreuve de la lettre, mais aucun format de lettre n'est obligatoire. Le vrai objectif, c'est d'exposer un point de vue personnel. Appuie-toi sur des arguments et des exemples tirés de la vie courante."
+  subs:
+    ar: ["لنبدأ بالاختبار.", "يستغرق التعبير الكتابي 30 دقيقة في المجموع للقسمين A وB، وعليك توزيع الوقت بنفسك.", "يطلب منك القسم B الدفاع عن رأي حول موضوع اجتماعي، في 200 كلمة على الأقل.", "يسمّي بعضهم هذا الاختبار «اختبار الرسالة»، لكن لا يُشترط أي شكل للرسالة.", "الهدف الحقيقي هو عرض وجهة نظر شخصية.", "اعتمد على حجج وأمثلة من الحياة اليومية."]
+    es: ["Empecemos por la prueba.", "La Expresión Escrita dura 30 minutos en total, para la sección A y la B, que repartes tú.", "La sección B te pide defender una opinión sobre un tema de sociedad, con un mínimo de 200 palabras.", "Algunos llaman a esta prueba «la prueba de la carta», pero no es obligatorio ningún formato de carta.", "El verdadero objetivo es exponer un punto de vista personal.", "Apóyate en argumentos y ejemplos de la vida cotidiana."]
   mascot: reflechit
   card_from: hook
   card_state: revealed
 - id: why_plan
   voice: "Pourquoi le plan compte autant ? Sans plan, le texte dérive souvent vers la fin, et part dans plusieurs directions. Le correcteur a alors l'impression d'un texte décousu, même avec un bon niveau de langue. Un plan simple évite ce piège, et te fait gagner du temps le jour de l'examen. Avant d'écrire, prends trois à quatre minutes pour noter ta position et tes arguments sur un brouillon."
+  subs:
+    ar: ["لماذا للخطّة كل هذه الأهمية؟", "من دون خطّة ينحرف النص غالبًا نحو النهاية ويتشتّت في اتجاهات عدة.", "فيحصل المصحّح على انطباع بنصّ مفكّك، حتى مع مستوى لغوي جيد.", "خطّة بسيطة تتجنّب هذا الفخّ وتوفّر عليك الوقت يوم الامتحان.", "قبل أن تكتب، خذ ثلاث إلى أربع دقائق لتدوين موقفك وحججك في مسوّدة."]
+    es: ["¿Por qué importa tanto el plan?", "Sin plan, el texto suele desviarse hacia el final y dispersarse en varias direcciones.", "El corrector tiene entonces la impresión de un texto deshilvanado, aunque el nivel de lengua sea bueno.", "Un plan sencillo evita esa trampa y te ahorra tiempo el día del examen.", "Antes de escribir, dedica tres o cuatro minutos a anotar tu postura y tus argumentos en un borrador."]
   mascot: perplexe
   card_from: setup
   card_state: revealed
 - id: structure_intro
   voice: "La structure gagnante, simple et efficace, tient en trois blocs. D'abord, une introduction courte qui annonce ta position. Ensuite, un développement de deux à trois arguments illustrés. Enfin, une conclusion qui résume, sans ajouter d'idée nouvelle. Fixe ta position dès la première ligne, et ne change plus d'avis ensuite."
+  subs:
+    ar: ["البنية الرابحة، البسيطة والفعّالة، تقوم على ثلاث كتل.", "أولًا، مقدمة قصيرة تعلن موقفك.", "ثم عرض من حجّتين إلى ثلاث حجج مدعومة بأمثلة.", "وأخيرًا، خاتمة تلخّص دون إضافة فكرة جديدة.", "حدّد موقفك منذ السطر الأول ولا تغيّر رأيك بعد ذلك."]
+    es: ["La estructura ganadora, sencilla y eficaz, se compone de tres bloques.", "Primero, una introducción breve que anuncia tu postura.", "Después, un desarrollo de dos a tres argumentos ilustrados.", "Por último, una conclusión que resume, sin añadir ninguna idea nueva.", "Fija tu postura desde la primera línea y no cambies de opinión después."]
   mascot: reflechit
   chapter: "La structure en 3 temps"
   card:
@@ -124,11 +139,17 @@ blocks:
         at: "conclusion"
 - id: structure_example
   voice: "Prenons un exemple. Le sujet demande si le télétravail favorise vraiment l'équilibre de vie. Tu choisis une position, par exemple favorable. Ton introduction annonce aussitôt cette position, avec une phrase comme « je pense que le télétravail améliore l'équilibre de vie ». Ton développement donne deux arguments, le temps de trajet économisé et plus de flexibilité au quotidien. Pour viser le B2, ajoute une concession, le télétravail isole parfois certains salariés, mais il libère du temps de trajet. Ta conclusion résume, sans rien ajouter de neuf."
+  subs:
+    ar: ["لنأخذ مثالًا.", "يسأل الموضوع هل يعزّز العمل عن بُعد حقًا التوازن في الحياة.", "تختار موقفًا، مثلًا مؤيّدًا.", "تعلن مقدمتك هذا الموقف فورًا بجملة مثل «أعتقد أن العمل عن بُعد يحسّن التوازن في الحياة».", "يقدّم عرضك حجّتين: وقت التنقّل الموفَّر ومرونة أكبر في الحياة اليومية.", "لتستهدف B2، أضف تنازلًا: العمل عن بُعد يعزل أحيانًا بعض الموظفين، لكنه يوفّر وقت التنقّل.", "تلخّص خاتمتك دون إضافة أي جديد."]
+    es: ["Veamos un ejemplo.", "El tema pregunta si el teletrabajo favorece de verdad el equilibrio de vida.", "Eliges una postura, por ejemplo a favor.", "Tu introducción anuncia enseguida esa postura, con una frase como «pienso que el teletrabajo mejora el equilibrio de vida».", "Tu desarrollo da dos argumentos: el tiempo de trayecto ahorrado y más flexibilidad en el día a día.", "Para apuntar al B2, añade una concesión: el teletrabajo aísla a veces a algunos empleados, pero libera tiempo de trayecto.", "Tu conclusión resume, sin añadir nada nuevo."]
   mascot: heureux
   card_from: structure_intro
   card_state: revealed
 - id: rehook_notation
   voice: "Mais une question compte autant que ton plan. Qui te note, et sur quoi exactement ? Deux correcteurs indépendants lisent ta copie, rendue anonyme. Ils jugent quatre critères, le contenu, la bonne organisation, la grammaire et le vocabulaire."
+  subs:
+    ar: ["لكن هناك سؤالًا لا يقلّ أهمية عن خطّتك.", "من يقيّمك، وعلى أي أساس بالضبط؟", "يقرأ مصحّحان مستقلان ورقتك بعد أن تُجعل مجهولة الهوية.", "يحكمان على أربعة معايير: المحتوى، وحسن التنظيم، والقواعد، والمفردات."]
+    es: ["Pero hay una pregunta que importa tanto como tu plan.", "¿Quién te califica y en qué exactamente?", "Dos correctores independientes leen tu ejercicio, hecho anónimo.", "Juzgan cuatro criterios: el contenido, la buena organización, la gramática y el vocabulario."]
   mascot: perplexe
   chapter: "Comment tu es vraiment noté"
   card:
@@ -150,16 +171,25 @@ blocks:
         at: "vocabulaire"
 - id: notation_details
   voice: "Depuis le premier janvier 2026, le niveau B2 est exigé à l'écrit comme à l'oral pour la naturalisation. Cela suppose un score élevé sur l'ensemble des critères, pas seulement sur l'orthographe. Un texte mal centré sur le sujet reçoit une pénalité sévère, même avec un bon niveau de langue. Deux copies avec le même contenu, mais des niveaux de langue différents, peuvent recevoir des notes très différentes."
+  subs:
+    ar: ["منذ 1 يناير 2026 أصبح مستوى B2 مطلوبًا في الكتابة والمحادثة معًا للحصول على الجنسية.", "وهذا يتطلّب درجة عالية في جميع المعايير، لا في الإملاء وحده.", "النص الذي لا يتمحور جيدًا حول الموضوع يتلقّى عقوبة شديدة، حتى مع مستوى لغوي جيد.", "ورقتان لهما المحتوى نفسه لكن بمستويين لغويين مختلفين قد تنالان علامتين مختلفتين جدًا."]
+    es: ["Desde el 1 de enero de 2026, se exige el nivel B2 tanto por escrito como oralmente para la naturalización.", "Eso supone una puntuación alta en todos los criterios, no solo en la ortografía.", "Un texto mal centrado en el tema recibe una penalización severa, incluso con un buen nivel de lengua.", "Dos ejercicios con el mismo contenido pero distintos niveles de lengua pueden recibir notas muy diferentes."]
   mascot: reflechit
   card_from: rehook_notation
   card_state: revealed
 - id: connecteurs
   voice: "Pour montrer ce niveau, varie tes connecteurs logiques, d'abord, de plus, en revanche. Une vingtaine de connecteurs bien choisis suffit, s'ils relient de vraies idées entre elles. Évite de répéter le même connecteur d'un paragraphe à l'autre. Garde ta nuance la plus forte pour un vrai contraste, pas pour remplir l'espace."
+  subs:
+    ar: ["لإظهار هذا المستوى، نوّع روابطك المنطقية: d'abord (أولًا)، de plus (إضافةً إلى ذلك)، en revanche (في المقابل).", "يكفي نحو عشرين رابطًا حسن الاختيار، إذا كانت تربط أفكارًا حقيقية ببعضها.", "تجنّب تكرار الرابط نفسه من فقرة إلى أخرى.", "احتفظ بأقوى تعبير عن التباين لتباين حقيقي، لا لملء المساحة."]
+    es: ["Para mostrar ese nivel, varía tus conectores lógicos: d'abord (primero), de plus (además), en revanche (en cambio).", "Bastan unos veinte conectores bien elegidos, si unen ideas reales entre sí.", "Evita repetir el mismo conector de un párrafo a otro.", "Reserva tu matiz más fuerte para un contraste real, no para rellenar espacio."]
   mascot: heureux
   card_from: rehook_notation
   card_state: revealed
 - id: erreurs
   voice: "Les candidats qui réussissent évitent trois pièges. Le hors-sujet, d'abord, souvent causé par une lecture trop rapide du sujet, et c'est la faute la plus coûteuse. La répétition de mots simples comme « il y a » ou « faire », ensuite, qui donne une impression de vocabulaire pauvre. Remplacer il y a beaucoup d'avantages par cette mesure présente plusieurs avantages change déjà la perception de ton niveau. Et un texte rédigé sans brouillon, qui dérive vers la fin."
+  subs:
+    ar: ["المرشحون الناجحون يتجنّبون ثلاثة فخاخ.", "أولًا الخروج عن الموضوع (hors-sujet)، وسببه غالبًا قراءة سريعة جدًا للموضوع، وهو الخطأ الأكثر كلفة.", "ثم تكرار كلمات بسيطة مثل «il y a» أو «faire»، مما يعطي انطباعًا بمفردات فقيرة.", "استبدال «il y a beaucoup d'avantages» بـ «cette mesure présente plusieurs avantages» يغيّر فورًا نظرة المصحّح إلى مستواك.", "وأخيرًا نصّ كُتب من دون مسوّدة فينحرف نحو النهاية."]
+    es: ["Los candidatos que aprueban evitan tres trampas.", "Primero, el hors-sujet (salirse del tema), causado a menudo por una lectura demasiado rápida del tema; es el error más costoso.", "Después, la repetición de palabras simples como «il y a» o «faire», que da una impresión de vocabulario pobre.", "Sustituir «il y a beaucoup d'avantages» por «cette mesure présente plusieurs avantages» ya cambia la percepción de tu nivel.", "Y un texto escrito sin borrador, que se desvía hacia el final."]
   mascot: perplexe
   chapter: "Les 3 pièges à éviter"
   card:
@@ -178,11 +208,17 @@ blocks:
         at: "brouillon"
 - id: recap
   voice: "Récapitulons point par point. Garde d'abord ton plan en trois temps. Une introduction qui annonce ta position, puis un développement de deux à trois arguments. Une conclusion résume le tout, sans rien ajouter de neuf. Retiens ensuite les quatre critères notés par tes deux correcteurs, le contenu, la bonne organisation, la grammaire et le vocabulaire. Évite enfin les trois pièges qui coûtent le plus de points. Le hors-sujet, les répétitions de mots simples, et un texte rédigé sans brouillon."
+  subs:
+    ar: ["لنلخّص نقطة نقطة.", "احتفظ أولًا بخطّتك على ثلاث مراحل.", "مقدمة تعلن موقفك، ثم عرض من حجّتين إلى ثلاث حجج.", "وخاتمة تلخّص كل شيء دون إضافة أي جديد.", "ثم احفظ المعايير الأربعة التي يقيّمك بها المصحّحان: المحتوى، وحسن التنظيم، والقواعد، والمفردات.", "وتجنّب أخيرًا الفخاخ الثلاثة التي تكلّف أكبر عدد من النقاط.", "الخروج عن الموضوع، وتكرار الكلمات البسيطة، وكتابة نص من دون مسوّدة."]
+    es: ["Recapitulemos punto por punto.", "Conserva primero tu plan en tres tiempos.", "Una introducción que anuncia tu postura y luego un desarrollo de dos a tres argumentos.", "Una conclusión que resume todo, sin añadir nada nuevo.", "Recuerda después los cuatro criterios que puntúan tus dos correctores: el contenido, la buena organización, la gramática y el vocabulario.", "Evita por último las tres trampas que cuestan más puntos.", "El hors-sujet, las repeticiones de palabras simples y un texto escrito sin borrador."]
   mascot: reflechit
   card_from: erreurs
   card_state: revealed
 - id: cta
   voice: "Tu as maintenant la structure en trois temps. Tu connais aussi les quatre critères de notation, et les pièges qui coûtent le plus de points. La prochaine fois que tu rédiges un essai argumentatif, prends d'abord quelques minutes pour noter ton plan sur un brouillon. Pour une correction détaillée de ton propre essai, avec un retour sur ton niveau réel. Retrouve le Coach Écriture de LlamaKusi. Le lien est dans la description."
+  subs:
+    ar: ["أصبحت تملك الآن البنية على ثلاث مراحل.", "وتعرف أيضًا معايير التقييم الأربعة والفخاخ التي تكلّف أكبر عدد من النقاط.", "في المرة القادمة التي تكتب فيها مقالًا حجاجيًا، خذ بضع دقائق أولًا لتدوين خطّتك في مسوّدة.", "للحصول على تصحيح مفصّل لمقالك مع تقييم لمستواك الحقيقي.", "جرّب مدرّب الكتابة (Coach Écriture) من LlamaKusi.", "الرابط في الوصف."]
+    es: ["Ya tienes la estructura en tres tiempos.", "También conoces los cuatro criterios de calificación y las trampas que cuestan más puntos.", "La próxima vez que redactes un ensayo argumentativo, dedica primero unos minutos a anotar tu plan en un borrador.", "Para una corrección detallada de tu propio ensayo, con una valoración de tu nivel real.", "Descubre el Coach Écriture de LlamaKusi.", "El enlace está en la descripción."]
   mascot: heureux
   chapter: "À toi de jouer"
   card_from: erreurs

@@ -28,6 +28,9 @@ cta_overlay: Lien en bio
 blocks:
 - id: hook
   voice: "La laïcité à l'examen civique, c'est interdire la religion ?"
+  subs:
+    ar: ["هل العلمانية (laïcité) في الامتحان المدني تعني منع الدين؟"]
+    es: ["¿La laicidad (laïcité) en el examen cívico significa prohibir la religión?"]
   mascot: perplexe
   card:
     kind: question
@@ -43,15 +46,24 @@ blocks:
       correct: A
 - id: build
   voice: "La laïcité sépare les institutions publiques et les religions, sans rien interdire. Elle garantit la liberté de croire ou de ne pas croire. L'État reste neutre, il ne finance aucun culte."
+  subs:
+    ar: ["العلمانية تفصل المؤسسات العامة عن الأديان دون أن تمنع شيئًا.", "وهي تضمن حرية الاعتقاد أو عدم الاعتقاد.", "تبقى الدولة محايدة ولا تموّل أي ديانة."]
+    es: ["La laicidad separa las instituciones públicas de las religiones, sin prohibir nada.", "Garantiza la libertad de creer o de no creer.", "El Estado es neutral y no financia ningún culto."]
   mascot: reflechit
   card_from: hook
 - id: payoff
   voice: "La laïcité garantit la liberté, elle n'interdit rien."
+  subs:
+    ar: ["العلمانية تضمن الحرية ولا تمنع شيئًا."]
+    es: ["La laicidad garantiza la libertad, no prohíbe nada."]
   mascot: victorieux
   card_from: hook
   card_state: revealed
 - id: loop
   voice: "Et à l'école, cette même liberté…"
+  subs:
+    ar: ["وفي المدرسة، هذه الحرية نفسها…"]
+    es: ["Y en la escuela, esa misma libertad…"]
   mascot: heureux
   card_from: hook
   card_state: plain

@@ -28,6 +28,9 @@ cta_overlay: Lien en bio
 blocks:
 - id: hook
   voice: "Ton texte TEF IRN section B part dans tous les sens ?"
+  subs:
+    ar: ["هل نصّك في القسم B من TEF IRN يتشتّت في كل الاتجاهات؟"]
+    es: ["¿Tu texto de la sección B del TEF IRN se va por las ramas?"]
   mascot: perplexe
   card:
     kind: compare
@@ -51,15 +54,24 @@ blocks:
         highlight: false
 - id: build
   voice: "Deux correcteurs indépendants notent surtout ton plan, ta position et tes connecteurs. Sans brouillon, le texte part souvent dans plusieurs directions. Beaucoup perdent des points pour un hors-sujet, pas pour leur niveau de français."
+  subs:
+    ar: ["يقيّمك مصحّحان مستقلان أساسًا على خطّتك وموقفك وروابطك.", "من دون مسوّدة، يتشتّت النص غالبًا في اتجاهات عدة.", "كثيرون يخسرون نقاطًا بسبب الخروج عن الموضوع (hors-sujet) لا بسبب مستواهم في الفرنسية."]
+    es: ["Dos correctores independientes valoran sobre todo tu plan, tu postura y tus conectores.", "Sin borrador, el texto suele dispersarse en varias direcciones.", "Muchos pierden puntos por salirse del tema (hors-sujet), no por su nivel de francés."]
   mascot: reflechit
   card_from: hook
 - id: payoff
   voice: "La note vient du plan, pas du nombre de mots."
+  subs:
+    ar: ["العلامة تأتي من الخطّة لا من عدد الكلمات."]
+    es: ["La nota depende del plan, no del número de palabras."]
   mascot: victorieux
   card_from: hook
   card_state: revealed
 - id: loop
   voice: "Et ce plan en trois blocs…"
+  subs:
+    ar: ["وهذه الخطّة من ثلاث كتل…"]
+    es: ["Y ese plan en tres bloques…"]
   mascot: heureux
   card_from: hook
   card_state: plain

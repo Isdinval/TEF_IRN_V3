@@ -28,6 +28,9 @@ cta_overlay: Lien en bio
 blocks:
 - id: hook
   voice: "Le prix du TEF IRN 2026 ? Trois chiffres à connaître avant de payer."
+  subs:
+    ar: ["كم سعر TEF IRN في 2026؟", "ثلاثة أرقام يجب أن تعرفها قبل الدفع."]
+    es: ["¿Cuánto cuesta el TEF IRN en 2026?", "Tres cifras que debes conocer antes de pagar."]
   mascot: perplexe
   card:
     kind: compare
@@ -51,15 +54,24 @@ blocks:
         highlight: false
 - id: build
   voice: "Le prix varie entre cent vingt et trois cent vingt euros selon le centre choisi. Il n'existe aucun prix national imposé, chaque centre fixe son tarif librement. Le CPF ajoute une participation obligatoire de cent cinquante euros, même avec des droits suffisants."
+  subs:
+    ar: ["يتراوح السعر بين 120 و320 يورو حسب المركز الذي تختاره.", "لا يوجد سعر وطني مفروض، وكل مركز يحدّد تعرفته بحرية.", "يضيف CPF مساهمة إلزامية قدرها 150 يورو، حتى لو كانت حقوقك كافية."]
+    es: ["El precio varía entre 120 y 320 euros según el centro elegido.", "No existe un precio nacional obligatorio: cada centro fija su tarifa libremente.", "El CPF añade una participación obligatoria de 150 euros, incluso con derechos suficientes."]
   mascot: reflechit
   card_from: hook
 - id: payoff
   voice: "Entre cent vingt et trois cent vingt euros, selon le centre."
+  subs:
+    ar: ["بين 120 و320 يورو حسب المركز."]
+    es: ["Entre 120 y 320 euros, según el centro."]
   mascot: victorieux
   card_from: hook
   card_state: revealed
 - id: loop
   voice: "Et le repassage, au même prix…"
+  subs:
+    ar: ["وإعادة الاختبار، بالسعر نفسه…"]
+    es: ["Y repetirlo, al mismo precio…"]
   mascot: heureux
   card_from: hook
   card_state: plain

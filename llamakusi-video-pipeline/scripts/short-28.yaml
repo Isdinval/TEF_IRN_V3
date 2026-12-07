@@ -28,6 +28,9 @@ cta_overlay: Lien en bio
 blocks:
 - id: hook
   voice: "Tu viens de passer ton examen civique ? Retiens ces trois mots."
+  subs:
+    ar: ["هل أنهيتَ للتوّ امتحانك المدني؟", "احفظ هذه الكلمات الثلاث."]
+    es: ["¿Acabas de hacer tu examen cívico?", "Recuerda estas tres palabras."]
   mascot: perplexe
   overlay: "3 mots"
   card:
@@ -46,15 +49,24 @@ blocks:
         at: "recours"
 - id: build
   voice: "Le résultat arrive par e-mail, en douze à quarante-huit heures selon le centre. L'attestation de réussite reste valable sans limite de temps. Le recours existe seulement pour un incident technique signalé le jour même."
+  subs:
+    ar: ["تصلك النتيجة بالبريد الإلكتروني خلال 12 إلى 48 ساعة حسب المركز.", "شهادة النجاح (attestation) تبقى صالحة بلا حدّ زمني.", "الطعن (recours) متاح فقط في حال وقوع حادث تقني تم التبليغ عنه في اليوم نفسه."]
+    es: ["El resultado llega por correo electrónico, en 12 a 48 horas según el centro.", "El certificado de aprobado (attestation) sigue siendo válido sin límite de tiempo.", "El recurso (recours) solo existe para un incidente técnico notificado el mismo día."]
   mascot: reflechit
   card_from: hook
 - id: payoff
   voice: "Résultat, attestation, recours, les trois mots à retenir."
+  subs:
+    ar: ["النتيجة، الشهادة، الطعن: الكلمات الثلاث التي يجب حفظها."]
+    es: ["Resultado, certificado, recurso: las tres palabras que debes recordar."]
   mascot: victorieux
   card_from: hook
   card_state: revealed
 - id: loop
   voice: "Et si ton résultat n'arrive jamais…"
+  subs:
+    ar: ["وإذا لم تصلك النتيجة أبدًا…"]
+    es: ["Y si tu resultado no llega nunca…"]
   mascot: heureux
   card_from: hook
   card_state: initial
