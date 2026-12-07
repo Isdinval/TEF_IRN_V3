@@ -35,18 +35,44 @@ Il faut une musique. Détails dans [`retro/README.md`](retro/README.md).
 
 ## Aide-mémoire : routine de la semaine
 
+Le lot (1 long + 5 Shorts) arrive de la tâche planifiée sous forme de patch. Ordre à respecter : **le long d'abord** (son URL sert aux Shorts).
+
 ```bash
+# 1. Récupérer le lot (commiter d'abord tout changement local, sinon « does not match index »)
+git pull
+git am C:\Users\Olivi\Downloads\video-lot-AAAA-SWW.patch
+
+# 2. Relire les scripts, puis valider (GATE 1)
 python cli.py list                          # état de tous les scripts (draft / approved, vidéo générée ou non)
-python cli.py lint --publish                # GATE 1 : claims sourcées, status approved
-python cli.py approve                       # GATE 1 : approuve les drafts déjà propres en lint --publish (`approve <id> --force` pour forcer un cas précis)
-python cli.py week --dry                    # essai SANS API de toutes les vidéos du lot
-python cli.py week                          # génère TOUTES les vidéos `approved` pas encore faites (Long d'abord, puis Shorts ; ids possibles : week short-01 long-01)
-python cli.py studio --all                  # build/<id>/studio.txt : 3 sections YOUTUBE (titre, hashtags, description, playlist, date, vidéo associée, tags, commentaire à épingler), TIKTOK et INSTAGRAM (description, hashtags, date)
-python cli.py studio --all --start 29/11    # idem, la 1re vidéo est publiée le 29/11, les suivantes un jour de plus chacune (aussi : week --start 29/11)
-python cli.py thumbnail --all               # miniatures de tout le lot (build/<id>/thumbnail.jpg ; Shorts : + tiktok_cover.jpg)
+python cli.py lint --publish                # 0 erreur attendue : claims sourcées, cartes qui tiennent, ancres bien placées
+python cli.py approve                       # approuve les drafts propres (`approve <id> --force` pour un cas précis)
+git add -A ; git commit -m "approve lot SWW" ; git push
+
+# 3. Fabriquer les vidéos (essai gratuit d'abord)
+python cli.py week --dry                    # essai SANS API de tout le lot
+python cli.py week long-NN short-NN short-NN short-NN short-NN short-NN --start JJ/MM
+                                            # vrai TTS + ASR + rendu ; long d'abord. Affiche [note] = coût TTS estimé et budget restant
+# 4. Regarder chaque out.mp4 (cartes entières, sous-titres suivent la voix, boucle des Shorts = UNE phrase)
+#    Un défaut → corriger le script ou le code, puis : python cli.py build <id> --force
+
+# 5. Publier sur YouTube (long d'abord, créneaux : jours pairs 12h30, jours impairs 19h30)
+python cli.py publish long-NN  --at "JJ/MM HH:MM" --platforms youtube --confirm-public
+python cli.py publish short-NN --at "JJ/MM HH:MM" --platforms youtube --confirm-public     # un par Short
+python cli.py captions <id>                 # seulement si l'envoi des sous-titres a échoué (403)
+
+# 6. Textes Studio, miniatures, suivi
+python cli.py studio --all --start JJ/MM    # build/<id>/studio.txt (titre, description, tags, playlist, vidéo associée, commentaire à épingler)
+git add youtube_ids.yaml ; git commit -m "ids YouTube lot SWW" ; git push
 ```
-Puis, pour chaque vidéo, dans YouTube Studio : envoyer `out.mp4` + miniature, copier `studio.txt` (titre, description, tags), ajouter à la playlist indiquée,
-régler la « Vidéo associée » (Short → long), publier/programmer, puis poster et épingler le commentaire. Fichiers dans `build/<id>/`.
+
+À la main dans YouTube Studio (l'API ne le permet pas) : régler la **« Vidéo associée »** de chaque Short (indiquée dans `studio.txt`), puis poster et épingler le commentaire.
+
+Points d'attention :
+- `.env` : `TTS_BUDGET_USD` = solde Gemini actuel (la `[note]` en déduit le reste ; Google ne donne pas le solde par l'API). Environ 0,005 $ par Short, 0,05 $ par long.
+- Sous-titres : **ar + es** uniquement (l'anglais vient du doublage automatique de YouTube). Les traductions sont écrites dans chaque script (`blocks[].subs`), rien à faire à la main.
+- Boucle des Shorts : `loop_sentence` = phrase entière, coupée entre la fin et le début de la vidéo ; le lint la vérifie.
+- Messages du build : `[align] timestamps ASR aberrants corrigés` = l'ASR s'est trompé, c'est réparé automatiquement ; `LayoutOverflow` = un texte de carte est trop long (le message le cite) ; `alignement insuffisant` = réécouter `voice.wav` ou `--proportional`.
+- Erreur 403 sur les sous-titres : relancer une fois `python cli.py publish-auth youtube` (droit `youtube.force-ssl`).
 
 ## Aide-mémoire : toutes les commandes
 
@@ -63,7 +89,7 @@ régler la « Vidéo associée » (Short → long), publier/programmer, puis pos
 | Tout le lot | `python cli.py week [--dry] [--force] [ids…]` |
 | Textes Studio | `python cli.py studio <id…>` ou `--all` |
 | Miniatures | `python cli.py thumbnail <id…>` ou `--all` (`--retro` : fond ville pixel art) |
-| Sous-titres | `python cli.py subs <id> [--langs ar,en] [--dry] [--force]` |
+| Sous-titres | `python cli.py subs <id> [--langs ar,es] [--dry] [--force]` (défaut ar,es, pris dans `blocks[].subs`) · `python cli.py captions <id>` : renvoie les sous-titres d'une vidéo déjà publiée |
 | Dossier d'envoi manuel | `python cli.py pack <id>` |
 | Publication directe | `python cli.py publish <id> --platforms youtube --at "JJ/MM HH:MM" --dry` puis `--confirm-public` : YouTube est **programmé** (privé + `publishAt`, heure de Paris, `--at` obligatoire), avec miniature, playlist du pilier, « promotion rémunérée : non » et « IA : non » ; `--force` = doublon ; `publish-auth youtube` à relancer une fois pour le droit playlists |
 | Vraies questions civiques | `python cli.py fetch-question <mot> [--limit 10]` |
@@ -91,7 +117,7 @@ Un Short = 4 blocs `hook / build / payoff / loop`. Par bloc : `voice`, `mascot` 
 `claims[]` = affirmations factuelles, chacune reprise d'un guide publié (`source_guide: <slug>`, vérifié par `lint --publish`). Le CTA n'est **jamais parlé** :
 `cta_overlay` est un petit texte sur le dernier bloc.
 
-## État (au 30/11/2026)
+## État (au 07/12/2026)
 
 - ✅ Livré : Shorts 9:16 (boucle, CTA animé), cartes `question`, `compare`, `terms`, `text_annotated`, `plan`,
   format long 16:9 (L1 mise en page, L2 voix par segments en cache, L3 chapitres + `chapters.txt` + lint des longs),
@@ -99,10 +125,8 @@ Un Short = 4 blocs `hook / build / payoff / loop`. Par bloc : `voice`, `mascot` 
   mode `--retro` (ville pixel art nuit/jour, îlot andin, mascotte animée sur la musique, miniatures assorties),
   commande `approve` (GATE 1), date de publication auto-calculée dans `studio.txt` (lot : Long d'abord, puis Shorts).
 - ✅ Testé hors-ligne : schéma, lint, alignement (bruit ASR simulé), karaoké, timeline, rendu ffmpeg en `--dry`.
-- ✅ Premier run réel TTS + ASR effectué (lot 2026-S48 : 5 Shorts + 1 long rendus pour de vrai sur la machine d'Olivier).
-- ⚠ Contenu : 14 scripts en `status: draft` ; `long-03` et `short-06` à `short-10` ont toutes leurs claims sourcées
-  (`source_guide`) et `trailer-01` n'en a aucune — tous restent à passer `approved` (`python cli.py approve`) ;
-  aucune vidéo encore publiable (`lint --publish`).
+- ✅ Lots réels rendus et publiés sur YouTube, dernier en date : 2026-S50 (long-06 + short-25 à short-29), avec sous-titres ar/es, boucle en une phrase et garde-fous de rendu.
+- ⚠ À compléter : `short-23` et `short-24` n'ont pas encore `subs` ni `loop_sentence` (avertissements du lint) ; « Vidéo associée » reste manuelle dans Studio.
 
 ## Hypothèses à confirmer
 
