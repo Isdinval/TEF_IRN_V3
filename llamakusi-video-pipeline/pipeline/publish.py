@@ -7,6 +7,7 @@ Seulement `requests` : OAuth YouTube par boucle locale, jetons Meta fournis dans
 from __future__ import annotations
 
 import json
+import re
 import secrets
 import time
 import webbrowser
@@ -18,7 +19,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 import requests
 import yaml
 
-from . import config, schema
+from . import config, schema, subtitles
 from .schema import VideoScript
 from .thumbnail import STYLE_NAMES, thumbnail_path, tiktok_cover_path, variant_count
 
@@ -205,10 +206,14 @@ def pinned_question(script: VideoScript) -> str:
     return script.publish.pinned_question or PINNED_QUESTION[script.pillar]
 
 
-def _youtube_url(script_id: str) -> str:
-    """URL YouTube d'un script déjà publié (`youtube_ids.yaml`, à la racine de la pipeline), sinon « à renseigner »."""
+def _youtube_ids() -> dict[str, str]:
+    """Correspondance id de script -> id YouTube (`youtube_ids.yaml`, à la racine de la pipeline)."""
     path = config.ROOT / "youtube_ids.yaml"
-    ids = yaml.safe_load(path.read_text(encoding="utf-8")) or {} if path.exists() else {}
+    return (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}
+
+
+def _youtube_url(script_id: str) -> str:
+    ids = _youtube_ids()
     return f"https://youtu.be/{ids[script_id]}" if script_id in ids else "URL : à renseigner après publication"
 
 
@@ -227,6 +232,23 @@ def _related_section(script: VideoScript) -> str:
     shorts = [s for d in (config.SCRIPTS_DIR, config.SCRIPTS_DIR / "OLD") for s in schema.load_all(d) if s.publish.related == script.id]
     lines = "\n".join(f"{s.id} — « {s.title} »" for s in shorts) or "aucun"
     return f"SHORTS LIÉS (leur « Vidéo associée » = cette vidéo)\n{lines}"
+
+
+SUB_TRACK_NAMES = {"fr": "Français", "ar": "العربية", "en": "English", "es": "Español", "zh-Hans": "中文（简体）", "uk": "Українська"}
+
+
+def sub_langs(script: VideoScript) -> list[str]:
+    """Pistes de sous-titres .srt : le français (toujours ; YouTube indexe cette piste) + les langues de la config."""
+    extra = config.SUB_LANGS_LONG if script.format == "long" else config.SUB_LANGS_SHORT
+    return ["fr", *[x for x in extra if x != "fr"]]
+
+
+def _subs_section(script: VideoScript, bdir: Path) -> str:
+    langs = sub_langs(script)
+    lines = "\n".join(f"{lang} — " + (f"subs.{lang}.srt" if (bdir / f"subs.{lang}.srt").exists() else f"à générer (python cli.py subs {script.id})")
+                      for lang in langs)
+    return (f"SOUS-TITRES ({len(langs)} pistes .srt, envoyées par `publish` ; sinon `python cli.py captions {script.id}`, "
+            f"ou Studio > Sous-titres > Ajouter une langue > Importer un fichier > Avec minutage)\n{lines}\n\n")
 
 
 def _ab_section(script: VideoScript, bdir: Path) -> str:
@@ -261,6 +283,7 @@ def studio_file(script: VideoScript, bdir: Path, publish_slot: str | None = None
                    f"DATE DE PROGRAMMATION\n{date_line}\n\n"
                    f"{_related_section(script)}\n\n"
                    f"{_ab_section(script, bdir)}"
+                   f"{_subs_section(script, bdir)}"
                    f"TAGS ({len(t['tags'])}/8, séparés par des virgules ; variantes d'orthographe seulement, impact minime sur la visibilité)\n{', '.join(t['tags'])}\n\n"
                    f"COMMENTAIRE À ÉPINGLER (poster depuis la chaîne, puis ⋮ > Épingler)\n{pinned_question(script)}\n"
                    + _social_section(script, bdir, "TIKTOK", date_line,
@@ -357,6 +380,57 @@ def _add_to_playlist(script: VideoScript, video_id: str, h: dict[str, str]) -> N
           json={"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": video_id}}})
 
 
+def _send_captions(script: VideoScript, bdir: Path, video_id: str, h: dict[str, str]) -> list[str]:
+    """Envoie les pistes .srt (fr + langues de la config) via `captions.insert` ; les langues déjà présentes sont ignorées.
+    Régénère les .srt depuis les traductions du skill llamakusi-sous-titres (les langues sans traduction sont
+    signalées, pas envoyées). Renvoie des avertissements, jamais d'exception : la vidéo est déjà en ligne. Quota API : environ 400 unités par piste (voir `captions <id>` pour reprendre)."""
+    langs, missing = sub_langs(script), []
+    if (bdir / "words.json").exists():
+        try:
+            _, missing = subtitles.generate(bdir, [x for x in langs if x != "fr"])
+        except Exception as e:                               # words.json illisible…
+            return [f"sous-titres non générés ({e}) : python cli.py subs {script.id} puis python cli.py captions {script.id}"]
+        langs = [x for x in langs if x not in missing]
+    else:                                                    # build sans words.json : on n'envoie que les .srt déjà présents
+        langs = [x for x in langs if (bdir / f"subs.{x}.srt").exists()]
+    if not langs:
+        return []
+    try:
+        have = {i.get("snippet", {}).get("language") for i in
+                _http("GET", f"{YT_API}/captions?part=snippet&videoId={video_id}", headers=h).json().get("items", [])}
+    except PublishError as e:
+        return [f"sous-titres non envoyés ({e})"]
+    notes = ([f"traductions manquantes ({', '.join(missing)}) : dans Claude « Utilise le skill llamakusi-sous-titres sur {script.id} », "
+              f"puis python cli.py captions {script.id}"] if missing else [])
+    for lang in langs:
+        if lang in have:
+            continue
+        try:
+            r = _http("POST", f"{YT_UPLOAD}/captions?uploadType=resumable&part=snippet",
+                      headers={**h, "X-Upload-Content-Type": "application/octet-stream"},
+                      json={"snippet": {"videoId": video_id, "language": lang, "name": SUB_TRACK_NAMES.get(lang, lang), "isDraft": False}})
+            _http("PUT", r.headers["Location"], headers={**h, "Content-Type": "application/octet-stream"},
+                  data=(bdir / f"subs.{lang}.srt").read_bytes())
+        except PublishError as e:
+            notes.append(f"sous-titres {lang} non envoyés ({e})")
+            if "quota" in str(e).lower():                    # inutile d'insister : reprendre demain
+                notes.append(f"quota API atteint : relancer demain `python cli.py captions {script.id}`")
+                break
+    return notes
+
+
+def youtube_captions(script: VideoScript, bdir: Path) -> list[str]:
+    """Envoie les pistes .srt d'une vidéo DÉJÀ publiée (reprise après quota, ou vidéo publiée avant cette fonction).
+    L'id YouTube vient de published.json, sinon de youtube_ids.yaml."""
+    state_path = bdir / "published.json"
+    link = json.loads(state_path.read_text(encoding="utf-8")).get("youtube", "") if state_path.exists() else ""
+    m = re.search(r"youtu\.be/([\w-]{11})", link)
+    video_id = m.group(1) if m else _youtube_ids().get(script.id)
+    if not video_id:
+        raise PublishError(f"{script.id} : id YouTube inconnu (published.json ou youtube_ids.yaml)")
+    return _send_captions(script, bdir, video_id, _youtube_headers()) or [f"✓ pistes à jour ({', '.join(sub_langs(script))})"]
+
+
 def _send_youtube(script: VideoScript, bdir: Path, video: Path, t: dict) -> str:
     h = _youtube_headers()
     body = {"snippet": {"title": t["title"], "description": t["text"], "tags": t["tags"], "categoryId": "27",
@@ -384,6 +458,7 @@ def _send_youtube(script: VideoScript, bdir: Path, video: Path, t: dict) -> str:
         _add_to_playlist(script, info["id"], h)
     except PublishError as e:
         notes.append(f"playlist non renseignée ({e}) ; si HTTP 403 : relancer `publish-auth youtube` (nouveau droit)")
+    notes += _send_captions(script, bdir, info["id"], h)
     return link + "".join(f"  ⚠ {n}" for n in notes)
 
 

@@ -14,6 +14,7 @@
   python cli.py subs short-03 [--langs ar,en] # .srt (fr + traductions Gemini) depuis build/<id>/words.json
   python cli.py publish short-03 --dry       # aperçu des textes ; puis --confirm-public = publication PUBLIQUE (YouTube, Facebook, Instagram)
   python cli.py publish-auth youtube         # une fois : autorisation OAuth YouTube
+  python cli.py captions short-03            # envoie les pistes .srt d'une vidéo déjà publiée (reprise après quota)
   python cli.py list                         # état de tous les scripts
   python cli.py quiz co <uuid-question>        # Short Quiz (pilier G) depuis une question CO/CE de la base
   python cli.py new short-06 --pillar D      # crée un squelette de script à remplir
@@ -437,9 +438,12 @@ def cmd_subs(args) -> int:
     bdir = config.build_dir(script)
     if not langs:
         print(f"· {script.format} : aucune traduction par défaut (français seul). Forcer avec --langs ar,en,es,zh-Hans")
-    paths = subtitles.generate(bdir, langs, dry=args.dry, force=args.force)
+    paths, missing = subtitles.generate(bdir, langs, dry=args.dry)
     for p in paths:
         print(f"✓ {p}")
+    if missing:
+        print(f"· traductions manquantes : {', '.join(missing)} → dans Claude : « Utilise le skill llamakusi-sous-titres sur {script.id} », "
+              f"puis relancer `python cli.py subs {script.id}` (demande : {subtitles.REQUEST_FILE})")
     print("  Studio → Sous-titres → Ajouter une langue → Importer un fichier → « Avec minutage ».")
     return 0
 
@@ -457,6 +461,19 @@ def cmd_publish(args) -> int:
     for name, result in results.items():
         print(f"  {name} : {result}")
     return 1 if any(r.startswith("✗") for r in results.values()) else 0
+
+
+def cmd_captions(args) -> int:
+    """Envoie les pistes .srt d'une vidéo déjà publiée sur YouTube (reprise après quota, ou vidéos publiées avant l'envoi automatique)."""
+    script = schema.find_script(config.SCRIPTS_DIR, args.id)
+    try:
+        lines = publish_mod.youtube_captions(script, config.build_dir(script))
+    except publish_mod.PublishError as e:
+        print(f"✗ {e}")
+        return 1
+    for line in lines:
+        print(f"  {line}")
+    return 1 if any("non envoy" in x or "non généré" in x for x in lines) else 0
 
 
 def cmd_pack(args) -> int:
@@ -632,8 +649,7 @@ def main() -> int:
     p = sub.add_parser("subs")
     p.add_argument("id")
     p.add_argument("--langs", help="ex. ar,en,es,zh-Hans (défaut : long = SUB_LANGS_LONG, short = aucune)")
-    p.add_argument("--dry", action="store_true", help="traduction factice « [ar] texte », aucun appel API")
-    p.add_argument("--force", action="store_true", help="ignore le cache des traductions (payant)")
+    p.add_argument("--dry", action="store_true", help="traduction factice « [ar] texte », aucun fichier de demande")
     p.set_defaults(fn=cmd_subs)
 
     p = sub.add_parser("publish")
@@ -646,6 +662,10 @@ def main() -> int:
     p.add_argument("--dry", action="store_true", help="affiche les textes par plateforme, aucun appel réseau")
     p.add_argument("--force", action="store_true", help="republie même si déjà envoyé (crée un doublon)")
     p.set_defaults(fn=cmd_publish)
+
+    p = sub.add_parser("captions", help="envoie les pistes .srt d'une vidéo déjà publiée (API YouTube)")
+    p.add_argument("id")
+    p.set_defaults(fn=cmd_captions)
 
     p = sub.add_parser("pack", help="prépare l'envoi MANUEL dans YouTube Studio (titre, description, chapitres, fichiers)")
     p.add_argument("id")

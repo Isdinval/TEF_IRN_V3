@@ -133,3 +133,11 @@ def test_studio_file_youtube_section_order(tmp_path):
              "\nVIDÉO ASSOCIÉE", "\nTAGS (", "\nCOMMENTAIRE À ÉPINGLER", "=== TIKTOK ===", "=== INSTAGRAM ==="]
     pos = [out.index(k) for k in order]
     assert pos == sorted(pos)
+
+
+def test_studio_file_lists_the_subtitle_tracks_with_their_status(tmp_path):
+    short = schema.find_script(config.SCRIPTS_DIR, "short-01")
+    (tmp_path / "subs.fr.srt").write_text("x", encoding="utf-8")
+    out = publish.studio_file(short, tmp_path).read_text(encoding="utf-8")
+    assert "SOUS-TITRES (6 pistes" in out and "fr — subs.fr.srt" in out
+    assert "uk — à générer (python cli.py subs short-01)" in out and out.index("SOUS-TITRES") < out.index("\nTAGS (")

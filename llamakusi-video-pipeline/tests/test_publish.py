@@ -206,3 +206,72 @@ def test_pack_writes_studio_text(tmp_path, monkeypatch, capsys):
     assert cli.main() == 0
     txt = (bd / "studio.txt").read_text(encoding="utf-8")
     assert "\nTITRE (" in txt and "TAGS (" in txt and "#ExamenCivique" in txt
+
+
+def _with_subs(script, tmp_path):
+    bdir = built(script, tmp_path)
+    for lang in publish.sub_langs(script):
+        (bdir / f"subs.{lang}.srt").write_text(f"1\n00:00:00,000 --> 00:00:01,000\n[{lang}]\n", encoding="utf-8")
+    return bdir
+
+
+def test_captions_are_uploaded_for_every_language_and_existing_ones_are_skipped(short, env, tmp_path, monkeypatch):
+    bdir, sent = _with_subs(short, tmp_path), []
+
+    def fake(method, url, **kw):
+        sent.append((method, url.split("?")[0], kw.get("json"), kw.get("data")))
+        if method == "GET":
+            return Resp({"items": [{"snippet": {"language": "fr"}}]})                 # le français est déjà là
+        return Resp(headers={"Location": "https://upload/captions"})
+
+    monkeypatch.setattr(publish, "_http", fake)
+    assert publish._send_captions(short, bdir, "abc", {}) == []
+    langs = [j["snippet"]["language"] for m, u, j, _ in sent if m == "POST" and u.endswith("/captions")]
+    assert langs == ["ar", "es", "en", "zh-Hans", "uk"] and publish.sub_langs(short)[0] == "fr"
+    assert all(j["snippet"]["videoId"] == "abc" and j["snippet"]["isDraft"] is False
+               for m, u, j, _ in sent if m == "POST" and u.endswith("/captions"))
+    assert sum(1 for m, *_ in sent if m == "PUT") == 5 and any(d and b"[uk]" in d for *_, d in sent)
+
+
+def test_captions_stop_on_quota_and_tell_how_to_resume(short, env, tmp_path, monkeypatch):
+    bdir, posts = _with_subs(short, tmp_path), []
+
+    def fake(method, url, **kw):
+        if method == "GET":
+            return Resp({"items": []})
+        posts.append(url)
+        raise publish.PublishError("POST captions → HTTP 403 : quotaExceeded")
+
+    monkeypatch.setattr(publish, "_http", fake)
+    notes = publish._send_captions(short, bdir, "abc", {})
+    assert len(posts) == 1 and any("python cli.py captions" in n for n in notes)       # arrêt au 1er refus de quota
+
+
+def test_captions_send_translated_langs_only_and_ask_for_the_skill_for_the_others(short, env, tmp_path, monkeypatch):
+    from pipeline import subtitles
+    from pipeline.align import Word
+    bdir, sent = built(short, tmp_path), []
+    words = [Word(text="Salut", norm="salut", block=0, start=0.0, end=0.4)]
+    (bdir / "words.json").write_text(json.dumps([w.to_dict() for w in words]), encoding="utf-8")
+    (bdir / "translation.ar.json").write_text(json.dumps({"key": subtitles.translation_key(["Salut"], "ar"), "texts": ["مرحبا"]}), encoding="utf-8")
+
+    def fake(method, url, **kw):
+        sent.append((method, url.split("?")[0], kw.get("json")))
+        return Resp({"items": []}) if method == "GET" else Resp(headers={"Location": "https://upload/captions"})
+
+    monkeypatch.setattr(publish, "_http", fake)
+    notes = publish._send_captions(short, bdir, "abc", {})
+    assert [j["snippet"]["language"] for m, u, j in sent if m == "POST"] == ["fr", "ar"]
+    assert any("traductions manquantes (es, en, zh-Hans, uk)" in n and "llamakusi-sous-titres" in n for n in notes)
+    assert (bdir / subtitles.REQUEST_FILE).exists()
+
+
+def test_captions_are_skipped_when_build_has_no_words_and_youtube_captions_reads_the_id(short, env, tmp_path, monkeypatch):
+    bdir = built(short, tmp_path)
+    monkeypatch.setattr(publish, "_http", lambda *a, **k: pytest.fail("aucun appel sans pistes ni words.json"))
+    assert publish._send_captions(short, bdir, "abc", {}) == []
+    (bdir / "published.json").write_text(json.dumps({"youtube": "https://youtu.be/AAAAAAAAAAA  ⚠ note"}), encoding="utf-8")
+    seen = []
+    monkeypatch.setattr(publish, "_youtube_headers", lambda: {})
+    monkeypatch.setattr(publish, "_send_captions", lambda sc, bd, vid, h: seen.append(vid) or [])
+    assert publish.youtube_captions(short, bdir)[0].startswith("✓ pistes à jour") and seen == ["AAAAAAAAAAA"]

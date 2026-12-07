@@ -1,10 +1,10 @@
-"""Sous-titres .srt : `words.json` (texte du script + timings) → cues → traductions Gemini → fichiers .srt.
+"""Sous-titres .srt : `words.json` (texte du script + timings) → cues → traductions (skill Claude) → fichiers .srt.
 
 Choix :
 - les cues suivent les PHRASES (pas le karaoké 2-3 mots de l'image) : une traduction mot à mot n'aurait pas de sens ;
-- la traduction se fait cue par cue mais en UN appel par langue (contexte complet, terminologie cohérente) ;
+- la traduction est faite par le skill Claude « llamakusi-sous-titres » (une langue = un tableau de cues, contexte complet) ;
 - les timings sont ceux de la cue française, jamais recalculés ;
-- cache par (cues, langue, modèle) : relancer ne coûte rien ; `--dry` = traduction factice, sans réseau.
+- une traduction est valable tant que le texte français n'a pas changé (clé) ; `--dry` = traduction factice, sans fichier.
 """
 from __future__ import annotations
 
@@ -61,66 +61,47 @@ def build_cues(words: list[Word]) -> list[Cue]:
     return cues
 
 
-# --- traduction ------------------------------------------------------------------------------
+# --- traduction : faite HORS pipeline par le skill Claude « llamakusi-sous-titres » ---------------
+REQUEST_FILE = "subs_to_translate.json"      # demande écrite par `subs` (cues françaises + langues manquantes + clé de chaque langue)
+
+
 def _sha(*parts: str) -> str:
     return hashlib.sha1("\x1f".join(parts).encode("utf-8")).hexdigest()
 
 
-def _prompt(texts: list[str], lang: str) -> str:
-    name = config.SUB_LANG_NAMES.get(lang, lang)
-    payload = json.dumps(texts, ensure_ascii=False)
-    return (
-        f"Traduis en {name} ces sous-titres d'une vidéo pédagogique sur la naturalisation française et les examens "
-        "TEF IRN / TCF IRN / examen civique. Ils forment un texte continu : garde le sens et la cohérence entre eux.\n"
-        "Règles : une traduction par entrée, même nombre d'entrées, même ordre ; ton naturel et simple (niveau B1) ; "
-        "ne traduis pas les noms propres et sigles (LlamaKusi, TEF, TCF, IRN, A2, B1, B2, C1) ; "
-        "un mot ou une expression FRANÇAISE que la vidéo enseigne (entre guillemets, ou terme officiel comme "
-        "« préfecture », « récépissé ») reste en français, suivi de sa traduction entre parenthèses ; "
-        "pas d'explication ajoutée, pas de numérotation.\n"
-        "Réponds UNIQUEMENT par un tableau JSON de chaînes.\n"
-        f"Entrées : {payload}")
+def translation_key(texts: list[str], lang: str) -> str:
+    """Empreinte du texte français + langue : une traduction dont la clé diffère est périmée (script modifié)."""
+    return _sha(json.dumps(texts, ensure_ascii=False), lang)
 
 
-def _parse_translation(raw: str, n: int) -> list[str]:
-    txt = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
-    data = json.loads(txt)
-    if not isinstance(data, list) or not all(isinstance(x, str) for x in data):
-        raise ValueError("réponse de traduction : tableau JSON de chaînes attendu")
-    if len(data) != n:
-        raise ValueError(f"traduction : {len(data)} entrées reçues, {n} attendues")
-    return [_clean(x) for x in data]
-
-
-def _gemini_translate(texts: list[str], lang: str) -> list[str]:
-    from google import genai
-
-    client = genai.Client()
-    last: Exception | None = None
-    for _ in range(2):                                          # un seul nouvel essai si le JSON est invalide
-        resp = client.models.generate_content(
-            model=config.TRANSLATE_MODEL, contents=_prompt(texts, lang),
-            config={"response_mime_type": "application/json", "temperature": 0.2})
-        try:
-            return _parse_translation(resp.text, len(texts))
-        except (ValueError, json.JSONDecodeError) as exc:
-            last = exc
-    raise RuntimeError(f"traduction {lang} invalide après 2 essais : {last}")
-
-
-def translate(texts: list[str], lang: str, cache_dir: Path, *, dry: bool = False, force: bool = False) -> list[str]:
+def translate(texts: list[str], lang: str, cache_dir: Path, *, dry: bool = False) -> list[str] | None:
+    """Traduction déposée par le skill dans `translation.<lang>.json` ({"key", "texts"}). None si absente, périmée ou de
+    mauvaise longueur : la langue est alors « manquante » (voir `generate`). `--dry` = traduction factice, sans fichier."""
     if lang == "fr":
         return texts
     if dry:
         return [f"[{lang}] {t}" for t in texts]
-    cache = cache_dir / f"translation.{lang}.json"
-    key = _sha(json.dumps(texts, ensure_ascii=False), lang, config.TRANSLATE_MODEL)
-    if cache.exists() and not force:
-        obj = json.loads(cache.read_text(encoding="utf-8"))
-        if obj.get("key") == key:
-            return obj["texts"]
-    out = _gemini_translate(texts, lang)
-    cache.write_text(json.dumps({"key": key, "texts": out}, ensure_ascii=False, indent=1), encoding="utf-8")
-    return out
+    path = cache_dir / f"translation.{lang}.json"
+    if not path.exists():
+        return None
+    try:
+        obj = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:
+        return None
+    out = obj.get("texts")
+    if obj.get("key") != translation_key(texts, lang) or not isinstance(out, list) or len(out) != len(texts):
+        return None
+    return [_clean(x) for x in out]
+
+
+def _write_request(build_dir: Path, texts: list[str], missing: list[str]) -> None:
+    path = build_dir / REQUEST_FILE
+    if not missing:
+        path.unlink(missing_ok=True)
+        return
+    req = {"cues": [{"i": i, "fr": t} for i, t in enumerate(texts, 1)],
+           "langs": {lang: {"name": config.SUB_LANG_NAMES.get(lang, lang), "key": translation_key(texts, lang)} for lang in missing}}
+    path.write_text(json.dumps(req, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 # --- SRT -------------------------------------------------------------------------------------
@@ -153,17 +134,25 @@ def to_srt(cues: list[Cue], texts: list[str], lang: str) -> str:
     return "\n".join(blocks)
 
 
-def generate(build_dir: Path, langs: list[str], *, dry: bool = False, force: bool = False) -> list[Path]:
-    """Écrit build/<id>/subs.fr.srt (toujours) + subs.<lang>.srt pour chaque langue demandée."""
+def generate(build_dir: Path, langs: list[str], *, dry: bool = False) -> tuple[list[Path], list[str]]:
+    """Écrit build/<id>/subs.fr.srt (toujours) + subs.<lang>.srt pour chaque langue DÉJÀ traduite. Renvoie (fichiers écrits,
+    langues manquantes) ; pour celles-ci, écrit `subs_to_translate.json` (à traduire avec le skill llamakusi-sous-titres)
+    et supprime un ancien .srt devenu périmé."""
     words_path = build_dir / "words.json"
     if not words_path.exists():
         raise FileNotFoundError(f"{words_path} introuvable : lancer d'abord `python cli.py build <id>`")
     cues = build_cues(load_words(words_path))
     fr = [c.text for c in cues]
-    written = []
+    written, missing = [], []
     for lang in ["fr", *[x for x in langs if x != "fr"]]:
-        texts = translate(fr, lang, build_dir, dry=dry, force=force)
         path = build_dir / f"subs.{lang}.srt"
+        texts = translate(fr, lang, build_dir, dry=dry)
+        if texts is None:
+            missing.append(lang)
+            path.unlink(missing_ok=True)
+            continue
         path.write_text(to_srt(cues, texts, lang), encoding="utf-8")
         written.append(path)
-    return written
+    if not dry:
+        _write_request(build_dir, fr, missing)
+    return written, missing

@@ -189,20 +189,24 @@ Prérequis : `build/<id>/out.mp4`, `lint --publish` sans erreur (script `approve
 
 ### `subs` — sous-titres `.srt` multilingues
 
+La traduction est faite **par Claude, avec le skill `llamakusi-sous-titres`** (pas d'appel API payant dans la pipeline).
+
 ```
-python cli.py subs long-01                      # français + ar, en, es, zh-Hans (défaut des vidéos LONGUES)
-python cli.py subs short-03                     # français seul (défaut des Shorts : pas de traduction)
-python cli.py subs short-03 --langs ar,en       # forcer des langues sur un Short
-python cli.py subs long-01 --dry                # traduction factice « [ar] texte », sans réseau
-python cli.py subs long-01 --force              # ignore le cache (nouvel appel Gemini payant)
+python cli.py subs short-03                     # écrit subs.fr.srt + les .srt des langues déjà traduites ; demande les autres
+python cli.py subs short-03 --langs ar,en       # forcer des langues (défaut : ar, es, en, zh-Hans, uk, longs ET Shorts)
+python cli.py subs short-03 --dry               # traduction factice « [ar] texte », sans fichier de demande
 ```
 
-Prérequis : avoir lancé `build <id>` (le texte et les timings viennent de `build/<id>/words.json`). Sortie : `build/<id>/subs.fr.srt`
-(toujours) et `subs.<langue>.srt`. Les cues suivent les **phrases** (pas les groupes karaoké de l'image) ; les timings sont ceux
-du français ; **un seul appel Gemini par langue** (contexte complet), mis en cache dans `build/<id>/translation.<langue>.json`
-(relancer ne coûte rien tant que le texte ne change pas). Les mots français enseignés restent en français, suivis de leur traduction.
+Circuit : (1) `build <id>` ; (2) `subs <id>` écrit `build/<id>/subs_to_translate.json` (cues françaises, langues manquantes, clé de chaque
+langue) ; (3) dans Claude : « Utilise le skill llamakusi-sous-titres sur <id> [<id>…] » → le skill écrit `translation.<langue>.json`
+({"key", "texts"}) ; (4) `subs <id>` produit `subs.<langue>.srt`. Une traduction n'est valable que tant que le texte français est inchangé
+(clé) : sinon la langue redevient « manquante ». Les cues suivent les **phrases**, les timings sont ceux du français ; les mots français
+enseignés restent en français, suivis de leur traduction.
 
-Envoi : YouTube Studio → *Sous-titres* → *Ajouter une langue* → *Importer un fichier* → **avec minutage**. Codes YouTube : `ar`, `en`, `es`,
+Envoi automatique : `publish` envoie les pistes (`captions.insert`, ~400 unités de quota par piste ; langues déjà présentes ignorées) ; si le quota
+est atteint, `python cli.py captions <id>` reprend le lendemain (fonctionne aussi pour une vidéo déjà publiée, id lu dans `published.json` ou `youtube_ids.yaml`).
+
+Envoi manuel : YouTube Studio → *Sous-titres* → *Ajouter une langue* → *Importer un fichier* → **avec minutage**. Codes YouTube : `ar`, `en`, `es`,
 `zh-Hans` (chinois simplifié). Un `.srt` français est aussi produit : YouTube indexe les pistes de sous-titres (bon pour le SEO).
 
 ### Fond par défaut : boucles vidéo (motion design)
@@ -271,8 +275,7 @@ llamakusi-video-pipeline/
 | `MUSIC_GAIN_DB` | niveau de la musique **sous la voix**, en dB (défaut **-14**) |
 | `TAIL_SECONDS` | silence final après le dernier mot, en secondes (défaut **0.7**) |
 | `SEG_MAX_WORDS` | vidéo longue : taille maximale d'un segment de voix, en mots (défaut **150**, ~47 s) |
-| `GEMINI_TRANSLATE_MODEL` | modèle texte pour les traductions `.srt` (défaut `gemini-3.8-flash`) |
-| `SUB_LANGS_LONG` / `SUB_LANGS_SHORT` | langues `.srt` par défaut (défaut : `ar,en,es,zh-Hans` / **aucune**) |
+| `SUB_LANGS_LONG` / `SUB_LANGS_SHORT` | langues `.srt` par défaut (défaut pour les deux : `ar,es,en,zh-Hans,uk`) |
 
 > ⚠ Si votre `.env` contient encore `MUSIC_GAIN_DB=-20` (copié de l'ancien `.env.example`), **supprimez la ligne ou mettez -14**.
 > Plus le nombre est proche de 0, plus la musique est forte : `-10` fort · `-14` défaut · `-18` discret.
