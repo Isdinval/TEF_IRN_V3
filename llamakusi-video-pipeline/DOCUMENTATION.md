@@ -426,6 +426,20 @@ Exemple : `… sans jamais l'avoir apprise…` → `Il y a une raison qui bloque
 mascotte, le fond et le CTA sont prolongés, la musique continue puis s'estompe (`MUSIC_FADE_S`, 0,8 s). Plus le silence est long, plus le
 redémarrage de la boucle est retardé : rester entre 0,3 et 0,7 s.
 
+### Garde-fous de rendu (défauts vus au visionnage du lot S50)
+
+Chaque défaut constaté à l'œil est devenu une règle **bloquante** : il ne doit plus pouvoir arriver sans que la commande s'arrête.
+
+| Défaut constaté | Garde-fou | Où |
+|---|---|---|
+| Un item de carte (`terms`/`plan`/`text_annotated`) apparaît APRÈS la voix (short-28 : « L'attestation » non reconnue) | L'ancre reconnaît l'élision (l', d', qu'…). `lint` : **erreur** si une ancre n'est dite que dans un bloc `revealed`/`initial` ou après la carte | `timeline._word_matches`, `lint._lint_anchor_range` |
+| Un texte sort de sa carte (short-27 : choix trop long) | Le choix passe sur **2 lignes** (28 → 24 px). Si rien ne tient : `LayoutOverflow` → le **lint** (avant TTS) et le **build** s'arrêtent. Même refus pour `compare`, `terms`, `plan`, `text_annotated` | `layers._fit_lines`, `lint._lint_card_fit` |
+| L'ASR écrit « 120 € », la voix dit « cent vingt euros » : mots non appariés, build refusé à 79 % (short-29) | Les nombres ASR sont convertis en mots (0-9999, €, %, h) avant l'alignement | `textutil.spoken_forms`, `align.expand_asr` |
+| Sous-titres figés alors que la voix continue, puis tous d'un coup (short-25) | Après l'alignement, les timings sont comparés à la **voix réelle** (détection de parole) : voix sans sous-titre > 0,45 s, mot affiché dans le silence, mots entassés. Si défaut : repli automatique (mots répartis sur la parole). Si le repli ne corrige pas : build refusé | `pipeline/sanity.py`, `cli.py` |
+
+Quand `[sync]` s'affiche au build, la correction automatique a été appliquée (précision ~±150 ms) ; écouter la vidéo une fois.
+Un script avec une carte longue ou une ancre mal placée est refusé dès `python cli.py lint`, avant tout appel TTS payant.
+
 ---
 
 ## 8. Dépannage
@@ -435,7 +449,9 @@ redémarrage de la boucle est retardé : rester entre 0,3 et 0,7 s.
 | `ffmpeg` introuvable | environnement non activé | `conda activate llamakusi_pipeline_youtube` |
 | `UnicodeEncodeError` | UTF-8 non actif | `conda env config vars set PYTHONUTF8=1`, puis réactiver l'env |
 | `polices absentes` / `mascotte absente` | assets non téléchargés | `python cli.py fetch-assets` |
-| `alignement insuffisant (<90 %)` | ASR a mal compris la voix | réécouter `voice.wav`, sinon `build … --proportional` |
+| `alignement insuffisant (<75 %)` | ASR a mal compris la voix | réécouter `voice.wav`, sinon `build … --proportional` |
+| `[sync] …` puis `corrigé` | timings ASR incohérents avec la voix, repli automatique appliqué | écouter la vidéo une fois ; rien à faire |
+| `LayoutOverflow` / `trop long pour son cadre` | texte d'une carte trop long | raccourcir le texte indiqué (le message le cite) |
 | Musique trop faible / trop forte | gain | `MUSIC_GAIN_DB` dans `.env` |
 | Pas de musique | fichier absent | déposer `assets\music\bed.mp3` (ou `MUSIC_FILE`) |
 | `preview.jpg` introuvable | `preview` pas lancé | `python cli.py preview <id>` après un build |

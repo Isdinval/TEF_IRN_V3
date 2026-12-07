@@ -11,7 +11,7 @@ from difflib import SequenceMatcher
 
 from . import config
 from .schema import VideoScript
-from .textutil import Token, normalize, tokenize
+from .textutil import Token, normalize, spoken_forms, tokenize
 
 
 @dataclass
@@ -75,7 +75,7 @@ def _sim(a: str, b: str) -> float:
     return SequenceMatcher(None, a, b).ratio()
 
 
-def _nw(script: list[str], asr: list[str], max_merge: int = 3):
+def _nw(script: list[str], asr: list[str], max_merge: int = 4):
     """Alignement global. Un mot du script peut couvrir 1 à `max_merge` mots ASR consécutifs
     (« B1 » transcrit « B 1 »). Retourne des triplets (i, j0, j1) :
       (i, j0, j1)   mot script i ↔ mots ASR [j0, j1)
@@ -115,8 +115,28 @@ def _nw(script: list[str], asr: list[str], max_merge: int = 3):
     return path
 
 
+def expand_asr(asr: list[dict]) -> list[dict]:
+    """L'ASR écrit « 120 », « 320 € » ; la voix (et le script) disent « cent vingt », « trois cent vingt euros » :
+    chaque nombre est remplacé par ses mots, la durée du mot ASR répartie à parts égales."""
+    out: list[dict] = []
+    prev = ""
+    for a in asr:
+        # « B 1 » (code épelé : lettre seule + chiffre) reste tel quel ; « 12 », « 120 € » sont des nombres dits en mots
+        forms = [a["text"]] if (len(prev) == 1 and prev.isalpha()) else spoken_forms(a["text"])
+        prev = a["text"].strip()
+        if forms == [a["text"]]:
+            out.append(a)
+            continue
+        step = (a["end"] - a["start"]) / len(forms)
+        out += [{"text": f, "start": a["start"] + k * step, "end": a["start"] + (k + 1) * step}
+                for k, f in enumerate(forms)]
+    return out
+
+
 def align_words(words: list[Word], asr: list[dict], audio_end: float) -> tuple[list[Word], AlignReport]:
     """asr = [{"text","start","end"}, ...] (secondes). Modifie `words` en place."""
+    n_asr = len(asr)
+    asr = expand_asr(asr)
     asr_norm = [normalize(a["text"]) for a in asr]
     path = _nw([w.norm for w in words], asr_norm)
 
@@ -163,7 +183,7 @@ def align_words(words: list[Word], asr: list[dict], audio_end: float) -> tuple[l
 
     good = sum(1 for w in words if w.sim >= 0.6)
     report = AlignReport(
-        n_script=n, n_asr=len(asr),
+        n_script=n, n_asr=n_asr,
         coverage=good / n if n else 0.0,
         interpolated=[w.text for w in words if w.sim == 0.0],
         weak=[w.text for w in words if 0.0 < w.sim < 0.6],

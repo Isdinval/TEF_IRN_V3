@@ -10,7 +10,7 @@ from . import chapters as chapters_mod
 from . import config, layers, textutil
 from .align import Word, block_spans, group_words, snap
 from .schema import STEPPED_CARDS, Card, VideoScript
-from .textutil import tokenize
+from .textutil import normalize, strip_elision, tokenize
 
 TRACK_ORDER = ["brand", "chapter", "card", "mascot", "overlay", "hint", "cta", "arrow", "subs"]   # ordre = z-index croissant
 FRAME = 1.0 / config.FPS
@@ -68,6 +68,11 @@ def _stem(norm: str) -> str:
     return norm[:-1] if len(norm) > 3 and norm.endswith("s") else norm
 
 
+def _word_matches(word: Word, target: str) -> bool:
+    """Mot de la voix = ancre, avec ou sans élision (« L'attestation » doit répondre à l'ancre « attestation »)."""
+    return _stem(word.norm) == target or _stem(normalize(strip_elision(word.text))) == target
+
+
 def _anchor_words(card: Card, words: list[Word]) -> list[Word]:
     """Un mot d'ancrage par item, cherché dans l'ordre (celui de la liste) dans TOUTE la voix.
 
@@ -88,7 +93,7 @@ def _anchor_words(card: Card, words: list[Word]) -> list[Word]:
         occurrence = int(nth) if nth.strip().isdigit() else 1
         seen = 0
         for i in range(cursor, len(words)):
-            if _stem(words[i].norm) == target:
+            if _word_matches(words[i], target):
                 seen += 1
                 if seen == occurrence:
                     anchors.append(words[i])

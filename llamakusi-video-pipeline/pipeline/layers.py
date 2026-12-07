@@ -76,6 +76,25 @@ def _wrap(text: str, fnt, max_w: float) -> list[str]:
     return lines
 
 
+class LayoutOverflow(ValueError):
+    """Un texte ne tient pas dans son cadre, même à la taille minimale : le rendu s'arrête (jamais de texte coupé)."""
+
+
+def _fit_lines(text: str, family: str, weight: int, sizes: tuple[int, ...], max_w: float, max_lines: int,
+               S: int) -> tuple[int, list[str]]:
+    """Plus grande taille de `sizes` où `text` tient en ≤ `max_lines` lignes toutes ≤ `max_w` (px × S).
+    Préfère UNE ligne dès 26 px ; sinon retour à la ligne. LayoutOverflow si rien ne tient."""
+    for size in sizes:
+        fnt = font(family, size * S, weight)
+        lines = _wrap(text, fnt, max_w)
+        if len(lines) <= max_lines and all(fnt.getlength(x) <= max_w for x in lines):
+            if len(lines) == 1 or size < 26 or max_lines == 1:
+                return size, lines
+            if size <= 28:                          # 2 lignes lisibles : on s'arrête là plutôt que de rétrécir
+                return size, lines
+    raise LayoutOverflow(f"texte trop long pour son cadre (même à {sizes[-1]} px sur {max_lines} lignes) : « {text} »")
+
+
 # --- marque -------------------------------------------------------------------
 def render_brand(accent: str, day: bool = False) -> Image.Image:
     """Logo texte centré, gros et lisible : pastille d'accent + LLAMAKUSI en blanc (en encre foncée sur fond « jour »)."""
@@ -355,32 +374,45 @@ def _paste_card(tile: Image.Image, w: int, h: int, tag: str | None = None) -> Im
     return img
 
 
-def render_question_card(data: dict, state: str, accent: str, tag: bool = True) -> Image.Image:
-    S, pad = 2, 40
-    cw = config.CONTENT_W
-    question = data["question"]
-    choices = list(data["choices"])
-    correct = str(data.get("correct", "")).upper()
-    label = data.get("label", "Examen civique · Question")
-    row_h, gap = 84, 12
+_CHOICE_SIZES = (32, 30, 28, 26, 24)
 
+
+def _question_layout(data: dict) -> dict:
+    """Mise en page de la carte `question` : question puis choix, chacun sur 1 ou 2 lignes (taille adaptée).
+    LayoutOverflow si un texte ne tient pas, ou si la carte dépasse la hauteur autorisée."""
+    S, pad, cw, gap = 2, 40, config.CONTENT_W, 12
+    question, choices = data["question"], list(data["choices"])
+    avail = (cw - 2 * pad - 92 - 20) * S                   # largeur du texte d'un choix (pastille de lettre à gauche)
+    picked = [_fit_lines(str(c), "inter", 700, _CHOICE_SIZES, avail, 2, S) for c in choices]   # 700 : le bon choix est en gras
+    rows = [max(84, int(len(lines) * size * 1.25) + 40) for size, lines in picked]
     for qs in (46, 42, 38, 34, 30):
         qf = font("montserrat", qs * S, 700)
-        lines = _wrap(question, qf, (cw - 2 * pad) * S)
-        q_h = len(lines) * qs * 1.28
-        h = pad + 8 + q_h + 22 + len(choices) * row_h + (len(choices) - 1) * gap + pad
-        if h <= LAYOUT["card_max_h"]:
-            break
-    h = int(h)
+        qlines = _wrap(question, qf, (cw - 2 * pad) * S)
+        q_h = len(qlines) * qs * 1.28
+        h = pad + 8 + q_h + 22 + sum(rows) + (len(rows) - 1) * gap + pad
+        if h <= LAYOUT["card_max_h"] and all(qf.getlength(x) <= (cw - 2 * pad) * S for x in qlines):
+            return {"S": S, "pad": pad, "cw": cw, "gap": gap, "h": int(h), "qs": qs, "qlines": qlines,
+                    "picked": picked, "rows": rows}
+    raise LayoutOverflow(f"carte question trop haute ou trop large (> {LAYOUT['card_max_h']} px) : "
+                         "raccourcir la question ou les choix")
+
+
+def render_question_card(data: dict, state: str, accent: str, tag: bool = True) -> Image.Image:
+    L = _question_layout(data)
+    S, pad, cw, gap, h = L["S"], L["pad"], L["cw"], L["gap"], L["h"]
+    correct = str(data.get("correct", "")).upper()
+    label = data.get("label", "Examen civique · Question")
+    qs, qf = L["qs"], font("montserrat", L["qs"] * S, 700)
     tile, d = _card_base(cw, h, accent, S)
     y = (pad + 8) * S
-    for line in lines:
+    for line in L["qlines"]:
         d.text((pad * S, y), line, font=qf, fill=rgb(COLORS["ink"]), anchor="lt")
         y += int(qs * 1.28 * S)
     y += 22 * S
 
-    for k, choice in enumerate(choices):
+    for k, (size, lines) in enumerate(L["picked"]):
         letter = "ABCD"[k]
+        row_h = L["rows"][k]
         is_correct = state == "revealed" and letter == correct
         dim = state == "revealed" and not is_correct
         x0, x1, y0, y1 = pad * S, (cw - pad) * S, y, y + row_h * S
@@ -393,16 +425,15 @@ def render_question_card(data: dict, state: str, accent: str, tag: bool = True) 
                   fill=rgb(COLORS["gold"] if is_correct else COLORS["soft"]))
         d.text((cx, cy), letter, font=font("montserrat", 28 * S, 900), anchor="mm",
                fill=rgb(COLORS["ink"] if is_correct else (COLORS["muted"] if dim else config.ACCENTS["indigo"])))
-        size = 32
-        avail = (x1 - (x0 + 92 * S) - 20 * S)
-        while font("inter", size * S, 500).getlength(choice) > avail and size > 22:
-            size -= 2
-        d.text((x0 + 92 * S, cy), choice, anchor="lm",
-               font=font("inter", size * S, 700 if is_correct else 500),
-               fill=rgb(COLORS["ink"] if is_correct else (COLORS["muted"] if dim else COLORS["ink2"])))
+        cf = font("inter", size * S, 700 if is_correct else 500)
+        lh = int(size * 1.25 * S)
+        ty = cy - (len(lines) - 1) * lh // 2
+        for line in lines:
+            d.text((x0 + 92 * S, ty), line, anchor="lm", font=cf,
+                   fill=rgb(COLORS["ink"] if is_correct else (COLORS["muted"] if dim else COLORS["ink2"])))
+            ty += lh
         y += (row_h + gap) * S
-    img = _paste_card(tile, cw, h, label if tag else None)
-    return img
+    return _paste_card(tile, cw, h, label if tag else None)
 
 
 
@@ -443,6 +474,9 @@ def render_compare_card(data: dict, state: str, accent: str) -> Image.Image:
         h = pad + 8 + 24 + 18 + head_h + 22 + sum(26 + 8 + c + 16 for c in cell_hs) + pad - 16
         if h <= LAYOUT["card_max_h"]:
             break
+    if h > LAYOUT["card_max_h"]:
+        raise LayoutOverflow(f"carte '{compare}' trop haute ({int(h)} px > {LAYOUT['card_max_h']}) même à la plus petite police : "
+                             "moins de texte ou moins d'éléments")
     h = int(h)
     tile, d = _card_base(cw, h, accent, S)
     y = (pad + 8) * S
@@ -505,6 +539,9 @@ def _terms_layout(data: dict) -> dict:
         h = pad + 8 + 24 + 18 + len(items) * row_h + (len(items) - 1) * gap + pad - 8
         if h <= LAYOUT["card_max_h"]:
             break
+    if h > LAYOUT["card_max_h"]:
+        raise LayoutOverflow(f"carte '{terms}' trop haute ({int(h)} px > {LAYOUT['card_max_h']}) même à la plus petite police : "
+                             "moins de texte ou moins d'éléments")
     return {"S": S, "pad": pad, "cw": cw, "h": int(h), "row_h": row_h, "gap": gap, "num_w": num_w,
             "term_size": term_size, "def_size": def_size, "wrapped": wrapped, "lh": lh}
 
@@ -572,6 +609,9 @@ def _plan_layout(data: dict) -> dict:
         h = pad + 8 + 24 + 18 + len(items) * row_h + (len(items) - 1) * gap + pad - 8
         if h <= LAYOUT["card_max_h"]:
             break
+    if h > LAYOUT["card_max_h"]:
+        raise LayoutOverflow(f"carte '{plan}' trop haute ({int(h)} px > {LAYOUT['card_max_h']}) même à la plus petite police : "
+                             "moins de texte ou moins d'éléments")
     return {"S": S, "pad": pad, "cw": cw, "h": int(h), "row_h": row_h, "gap": gap, "num_w": num_w, "ts": ts, "ds": ds,
             "tw": tw, "dw": dw, "tlh": tlh, "dlh": dlh}
 
@@ -651,6 +691,9 @@ def _text_layout(data: dict) -> dict:
         h = pad + 8 + 24 + 18 + overhang + sum(rows) + gap * (len(parts) - 1) + pad - 8
         if h <= LAYOUT["card_max_h"]:
             break
+    if h > LAYOUT["card_max_h"]:
+        raise LayoutOverflow(f"carte '{text_annotated}' trop haute ({int(h)} px > {LAYOUT['card_max_h']}) même à la plus petite police : "
+                             "moins de texte ou moins d'éléments")
     return {"S": S, "pad": pad, "cw": cw, "h": int(h), "size": size, "lh": lh, "rows": rows,
             "wrapped": wrapped, "gap": gap, "pad_top": pad_top, "overhang": overhang}
 

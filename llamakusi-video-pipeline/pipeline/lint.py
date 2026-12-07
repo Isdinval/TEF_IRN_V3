@@ -86,11 +86,36 @@ def _lint_anchor_range(script: VideoScript, owner, anchors, add) -> None:
     users = [i for i, x in enumerate(script.blocks) if x is owner or x.card_from == owner.id]
     lo, hi = min(users + [start]), max(users)
     for a in anchors:
+        word, blk = a.text.strip(" .,:;"), script.blocks[a.block]
         if not lo <= a.block <= hi:
             where = "avant" if a.block < lo else "après"
-            add("warn", f"bloc '{owner.id}' : l'ancre « {a.text.strip(' .,:;')} » est prononcée dans le bloc "
-                        f"'{script.blocks[a.block].id}', {where} l'affichage de la carte → apparition mal placée ; "
-                        "reformuler la voix ou cibler une autre occurrence (`mot#2`)")
+            add("error" if a.block > hi else "warn",
+                f"bloc '{owner.id}' : l'ancre « {word} » est prononcée dans le bloc '{blk.id}', {where} l'affichage de la "
+                "carte → apparition mal placée ; reformuler la voix ou cibler une autre occurrence (`mot#2`)")
+        elif blk.card_state != "plain":
+            add("error", f"bloc '{owner.id}' : l'ancre « {word} » n'est dite que dans le bloc '{blk.id}' "
+                         f"(`card_state: {blk.card_state}`) → l'item apparaîtrait APRÈS la voix. Dire le mot dans un "
+                         "bloc `plain`, ou cibler une autre occurrence (`mot#2`)")
+
+
+def _lint_card_fit(script: VideoScript, add) -> None:
+    """Rend chaque carte (sans l'enregistrer) : un texte qui ne tient pas dans son cadre est une ERREUR, avant tout TTS.
+    Sans polices installées (`fetch-assets`), le contrôle est ignoré (il a lieu de toute façon au build)."""
+    from . import layers
+    for b in script.blocks:
+        c = b.card
+        if not c or c.kind not in IMPLEMENTED_CARDS or not c.data.get(_CARD_REQUIRED.get(c.kind, "choices")) \
+                or c.data.get("draft"):
+            continue
+        try:
+            config.use_profile(script.format)
+            layers.render_card(c.kind, c.data, "plain", script.accent, b.visual_note, None, True, True)
+        except layers.LayoutOverflow as exc:
+            add("error", f"carte '{c.kind}' (bloc '{b.id}') : {exc}")
+        except (FileNotFoundError, OSError):
+            return
+        except Exception:                                    # données de carte incomplètes : signalé ailleurs
+            continue
 
 
 LONG_MIN_S, LONG_MAX_S = 240.0, 480.0          # 4-8 min (stratégie)
@@ -283,6 +308,8 @@ def lint_script(script: VideoScript, publish: bool = False,
                 add("error", f"bloc '{b.id}' : {exc}")
             else:
                 _lint_anchor_range(script, b, anchors, add)
+
+    _lint_card_fit(script, add)
 
     if script.pillar in {"B", "C", "D", "F"} and not script.claims and not trailer:
         add("warn", f"pilier {script.pillar} : aucune claim déclarée (chaque fait doit venir d'un guide publié)")
