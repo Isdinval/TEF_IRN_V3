@@ -93,3 +93,13 @@ def test_realistic_asr_noise_on_a_full_short():
     starts = [w.start for w in out]
     assert starts == sorted(starts)
     assert max(abs(a.start - b.start) for a, b in zip(out, truth)) < 0.35
+
+
+def test_pronounced_words_are_merged_back_to_script_token(monkeypatch):
+    # « TEF IRN » dit « Té-Eu-Èf I-Èr-Èn » : l'ASR renvoie 6 mots, le script en a 2
+    monkeypatch.setattr(align.config, "PRONUNCIATIONS", {"TEF": "Té-Eu-Èf", "IRN": "I-Èr-Èn"})
+    a = asr(("Té", 0.0, 0.2), ("eu", 0.2, 0.3), ("èf", 0.3, 0.5), ("I", 0.55, 0.6), ("R", 0.6, 0.7), ("N", 0.7, 0.9))
+    assert align.merge_pronounced(a) == [
+        {"text": "TEF", "start": 0.0, "end": 0.5}, {"text": "IRN", "start": 0.55, "end": 0.9}]
+    out, rep = align.align_words([W("TEF"), W("IRN")], a, 1.0)
+    assert out[0].start == 0.0 and out[1].end == 0.9 and rep.ok

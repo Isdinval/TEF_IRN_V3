@@ -80,8 +80,14 @@ SEG_PAUSE_SENTENCE = 0.15    # respiration entre deux segments d'un MÊME bloc (
 SEG_LEVEL_MAX_GAIN_DB = 6.0  # recalage de niveau entre segments : correction plafonnée à ± cette valeur
 
 # Prononciations forcées, appliquées au texte envoyé au TTS uniquement
-# (le texte affiché reste celui du script). Ex : {"IRN": "I R N"}. Vide par défaut.
-PRONUNCIATIONS: dict[str, str] = {}
+# (le texte affiché reste celui du script). Variante « A » validée à l'écoute (tools/tts_pronunciation_test.py) :
+# sigles épelés lettre par lettre, marque dite « Lama Kou-Si » (Gemini disait parfois « llamaquizz »).
+PRONUNCIATIONS: dict[str, str] = {
+    "TEF": "Té-Eu-Èf",
+    "TCF": "Té-Cé-Èf",
+    "IRN": "I-Èr-Èn",
+    "LlamaKusi": "Lama Kou-Si",
+}
 
 # --- Vidéo -------------------------------------------------------------------
 FPS = 30

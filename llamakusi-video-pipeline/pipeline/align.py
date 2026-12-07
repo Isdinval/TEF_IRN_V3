@@ -168,11 +168,35 @@ def expand_asr(asr: list[dict]) -> list[dict]:
     return out
 
 
+def merge_pronounced(asr: list[dict]) -> list[dict]:
+    """L'ASR écrit « Té Eu Èf » (ou « T E F ») là où le script dit « TEF » (config.PRONUNCIATIONS) :
+    ces mots ASR redeviennent UN mot, de la durée cumulée."""
+    targets: dict[str, str] = {}
+    for src, dst in config.PRONUNCIATIONS.items():
+        for form in (normalize(dst), normalize(src)):
+            targets[form] = src
+    if not targets:
+        return asr
+    out: list[dict] = []
+    i = 0
+    while i < len(asr):
+        for n in range(min(6, len(asr) - i), 1, -1):
+            src = targets.get("".join(normalize(a["text"]) for a in asr[i:i + n]))
+            if src:
+                out.append({"text": src, "start": asr[i]["start"], "end": asr[i + n - 1]["end"]})
+                i += n
+                break
+        else:
+            out.append(asr[i])
+            i += 1
+    return out
+
+
 def align_words(words: list[Word], asr: list[dict], audio_end: float) -> tuple[list[Word], AlignReport]:
     """asr = [{"text","start","end"}, ...] (secondes). Modifie `words` en place."""
     n_asr = len(asr)
     asr, asr_fixed = sanitize_asr(asr, audio_end)
-    asr = expand_asr(asr)
+    asr = merge_pronounced(expand_asr(asr))
     asr_norm = [normalize(a["text"]) for a in asr]
     path = _nw([w.norm for w in words], asr_norm)
 
