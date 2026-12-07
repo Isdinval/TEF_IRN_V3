@@ -396,7 +396,7 @@ def _send_captions(script: VideoScript, bdir: Path, video_id: str, h: dict[str, 
     langs, missing = sub_langs(script), []
     if (bdir / "words.json").exists():
         try:
-            _, missing = subtitles.generate(bdir, [x for x in langs if x != "fr"])
+            _, missing = subtitles.generate(bdir, [x for x in langs if x != "fr"], script=script)
         except Exception as e:                               # words.json illisible…
             return [f"sous-titres non générés ({e}) : python cli.py subs {script.id} puis python cli.py captions {script.id}"]
         langs = [x for x in langs if x not in missing]

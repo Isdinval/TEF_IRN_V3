@@ -197,7 +197,20 @@ python cli.py subs short-03 --langs ar,en       # forcer des langues (défaut : 
 python cli.py subs short-03 --dry               # traduction factice « [ar] texte », sans fichier de demande
 ```
 
-Circuit : (1) `build <id>` ; (2) `subs <id>` écrit `build/<id>/subs_to_translate.json` (cues françaises, langues manquantes, clé de chaque
+**Voie automatique (recommandée) : traductions dans le script.** Chaque bloc parlé peut porter `subs:` = langue → liste de traductions,
+UNE par phrase de `voice` (phrases coupées après `.` `!` `?` `…` suivi d'une espace) :
+```yaml
+- id: hook
+  voice: "Ton texte part dans tous les sens ? Voici la solution."
+  subs:
+    ar: ["...", "..."]
+    es: ["¿Tu texto se va por las ramas?", "Esta es la solución."]
+```
+Les timings viennent des mots alignés du français ; une phrase traduite trop longue (> 84 caractères) est coupée en plusieurs cues. `build`,
+`publish` et `subs` les utilisent d'office (aucun fichier à déposer). `lint` avertit si une langue de la config manque ou n'a pas le bon nombre
+de phrases ; dans ce cas, la voie ci-dessous (skill, après le build) prend le relais.
+
+**Voie de repli (skill, après le build).** Circuit : (1) `build <id>` ; (2) `subs <id>` écrit `build/<id>/subs_to_translate.json` (cues françaises, langues manquantes, clé de chaque
 langue) ; (3) dans Claude : « Utilise le skill llamakusi-sous-titres sur <id> [<id>…] » → le skill écrit `translation.<langue>.json`
 ({"key", "texts"}) ; (4) `subs <id>` produit `subs.<langue>.srt`. Une traduction n'est valable que tant que le texte français est inchangé
 (clé) : sinon la langue redevient « manquante ». Les cues suivent les **phrases**, les timings sont ceux du français ; les mots français

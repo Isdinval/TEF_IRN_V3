@@ -76,6 +76,7 @@ class Block(BaseModel):
     card_state: Literal["plain", "revealed", "initial"] = "plain"   # initial = retour à l'état de l'accroche
     tts_text: Optional[str] = None      # surcharge de prononciation (TTS uniquement)
     visual_note: str = ""               # description Phase 0 (référence humaine)
+    subs: dict[str, list[str]] = Field(default_factory=dict)   # sous-titres traduits : langue -> UNE traduction par phrase de `voice`
     clip: Optional[str] = None          # QUIZ CO : extrait audio existant (URL https ou chemin) joué tel quel, sans TTS ni sous-titres
 
 

@@ -438,7 +438,7 @@ def cmd_subs(args) -> int:
     bdir = config.build_dir(script)
     if not langs:
         print(f"· {script.format} : aucune traduction par défaut (français seul). Forcer avec --langs ar,en,es,zh-Hans")
-    paths, missing = subtitles.generate(bdir, langs, dry=args.dry)
+    paths, missing = subtitles.generate(bdir, langs, dry=args.dry, script=script)
     for p in paths:
         print(f"✓ {p}")
     if missing:

@@ -54,11 +54,74 @@ def build_cues(words: list[Word]) -> list[Cue]:
             cur = []
     if cur:
         groups.append(cur)
-    cues = [Cue(_clean(" ".join(w.text for w in g)), g[0].start, g[-1].end) for g in groups]
+    return _finish([Cue(_clean(" ".join(w.text for w in g)), g[0].start, g[-1].end) for g in groups])
+
+
+def _finish(cues: list[Cue]) -> list[Cue]:
     for k, c in enumerate(cues):                       # maintien / durée mini sans chevaucher la suivante
         limit = cues[k + 1].start if k + 1 < len(cues) else c.end + HOLD
         c.end = min(max(c.end + HOLD, c.start + MIN_DUR), max(limit, c.end))
     return cues
+
+
+# --- traductions écrites DANS le script (`blocks[].subs`) : pas d'étape manuelle ---------------------
+MAX_CUE_CHARS = 84                    # 2 lignes de 42 ; au-delà, la phrase est coupée en plusieurs cues
+
+
+def fr_sentences(voice: str) -> list[str]:
+    """Phrases d'un bloc (coupe après . ! ? … suivi d'une espace) : une traduction `subs` par phrase, dans l'ordre."""
+    return [s for s in re.split(r"(?<=[.!?…])\s+", _clean(voice)) if s]
+
+
+def _chunks(text: str) -> list[str]:
+    n = -(-len(text) // MAX_CUE_CHARS)
+    if n <= 1:
+        return [text]
+    words, out, size = text.split(), [], len(text) / n
+    cur = ""
+    for w in words:
+        if cur and len(cur) + 1 + len(w) > size * 1.15 and len(out) < n - 1:
+            out.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    return [*out, cur]
+
+
+def script_cues(script, words: list[Word], lang: str) -> tuple[list[Cue], list[str]] | None:
+    """Cues + textes `lang` pris dans `blocks[].subs` ; None si un bloc parlé n'a pas sa traduction (bon nombre de phrases)."""
+    cues: list[Cue] = []
+    texts: list[str] = []
+    for bi, b in enumerate(script.blocks):
+        if not b.voice.strip() or b.clip:
+            continue
+        sents, tr = fr_sentences(b.voice), b.subs.get(lang)
+        if not tr or len(tr) != len(sents) or not all(isinstance(t, str) and t.strip() for t in tr):
+            return None
+        bw = [w for w in words if w.block == bi]
+        if not bw:
+            return None
+        counts = [len(s.split()) for s in sents]
+        t0, t1 = bw[0].start, bw[-1].end
+        if sum(counts) == len(bw):                       # mots alignés = mots du script : bornes exactes
+            idx = [0]
+            for c in counts:
+                idx.append(idx[-1] + c)
+            spans = [(bw[idx[k]].start, bw[idx[k + 1] - 1].end) for k in range(len(sents))]
+        else:                                            # sinon : durée du bloc répartie au prorata des caractères
+            total, acc, spans = sum(len(s) for s in sents), 0, []
+            for s in sents:
+                spans.append((t0 + (t1 - t0) * acc / total, t0 + (t1 - t0) * (acc + len(s)) / total))
+                acc += len(s)
+        for text, (a, z) in zip(tr, spans):
+            parts = _chunks(_clean(text))
+            tot = sum(len(p) for p in parts)
+            acc = 0
+            for p in parts:
+                cues.append(Cue(p, a + (z - a) * acc / tot, a + (z - a) * (acc + len(p)) / tot))
+                texts.append(p)
+                acc += len(p)
+    return (_finish(cues), texts) if cues else None
 
 
 # --- traduction : faite HORS pipeline par le skill Claude « llamakusi-sous-titres » ---------------
@@ -134,18 +197,25 @@ def to_srt(cues: list[Cue], texts: list[str], lang: str) -> str:
     return "\n".join(blocks)
 
 
-def generate(build_dir: Path, langs: list[str], *, dry: bool = False) -> tuple[list[Path], list[str]]:
+def generate(build_dir: Path, langs: list[str], *, dry: bool = False, script=None) -> tuple[list[Path], list[str]]:
     """Écrit build/<id>/subs.fr.srt (toujours) + subs.<lang>.srt pour chaque langue DÉJÀ traduite. Renvoie (fichiers écrits,
     langues manquantes) ; pour celles-ci, écrit `subs_to_translate.json` (à traduire avec le skill llamakusi-sous-titres)
-    et supprime un ancien .srt devenu périmé."""
+    et supprime un ancien .srt devenu périmé. Si `script` est donné, `blocks[].subs` (traduit phrase par phrase dans le
+    script) passe avant les fichiers du skill."""
     words_path = build_dir / "words.json"
     if not words_path.exists():
         raise FileNotFoundError(f"{words_path} introuvable : lancer d'abord `python cli.py build <id>`")
-    cues = build_cues(load_words(words_path))
+    words = load_words(words_path)
+    cues = build_cues(words)
     fr = [c.text for c in cues]
     written, missing = [], []
     for lang in ["fr", *[x for x in langs if x != "fr"]]:
         path = build_dir / f"subs.{lang}.srt"
+        inline = script_cues(script, words, lang) if (script is not None and lang != "fr") else None
+        if inline:                                       # traduction écrite dans le script (par bloc) : prioritaire
+            path.write_text(to_srt(inline[0], inline[1], lang), encoding="utf-8")
+            written.append(path)
+            continue
         texts = translate(fr, lang, build_dir, dry=dry)
         if texts is None:
             missing.append(lang)

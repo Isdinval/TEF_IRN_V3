@@ -96,3 +96,45 @@ def test_generate_dry_is_offline_and_writes_no_request(tmp_path):
 def test_default_langs_are_the_same_five_for_longs_and_shorts():
     five = ["ar", "es"]
     assert config.SUB_LANGS_SHORT == five and config.SUB_LANGS_LONG == five
+
+
+from types import SimpleNamespace as _NS
+
+
+def _script(voice, subs):
+    return _NS(blocks=[_NS(voice=voice, clip=None, subs=subs)])
+
+
+def test_script_cues_use_block_translations_with_exact_sentence_timings():
+    w = _words(["Tu reçois une amende.", "Tu as combien de jours ?"])
+    sc = _script("Tu reçois une amende. Tu as combien de jours ?", {"es": ["Recibes una multa.", "¿De cuántos días dispones?"]})
+    cues, texts = subtitles.script_cues(sc, w, "es")
+    assert texts == ["Recibes una multa.", "¿De cuántos días dispones?"]
+    assert cues[0].start == w[0].start and cues[1].start == w[4].start and cues[0].end <= cues[1].start
+
+
+def test_script_cues_none_when_translation_missing_or_wrong_sentence_count():
+    w = _words(["Un. Deux."])
+    assert subtitles.script_cues(_script("Un. Deux.", {}), w, "es") is None
+    assert subtitles.script_cues(_script("Un. Deux.", {"es": ["Uno."]}), w, "es") is None
+
+
+def test_script_cues_fall_back_to_proportional_timing_when_word_count_differs():
+    w = _words(["a b c d"])                                   # 4 mots alignés, 3 mots dans le script
+    cues, _ = subtitles.script_cues(_script("Un deux. Trois.", {"ar": ["x", "y"]}), w, "ar")
+    assert cues[0].start == w[0].start and cues[1].start > cues[0].start
+
+
+def test_long_translation_is_split_in_several_cues():
+    long = " ".join(["palabra"] * 30)                        # 239 caractères
+    cues, texts = subtitles.script_cues(_script("Une phrase.", {"es": [long]}), _words(["Une phrase."]), "es")
+    assert len(texts) == 3 and all(len(t) <= 100 for t in texts) and " ".join(texts) == long
+
+
+def test_generate_prefers_script_translation_and_needs_no_request_file(tmp_path):
+    w = _words(["Un deux."])
+    (tmp_path / "words.json").write_text(json.dumps([x.to_dict() for x in w]), encoding="utf-8")
+    sc = _script("Un deux.", {"ar": ["واحد اثنان."], "es": ["Uno dos."]})
+    paths, missing = subtitles.generate(tmp_path, ["ar", "es"], script=sc)
+    assert missing == [] and [p.name for p in paths] == ["subs.fr.srt", "subs.ar.srt", "subs.es.srt"]
+    assert not (tmp_path / subtitles.REQUEST_FILE).exists()

@@ -119,6 +119,18 @@ _WRITTEN_CONNECTORS = re.compile(
 _ADDRESS = re.compile(r"\b(tu|te|t'|ton|ta|tes|toi|vous|votre|vos|on|je|j'|nous)\b|\?", re.IGNORECASE)
 
 
+def _lint_subs(script: VideoScript, add) -> None:
+    """Traductions `subs` : une par phrase de `voice`. Manquantes = avertissement (repli : skill llamakusi-sous-titres)."""
+    from .subtitles import fr_sentences
+    langs = config.SUB_LANGS_LONG if script.format == "long" else config.SUB_LANGS_SHORT
+    for lang in langs:
+        bad = [b.id for b in script.blocks if b.voice.strip() and not b.clip
+               and len(b.subs.get(lang) or []) != len(fr_sentences(b.voice))]
+        if bad:
+            add("warn", f"sous-titres {lang} : `subs.{lang}` absent ou au mauvais nombre de phrases dans {', '.join(bad)} "
+                        f"(sinon : skill llamakusi-sous-titres après le build)")
+
+
 def _lint_oral(script: VideoScript, add) -> None:
     """Registre oral : la voix doit se dire, pas se lire. Heuristiques (avertissements : à calibrer sur un lot)."""
     max_words = 15 if script.format == "short" else 20
@@ -305,6 +317,7 @@ def lint_script(script: VideoScript, publish: bool = False,
         add("warn", "description de moins de 200 mots (SEO/GEO : viser 200-300 mots pour un long)")
 
     _lint_oral(script, add)
+    _lint_subs(script, add)
 
     if script.format == "short":
         add("todo", "à vérifier à l'oreille : la dernière phrase se raccorde-t-elle à la première ? "
