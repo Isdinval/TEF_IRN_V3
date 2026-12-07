@@ -85,7 +85,8 @@ YT_AUTH = "https://accounts.google.com/o/oauth2/v2/auth"
 YT_TOKEN = "https://oauth2.googleapis.com/token"
 YT_TOKEN_FILE = config.ROOT / ".youtube_token.json"      # ignoré par git
 YT_API = "https://www.googleapis.com/youtube/v3"
-YT_SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube"   # `youtube` : playlists
+YT_SCOPE = ("https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube "
+            "https://www.googleapis.com/auth/youtube.force-ssl")   # `youtube` : playlists ; `force-ssl` : sous-titres (captions.*)
 
 
 class PublishError(RuntimeError):
