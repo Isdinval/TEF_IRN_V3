@@ -226,6 +226,28 @@ export default function LessonsList({ lessons, completedLessonIds }: { lessons: 
           </div>
         )}
       </section>
+
+      {/* Liste complète dans le HTML : le filtre de niveau est côté client, donc sans
+          ce bloc seules les leçons du niveau par défaut sont reliées pour Google. */}
+      <nav aria-label="Toutes les leçons par niveau" className="mt-16 border-t border-zinc-100 pt-10">
+        <h2 className="text-lg font-black text-zinc-900 uppercase tracking-tight mb-6">Toutes les leçons par niveau</h2>
+        <div className="grid gap-8 sm:grid-cols-2">
+          {levels.map((level) => (
+            <div key={level}>
+              <h3 className="text-xs font-black uppercase tracking-widest text-indigo-600 mb-3">Niveau {level}</h3>
+              <ul className="space-y-1.5">
+                {lessons.filter((lesson) => lesson.level === level).map((lesson) => (
+                  <li key={lesson.id}>
+                    <Link href={`/tef-irn/lessons/${lesson.slug}`} className="text-sm font-medium text-zinc-600 hover:text-indigo-600">
+                      {lesson.title.split(" | ")[0]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </nav>
     </div>
     </div>
   );
