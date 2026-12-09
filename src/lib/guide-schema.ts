@@ -4,6 +4,7 @@ export type GuideProduct = 'tef-irn' | 'examen-civique';
 
 interface GuideForSchema {
   title: string;
+  content?: string | null;
   description?: string | null;
   image_url?: string | null;
   category?: string | null;
@@ -33,7 +34,35 @@ function absoluteImageUrl(imageUrl: string | null | undefined, fallback: string)
   return /^https?:\/\//i.test(raw) ? raw : `${siteUrl}${raw}`;
 }
 
-/** Schémas JSON-LD (Article + BreadcrumbList) communs à tous les guides publics. */
+/** Retire la syntaxe markdown courante pour obtenir un texte brut (réponse FAQPage). */
+function stripMarkdown(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`#>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Extrait les paires question/réponse de la section "## FAQ" du contenu markdown.
+ * Même format que SpecialGuideSection : **Question** puis la réponse.
+ */
+function extractFaqItems(content: string | null | undefined): { question: string; answer: string }[] {
+  const section = content?.match(/## FAQ.*?(?=\n## |$)/s)?.[0];
+  if (!section) return [];
+  const body = section.split('\n').slice(1).join('\n');
+  const items: { question: string; answer: string }[] = [];
+  const regex = /(?:^|\n)\*\*(.*?)\*\*\n*(.*?)(?=\n\*\*|$)/gs;
+  let match;
+  while ((match = regex.exec(body)) !== null) {
+    const question = stripMarkdown(match[1]);
+    const answer = stripMarkdown(match[2]);
+    if (question && answer) items.push({ question, answer });
+  }
+  return items;
+}
+
+/** Schémas JSON-LD (Article + BreadcrumbList + FAQPage si le guide a une FAQ) communs à tous les guides publics. */
 export function buildGuideSchemas(product: GuideProduct, slug: string, guide: GuideForSchema) {
   const cfg = PRODUCTS[product];
   const url = `${siteUrl}${cfg.basePath}/guides/${slug}`;
@@ -73,5 +102,19 @@ export function buildGuideSchemas(product: GuideProduct, slug: string, guide: Gu
     ],
   };
 
-  return { article, breadcrumb };
+  const faqItems = extractFaqItems(guide.content);
+  const faq = faqItems.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "inLanguage": "fr",
+        "mainEntity": faqItems.map(({ question, answer }) => ({
+          "@type": "Question",
+          "name": question,
+          "acceptedAnswer": { "@type": "Answer", "text": answer },
+        })),
+      }
+    : null;
+
+  return { article, breadcrumb, faq };
 }

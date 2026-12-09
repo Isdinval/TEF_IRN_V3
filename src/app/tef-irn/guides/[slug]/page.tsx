@@ -21,12 +21,13 @@ export default async function GuideDetailPage(props: { params: Promise<{ slug: s
     notFound();
   }
 
-  const { article, breadcrumb } = buildGuideSchemas('tef-irn', slug, guide);
+  const { article, breadcrumb, faq } = buildGuideSchemas('tef-irn', slug, guide);
 
   return (
     <>
       <JsonLd data={article} id={`article-${slug}`} />
       <JsonLd data={breadcrumb} id={`guide-breadcrumb-${slug}`} />
+      {faq && <JsonLd data={faq} id={`faq-${slug}`} />}
       <GuideDetail guide={guide} />
     </>
   );

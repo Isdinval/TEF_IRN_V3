@@ -21,12 +21,13 @@ export default async function CivicGuideDetailPage(props: { params: Promise<{ sl
     notFound();
   }
 
-  const { article, breadcrumb } = buildGuideSchemas('examen-civique', slug, guide);
+  const { article, breadcrumb, faq } = buildGuideSchemas('examen-civique', slug, guide);
 
   return (
     <>
       <JsonLd data={article} id={`civic-article-${slug}`} />
       <JsonLd data={breadcrumb} id={`civic-guide-breadcrumb-${slug}`} />
+      {faq && <JsonLd data={faq} id={`civic-faq-${slug}`} />}
       <CivicGuideDetail guide={guide} />
     </>
   );

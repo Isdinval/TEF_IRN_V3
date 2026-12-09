@@ -47,18 +47,17 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOWED_PATHS,
       },
 
-      // === Bots IA "Mauvais" (entraînement / scraping agressif) ===
-      // Tokens vérifiés (2026) contre la documentation officielle de chaque
-      // fournisseur — cf. audit SEO/GEO du 2026-07. Corrections apportées :
-      //   - 'cohere-training' n'existe pas -> vrai token Cohere = 'cohere-ai'
-      //   - 'meta-llama' / 'LLaMA' sont des noms de modèles, pas des user-agents
-      //     HTTP -> vrai token Meta (crawler training) = 'Meta-ExternalAgent'
-      //   - 'weborama' retiré : pas de lien documenté avec le training IA
+      // === Bots IA d'entraînement ===
+      // Décision (déc. 2026) : autorisés sur les pages publiques pour que LlamaKusi entre dans la
+      // connaissance des modèles (réponses sans recherche web). Mêmes zones privées bloquées.
+      // Restent bloqués : Bytespider, anthropic-ai, cohere-ai, Meta-ExternalAgent, Diffbot.
+      {
+        userAgent: ['GPTBot', 'ClaudeBot', 'CCBot'],
+        allow: '/',
+        disallow: DISALLOWED_PATHS,
+      },
       {
         userAgent: [
-          'GPTBot',
-          'ClaudeBot',
-          'CCBot',
           'Bytespider',
           'anthropic-ai', // token déprécié, plus aucun crawler ne l'utilise — conservé sans risque
           'cohere-ai',

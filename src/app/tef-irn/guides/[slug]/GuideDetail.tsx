@@ -267,7 +267,7 @@ export default function GuideDetail({ guide }: { guide: Guide }) {
              <ChevronRight size={18} className="rotate-180" /> Voir tous les guides
            </Link>
            <div className="flex items-center gap-4 text-sm text-zinc-500 font-medium italic">
-             <Info size={14} /> Dernière mise à jour le {new Date(guide.updated_at || guide.created_at).toLocaleDateString()}
+             <Info size={14} /> Dernière mise à jour le {new Date(guide.updated_at || guide.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
            </div>
         </div>
       </main>
