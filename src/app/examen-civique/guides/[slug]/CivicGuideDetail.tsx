@@ -107,7 +107,9 @@ export default function CivicGuideDetail({ guide }: { guide: Guide }) {
                   L
                 </div>
                 <div>
-                   <p className="text-xs font-black text-zinc-900 uppercase tracking-widest">Par LlamaKusi</p>
+                   <p className="text-xs font-black text-zinc-900 uppercase tracking-widest">
+                     Par <Link href="/tef-irn/notre-histoire" className="underline underline-offset-4 decoration-zinc-300 hover:decoration-zinc-900">Olivier &amp; Grecia</Link>, fondateurs de LlamaKusi
+                   </p>
                    <p className="text-sm text-zinc-500 font-medium">Ressources examen civique</p>
                 </div>
              </div>
