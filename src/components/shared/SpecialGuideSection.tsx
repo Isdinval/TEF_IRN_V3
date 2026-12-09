@@ -89,7 +89,7 @@ export const SpecialGuideSection: React.FC<SpecialGuideSectionProps> = ({ title,
                 {item.question}
               </span>
             </AccordionTrigger>
-            <AccordionContent className="px-6 pb-6 text-slate-600 leading-relaxed text-base dark:text-slate-400 prose prose-slate dark:prose-invert max-w-none">
+            <AccordionContent keepMounted className="px-6 pb-6 text-slate-600 leading-relaxed text-base dark:text-slate-400 prose prose-slate dark:prose-invert max-w-none">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                 {item.answer}
               </ReactMarkdown>

@@ -1,6 +1,32 @@
 import { MetadataRoute } from 'next';
 import { siteUrl } from '@/lib/site';
 
+// Chemins à ne pas explorer. Partagé avec le groupe des bots IA « bons » : un bot qui
+// a son propre groupe ignore le groupe '*' (dont Googlebot), donc sans cette liste il
+// pourrait explorer l'admin, le login, l'API…
+const DISALLOWED_PATHS = [
+  '/tef-irn/dashboard',
+  '/tef-irn/practice',
+  '/tef-irn/writing',
+  '/tef-irn/grammar-check',
+  '/tef-irn/vocab',
+  '/tef-irn/oral',
+  '/tef-irn/coach',
+  '/tef-irn/correction',
+  '/api',
+  // Chemin réel du panneau admin : /tef-irn/admin/*, pas /admin/* (qui
+  // n'existe pas). L'ancienne règle '/admin' ne bloquait donc rien —
+  // le panneau admin était crawlable/indexable depuis le lancement.
+  '/tef-irn/admin',
+  '/tef-irn/login',
+  '/tef-irn/onboarding',
+  '/tef-irn/settings',
+  '/tef-irn/profile',
+  '/tef-irn/lessons/*/complete',
+  '/auth/reset-password',
+      '/sitemap-debug',
+];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
@@ -18,28 +44,7 @@ export default function robots(): MetadataRoute.Robots {
           '/examen-civique',
           '/examen-civique/*',
         ],
-        disallow: [
-          '/tef-irn/dashboard',
-          '/tef-irn/practice',
-          '/tef-irn/writing',
-          '/tef-irn/grammar-check',
-          '/tef-irn/vocab',
-          '/tef-irn/oral',
-          '/tef-irn/coach',
-          '/tef-irn/correction',
-          '/api',
-          // Chemin réel du panneau admin : /tef-irn/admin/*, pas /admin/* (qui
-          // n'existe pas). L'ancienne règle '/admin' ne bloquait donc rien —
-          // le panneau admin était crawlable/indexable depuis le lancement.
-          '/tef-irn/admin',
-          '/tef-irn/login',
-          '/tef-irn/onboarding',
-          '/tef-irn/settings',
-          '/tef-irn/profile',
-          '/tef-irn/lessons/*/complete',
-          '/auth/reset-password',
-          '/sitemap-debug',
-        ],
+        disallow: DISALLOWED_PATHS,
       },
 
       // === Bots IA "Mauvais" (entraînement / scraping agressif) ===
@@ -128,6 +133,7 @@ export default function robots(): MetadataRoute.Robots {
           'HuggingFace',
         ],
         allow: '/',
+        disallow: DISALLOWED_PATHS,
       },
     ],
 
