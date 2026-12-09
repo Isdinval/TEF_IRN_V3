@@ -416,7 +416,7 @@ function CivicExamContent() {
           <ExerciseLayout
             title={<>Passez un <span className="text-indigo-600">examen blanc</span></>}
             badge="Conditions réelles"
-            description={`${EXAM_QUESTION_COUNT} questions officielles, 45 minutes chronométrées en continu. Vous pouvez quitter et revenir, mais le temps continue de s'écouler pendant votre absence. Seuil de réussite : ${EXAM_PASS_THRESHOLD}/${EXAM_QUESTION_COUNT}.`}
+            description={`${EXAM_QUESTION_COUNT} questions, 45 minutes chronométrées en continu. Vous pouvez quitter et revenir, mais le temps continue de s'écouler pendant votre absence. Seuil de réussite : ${EXAM_PASS_THRESHOLD}/${EXAM_QUESTION_COUNT}.`}
           >
             <div className="space-y-6">
               <div className="space-y-2">

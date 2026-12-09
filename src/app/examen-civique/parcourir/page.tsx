@@ -8,7 +8,7 @@ import { CivicCatalogue } from "./CivicCatalogue";
 export const metadata: Metadata = {
   title: "Toutes les questions de l'examen civique — Réponses & sources | LlamaKusi",
   description:
-    "Parcourez toutes les questions officielles de l'examen civique avec réponse, explication et source. Filtrez par thématique pour réviser efficacement.",
+    "Parcourez toutes les questions d'entraînement de l'examen civique avec réponse, explication et source. Filtrez par thématique pour réviser efficacement.",
   alternates: {
     canonical: `${siteUrl}/examen-civique/parcourir`,
   },
@@ -49,7 +49,7 @@ export default async function ParcourirPage() {
       <JsonLd data={breadcrumbSchema} id="civic-parcourir-breadcrumb" />
       <div className="sr-only">
         <p>
-          Consultez gratuitement toutes les questions et réponses officielles de l'examen civique,
+          Consultez gratuitement toutes les questions et réponses d'entraînement sur l'examen civique,
           classées par thématique, avec explication et source du Ministère de l'Intérieur.
         </p>
       </div>

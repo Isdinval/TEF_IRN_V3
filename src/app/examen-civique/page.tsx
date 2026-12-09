@@ -74,7 +74,7 @@ export default async function ExamenCiviquePage() {
       <div className="sr-only">
         <p>
           Préparez-vous gratuitement à l'examen civique (naturalisation, carte de résident, carte de séjour pluriannuelle)
-          avec les questions officielles du Ministère de l'Intérieur. Révision adaptative,
+          avec des questions d'entraînement d'après les fiches officielles du Ministère de l'Intérieur. Révision adaptative,
           examens blancs chronométrés, sans inscription.
         </p>
         <section aria-label="Thématiques de l'examen civique">

@@ -4,14 +4,14 @@ import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Questions Examen Civique 2026 — Entraînement Gratuit | LlamaKusi",
   description:
-    "Préparez l'examen civique (naturalisation, carte de résident, séjour pluriannuel) : questions officielles, révision adaptative et examens blancs gratuits.",
+    "Préparez l'examen civique (naturalisation, carte de résident, séjour pluriannuel) : questions d'entraînement, révision adaptative et examens blancs gratuits.",
   alternates: {
     canonical: `${siteUrl}/examen-civique`,
   },
   openGraph: {
     title: "Questions Examen Civique 2026 — Entraînement Gratuit",
     description:
-      "Entraînez-vous gratuitement avec les questions officielles de l'examen civique (naturalisation, carte de résident, carte de séjour pluriannuelle). Examens blancs chronométrés inclus.",
+      "Entraînez-vous gratuitement avec des questions d'entraînement sur l'examen civique (naturalisation, carte de résident, carte de séjour pluriannuelle). Examens blancs chronométrés inclus.",
     url: `${siteUrl}/examen-civique`,
     type: "website",
     // Pas d'`images` ici : géré automatiquement par src/app/opengraph-image.tsx
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Questions Examen Civique 2026 — Entraînement Gratuit",
     description:
-      "Questions officielles du Ministère de l'Intérieur. Entraînement gratuit, sans inscription.",
+      "Questions d'entraînement d'après les fiches officielles du Ministère de l'Intérieur. Entraînement gratuit, sans inscription.",
   },
   keywords: [
     "examen civique naturalisation",

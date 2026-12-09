@@ -15,7 +15,7 @@ export interface CivicQuestion {
 }
 
 /**
- * Récupère toutes les questions officielles de l'examen civique (toutes démarches et
+ * Récupère toutes les questions de l'examen civique (toutes démarches et
  * thématiques confondues). Le filtrage par démarche (mention) et thématique se fait ensuite
  * côté client dans /parcourir : à ce volume (quelques dizaines de questions), un seul
  * aller-retour serveur évite un refetch réseau à chaque changement de filtre, et surtout

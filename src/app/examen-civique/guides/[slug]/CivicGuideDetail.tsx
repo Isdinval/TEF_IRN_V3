@@ -220,7 +220,7 @@ export default function CivicGuideDetail({ guide }: { guide: Guide }) {
               Ce guide vous a donné les bases. Entraînez-vous dès maintenant, gratuitement.
             </h2>
             <p className="text-indigo-100 text-xl font-medium">
-              Questions officielles, révision adaptative et examens blancs chronométrés — sans inscription requise.
+              Questions d'entraînement, révision adaptative et examens blancs chronométrés — sans inscription requise.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <Link href="/examen-civique/entrainement" className="w-full sm:w-auto">
@@ -244,10 +244,10 @@ export default function CivicGuideDetail({ guide }: { guide: Guide }) {
             <div className="flex-grow space-y-2 text-center md:text-left">
               <h3 className="font-black text-zinc-900 text-xl">À propos de LlamaKusi</h3>
               <p className="text-zinc-600">
-                LlamaKusi propose une préparation gratuite à l&apos;examen civique (naturalisation, carte de résident, carte de séjour pluriannuelle) à partir des questions officielles du Ministère de l&apos;Intérieur, ainsi qu&apos;un accompagnement complet pour le TEF IRN.
+                LlamaKusi propose une préparation gratuite à l&apos;examen civique (naturalisation, carte de résident, carte de séjour pluriannuelle) à partir des fiches officielles du Ministère de l&apos;Intérieur, ainsi qu&apos;un accompagnement complet pour le TEF IRN.
               </p>
               <div className="flex flex-wrap justify-center md:justify-start gap-4 pt-2">
-                <Badge variant="outline" className="bg-white border-zinc-200 text-zinc-500 font-bold">Questions officielles Ministère de l&apos;Intérieur</Badge>
+                <Badge variant="outline" className="bg-white border-zinc-200 text-zinc-500 font-bold">D&apos;après les fiches officielles du Ministère de l&apos;Intérieur</Badge>
                 <Badge variant="outline" className="bg-white border-zinc-200 text-zinc-500 font-bold">100% gratuit</Badge>
                 <Badge variant="outline" className="bg-white border-zinc-200 text-zinc-500 font-bold">Technologie IA 2026</Badge>
               </div>

@@ -5,7 +5,7 @@ import { CivicExam } from "./CivicExam";
 export const metadata: Metadata = {
   title: "Examen blanc civique — 40 questions, conditions réelles | LlamaKusi",
   description:
-    "Passez un examen blanc gratuit de l'examen civique : 40 questions officielles, 45 minutes, conditions réelles. Résultat détaillé par thématique.",
+    "Passez un examen blanc gratuit de l'examen civique : 40 questions, 45 minutes, conditions réelles. Résultat détaillé par thématique.",
   alternates: {
     canonical: `${siteUrl}/examen-civique/examen-blanc`,
   },

@@ -257,7 +257,7 @@ function CivicGuideCatalogueContent({ guides }: { guides: Guide[] }) {
               Les guides vous donnent la théorie, <br />à vous la <span className="text-indigo-500">pratique</span>.
             </h2>
             <p className="text-zinc-400 text-xl font-medium leading-relaxed">
-              Entraînez-vous gratuitement avec les questions officielles du Ministère de l'Intérieur, sans inscription requise.
+              Entraînez-vous gratuitement avec des questions d'entraînement d'après les fiches officielles du Ministère de l'Intérieur, sans inscription requise.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-6 pt-4">
               <Link href="/examen-civique/entrainement">

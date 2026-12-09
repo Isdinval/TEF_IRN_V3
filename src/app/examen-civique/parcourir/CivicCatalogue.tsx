@@ -65,7 +65,7 @@ function CivicCatalogueContent({ initialQuestions }: { initialQuestions: CivicQu
     <div className="min-h-screen bg-zinc-50">
       <div className="max-w-4xl mx-auto px-6 py-8 lg:px-10">
         <ExerciseLayout
-          title={<>Parcourez les <span className="text-indigo-600">questions officielles</span></>}
+          title={<>Parcourez les <span className="text-indigo-600">questions d'entraînement</span></>}
           badge="Catalogue complet"
           description="Réponse, explication et source pour chaque question, classées par thématique. Idéal pour découvrir un sujet ou vérifier une réponse."
         />

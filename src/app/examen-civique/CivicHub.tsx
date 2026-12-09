@@ -305,7 +305,7 @@ function CivicHubContent({ civicGuides, faq }: CivicHubProps) {
         <ExerciseLayout
           title={<>Préparez votre <span className="text-indigo-600">examen civique</span></>}
           badge="100 % gratuit"
-          description={`Obligatoire depuis janvier 2026 (carte de séjour pluriannuelle, carte de résident, naturalisation).${filteredCount !== null ? ` ${filteredCount} questions officielles disponibles.` : ""}`}
+          description={`Obligatoire depuis janvier 2026 (carte de séjour pluriannuelle, carte de résident, naturalisation).${filteredCount !== null ? ` ${filteredCount} questions d'entraînement disponibles.` : ""}`}
         >
           {/* Réassurance */}
           <div className="grid grid-cols-3 gap-2">
