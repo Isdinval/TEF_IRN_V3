@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase-server';
 import { notFound, redirect } from 'next/navigation';
+import Link from 'next/link';
 import LessonInteractive from './LessonInteractive';
 import { siteUrl } from '@/lib/site';
 import JsonLd from '@/components/shared/JsonLd';
@@ -62,6 +63,12 @@ export default async function LessonPage(props: { params: Promise<{ slug: string
       }
     }
   }
+
+  // Leçons voisines (même niveau, même catégorie) : liens crawlables entre leçons.
+  const siblings = await getLessonsForParcours(lesson.level, lesson.category, supabase);
+  const lessonIndex = siblings.findIndex((l) => l.id === lesson.id);
+  const prevLesson = lessonIndex > 0 ? siblings[lessonIndex - 1] : null;
+  const nextLesson = lessonIndex >= 0 && lessonIndex < siblings.length - 1 ? siblings[lessonIndex + 1] : null;
 
   const lessonUrl = `${siteUrl}/tef-irn/lessons/${lesson.slug}`;
 
@@ -180,6 +187,26 @@ export default async function LessonPage(props: { params: Promise<{ slug: string
             initialUser={user}
           />
         </article>
+
+        {(prevLesson || nextLesson) && (
+          <nav
+            aria-label={`Leçons ${lesson.level} · ${lesson.category}`}
+            className="mx-auto grid max-w-5xl gap-4 px-4 sm:grid-cols-2 md:px-10 lg:px-12"
+          >
+            {prevLesson ? (
+              <Link href={`/tef-irn/lessons/${prevLesson.slug}`} rel="prev" className="rounded-2xl border border-zinc-100 bg-white p-4 shadow-sm hover:border-indigo-200">
+                <span className="block text-xs font-black uppercase tracking-widest text-zinc-500">← Leçon précédente</span>
+                <span className="mt-1 block text-sm font-bold text-zinc-900">{prevLesson.title.split(' | ')[0]}</span>
+              </Link>
+            ) : <span />}
+            {nextLesson && (
+              <Link href={`/tef-irn/lessons/${nextLesson.slug}`} rel="next" className="rounded-2xl border border-zinc-100 bg-white p-4 text-right shadow-sm hover:border-indigo-200 sm:col-start-2">
+                <span className="block text-xs font-black uppercase tracking-widest text-zinc-500">Leçon suivante →</span>
+                <span className="mt-1 block text-sm font-bold text-zinc-900">{nextLesson.title.split(' | ')[0]}</span>
+              </Link>
+            )}
+          </nav>
+        )}
       </main>
     </>
   );
