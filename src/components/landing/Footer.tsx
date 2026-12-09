@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Instagram, Linkedin, Mail, Youtube } from "lucide-react";
-import { contactEmail, socialLinks } from "@/lib/site";
+import { contactEmail, socialLinks, openDataLinks } from "@/lib/site";
 import { Logo } from "./Logo";
 
 function TikTokIcon({ className }: { className?: string }) {
@@ -39,6 +39,7 @@ export function Footer() {
         { name: "Guides Examen Civique", href: "/examen-civique/guides" },
         { name: "Notre histoire", href: "/tef-irn/notre-histoire" },
         { name: "Test gratuit", href: "/tef-irn/exercice-gratuit" },
+        { name: "Données ouvertes (data.gouv.fr)", href: openDataLinks.organization },
       ]
     },
     {

@@ -10,3 +10,8 @@ export const socialLinks = [
   { id: 'instagram', name: 'Instagram', href: 'https://www.instagram.com/llamakusi/' },
   { id: 'tiktok', name: 'TikTok', href: 'https://www.tiktok.com/@llamakusi' },
 ] as const;
+
+/** Données ouvertes publiées sur data.gouv.fr (Footer, JSON-LD Organization.sameAs). */
+export const openDataLinks = {
+  organization: 'https://www.data.gouv.fr/organizations/llamakusi/',
+} as const;

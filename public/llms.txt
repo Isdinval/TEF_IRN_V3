@@ -20,15 +20,22 @@ Niveaux visés : A2 (carte de séjour pluriannuelle), B1 (carte de résident), B
 
 ## Examen Civique (obligatoire depuis le 1er janvier 2026)
 
-Depuis le 1er janvier 2026, toute première demande de carte de séjour pluriannuelle (CSP), de carte de résident (CR) ou de naturalisation est soumise à un examen civique : un QCM de 40 questions officielles du Ministère de l'Intérieur sur les valeurs, les institutions et l'histoire de la France (seuil de réussite : 32/40, durée : 45 minutes).
+Depuis le 1er janvier 2026, toute première demande de carte de séjour pluriannuelle (CSP), de carte de résident (CR) ou de naturalisation est soumise à un examen civique : un QCM de 40 questions sur les valeurs, les institutions et l'histoire de la France (seuil de réussite : 32/40, durée : 45 minutes).
 
-LlamaKusi propose une préparation gratuite et sans inscription à cet examen, distincte de l'offre TEF IRN :
+LlamaKusi propose une préparation gratuite et sans inscription à cet examen, distincte de l'offre TEF IRN. Les questions d'entraînement sont rédigées par LlamaKusi à partir des fiches officielles du Ministère de l'Intérieur (formation-civique.interieur.gouv.fr) ; elles ne sont pas les questions de l'examen officiel :
 
 - **[Préparer l'examen civique](https://llamakusi.com/examen-civique)** : présentation, thématiques officielles, examens blancs chronométrés
 - **[Suis-je concerné ? Test d'éligibilité](https://llamakusi.com/examen-civique/eligibilite)** : vérifier en 3 questions si l'examen civique est obligatoire ou si une dispense s'applique
-- **[Catalogue complet des questions](https://llamakusi.com/examen-civique/parcourir)** : toutes les questions officielles avec réponse, explication et source, classées par thématique
+- **[Catalogue complet des questions](https://llamakusi.com/examen-civique/parcourir)** : toutes les questions d'entraînement LlamaKusi avec réponse, explication et fiche officielle d'origine, classées par thématique
 - **[Guides examen civique](https://llamakusi.com/examen-civique/guides)** : naturalisation, carte de séjour pluriannuelle, carte de résident
 - **[Centres d'examen agréés](https://llamakusi.com/examen-civique/centres)** : liste des centres agréés CCI en France (adresse, contact) pour passer l'examen civique
+
+## Données ouvertes
+
+LlamaKusi publie des données de référence sur l'examen civique sur data.gouv.fr (Licence Ouverte 2.0) : questions d'entraînement à choix multiples avec réponses, thèmes évalués et fiches officielles du ministère de l'Intérieur. Ces questions d'entraînement ne sont pas les questions officielles de l'examen.
+
+- **[Organisation LlamaKusi sur data.gouv.fr](https://www.data.gouv.fr/organizations/llamakusi/)** : présentation et jeux de données publiés
+- **[Jeu de données Examen civique](https://www.data.gouv.fr/datasets/examen-civique-referentiel-des-themes-evalues-fiches-officielles-et-exemples-de-questions)** : questions d'entraînement avec réponses, thèmes, fiches officielles
 
 ## À propos de ce fichier
 

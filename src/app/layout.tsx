@@ -10,7 +10,7 @@ import { AuthProvider } from "@/components/providers/AuthProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { createClient } from "@/lib/supabase-server";
 import { Analytics } from "@vercel/analytics/next";
-import { siteUrl, socialLinks, contactEmail } from "@/lib/site";
+import { siteUrl, socialLinks, contactEmail, openDataLinks } from "@/lib/site";
 import JsonLd from "@/components/shared/JsonLd";
 
 const inter = Inter({
@@ -95,7 +95,7 @@ export default async function RootLayout({
       "height": 200
     },
     "description": "LlamaKusi est une plateforme d'apprentissage alimentée par l'intelligence artificielle pour préparer le TEF IRN et l'examen civique (naturalisation, carte de résident, carte de séjour pluriannuelle).",
-    "sameAs": socialLinks.map((link) => link.href),
+    "sameAs": [...socialLinks.map((link) => link.href), openDataLinks.organization],
     "contactPoint": {
       "@type": "ContactPoint",
       "contactType": "customer support",
