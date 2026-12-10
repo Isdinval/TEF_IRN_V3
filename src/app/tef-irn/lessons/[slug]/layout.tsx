@@ -19,7 +19,8 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     return { title: 'Leçon non trouvée', alternates: { canonical: `/tef-irn/lessons/${slug}` } };
   }
 
-  const title = `${lesson.title} (${lesson.level})`;
+  // Les titres de leçon sont de la forme « Titre court | sous-titre long » : seul le titre court va dans <title> (Bing signale > 70 car.).
+  const title = `${lesson.title.split(' | ')[0]} (${lesson.level})`;
   const description = lesson.objective || `Apprenez ${lesson.title} pour réussir votre examen TEF IRN. Leçon interactive niveau ${lesson.level}.`;
 
   return {

@@ -85,6 +85,8 @@ const GuideContent: React.FC<GuideContentProps> = ({ guide }) => {
 
   // Custom components for ReactMarkdown
   const components = {
+    // Le H1 de la page est celui de GuideDetail : un H1 dans le contenu est rendu en H2 (un seul H1 par page).
+    h1: ({ children }: any) => <h2 className="text-3xl font-black mt-12 mb-6 tracking-tight text-zinc-900 dark:text-zinc-100">{children}</h2>,
     h2: ({ children, ...props }: any) => {
       const text = String(children);
       const id = text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
