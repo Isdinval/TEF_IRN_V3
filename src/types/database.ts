@@ -10,6 +10,11 @@ export interface Profile {
   streak_count: number;
   last_activity_at: string;
   subscription_tier: 'gratuit' | 'essentiel' | 'premium' | 'super_premium';
+  stripe_customer_id?: string | null;
+  stripe_subscription_id?: string | null;
+  subscription_status?: string | null;
+  billing_cycle?: 'monthly' | '4months' | null;
+  subscription_ends_at?: string | null;
   ai_credits: number;
   onboarding_completed: boolean;
   target_exam_date: string | null;
