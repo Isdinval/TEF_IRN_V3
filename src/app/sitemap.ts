@@ -68,17 +68,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const staticUrls: MetadataRoute.Sitemap = [
-    { url: rootPath, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 1.0 },
+    { url: rootPath, changeFrequency: 'weekly' as const, priority: 1.0 },
     // Page d'acquisition examen civique — hors /tef-irn, priorité maximale car produit d'entrée
     {
       url: `${siteUrl}/examen-civique`,
-      lastModified: new Date(),
       changeFrequency: 'weekly' as const,
       priority: 0.95,
     },
     {
       url: `${siteUrl}/examen-civique/eligibilite`,
-      lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.85,
     },
@@ -90,30 +88,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${siteUrl}/examen-civique/parcourir`,
-      lastModified: new Date(),
       changeFrequency: 'weekly' as const,
       priority: 0.85,
     },
     {
       url: `${siteUrl}/examen-civique/guides`,
-      lastModified: new Date(),
       changeFrequency: 'weekly' as const,
       priority: 0.85,
     },
     {
       url: `${siteUrl}/examen-civique/centres`,
-      lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     },
     // /examen-civique/entrainement et /examen-blanc sont volontairement absents :
     // pages d'exercice pur (robots noindex), pas de contenu propre à indexer.
-    { url: `${rootPath}/lessons`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.9 },
-    { url: `${rootPath}/guides`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.9 },
-    { url: `${rootPath}/parcours`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.85 },
+    { url: `${rootPath}/lessons`, changeFrequency: 'weekly' as const, priority: 0.9 },
+    { url: `${rootPath}/guides`, changeFrequency: 'weekly' as const, priority: 0.9 },
+    { url: `${rootPath}/parcours`, changeFrequency: 'weekly' as const, priority: 0.85 },
     {
       url: `${rootPath}/notre-histoire`,
-      lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.7,
       images: [
@@ -124,10 +118,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         MASCOT_IMAGE_URL,
       ],
     },
-    { url: `${rootPath}/conditions-utilisation`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.3 },
-    { url: `${rootPath}/politique-de-confidentialite`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.3 },
+    { url: `${rootPath}/conditions-utilisation`, changeFrequency: 'yearly' as const, priority: 0.3 },
+    { url: `${rootPath}/politique-de-confidentialite`, changeFrequency: 'yearly' as const, priority: 0.3 },
     // mentions-legales volontairement absente : page en noindex tant que l'identité juridique n'est pas complétée
-    { url: `${rootPath}/cookies`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.3 },
+    { url: `${rootPath}/cookies`, changeFrequency: 'yearly' as const, priority: 0.3 },
   ];
 
   return [...staticUrls, ...lessonUrls, ...guideUrls, ...civicGuideUrls, ...parcoursUrls];
