@@ -30,6 +30,12 @@ export function initializePostHog() {
     // inscription, page tarifs) sont sous-comptés.
     capture_pageview: 'history_change',
     capture_exceptions: true,
+    // Origine YouTube : ?v=<code> sur le lien de la chaîne ou d'une vidéo.
+    // Stocké une seule fois et joint à tous les événements suivants (dont signup_success).
+    loaded: (ph) => {
+      const v = new URLSearchParams(window.location.search).get('v');
+      if (v) ph.register_once({ yt_video: v.slice(0, 80) });
+    },
   });
   initialized = true;
 }
