@@ -15,6 +15,7 @@
   python cli.py publish short-03 --dry       # aperçu des textes ; puis --confirm-public = publication PUBLIQUE (YouTube, Facebook, Instagram)
   python cli.py publish-auth youtube         # une fois : autorisation OAuth YouTube
   python cli.py captions short-03            # envoie les pistes .srt d'une vidéo déjà publiée (reprise après quota)
+  python cli.py auto [--dry]                 # cycle SANS intervention : pull, approve (lint), build, publication YouTube programmée, push
   python cli.py comment [--post] [ids…]      # 1er commentaire des vidéos publiques : état sans option, --post pour l'envoyer
   python cli.py list                         # état de tous les scripts
   python cli.py quiz co <uuid-question>        # Short Quiz (pilier G) depuis une question CO/CE de la base
@@ -411,6 +412,76 @@ def cmd_week(args) -> int:
     return 1 if failed else 0
 
 
+def _git(*a: str) -> int:
+    return subprocess.run(["git", *a], cwd=config.ROOT).returncode
+
+
+def _slot_datetime(slot: str) -> datetime:
+    """« 29/11/2026 (dimanche) à 11h00 » (sortie de `_publish_slot`) → datetime Paris."""
+    m = re.match(r"(\d{2}/\d{2}/\d{4}) .* à (\d{1,2}h\d{2})", slot)
+    return _parse_at(f"{m[1]} {m[2]}")
+
+
+def cmd_auto(args) -> int:
+    """Cycle SANS intervention (tâche planifiée hebdo) : git pull, approbation des drafts qui passent `lint --publish`,
+    build, publication YouTube programmée sur les créneaux habituels, archivage dans scripts/OLD, commit + push.
+    Un script en erreur (lint, build, envoi) est sauté et signalé : les autres continuent. `--dry` : plan seul."""
+    platforms = [x.strip() for x in args.platforms.split(",") if x.strip()]
+    if not args.dry and not args.no_git and _git("pull", "--rebase", "--autostash"):
+        print("✗ git pull impossible : cycle arrêté")
+        return 1
+    if args.dry:
+        scripts = schema.load_all(config.SCRIPTS_DIR)
+        blocked = {i.script_id for i in lint.lint_all([s for s in scripts if s.status == "draft"], publish=True)
+                   if i.level == "error" and "status !=" not in i.message}
+        ready = [s for s in scripts if s.status == "approved" or (s.status == "draft" and s.id not in blocked)]
+    else:
+        cmd_approve(argparse.Namespace(ids=[], force=False))
+        ready = [s for s in schema.load_all(config.SCRIPTS_DIR) if s.status == "approved"]
+    todo = _lot_order([s for s in ready if not publish_mod.youtube_published(s.id, config.build_dir(s))])
+    if not todo:
+        print("· rien à publier")
+        return 0
+    start = args.start or date.today() + timedelta(days=1)
+    done, failed = [], []
+    for n, s in enumerate(todo, 1):
+        slot = _publish_slot(n, start)
+        print(f"\n=== [{n}/{len(todo)}] {s.id} — {slot} ===")
+        if args.dry:
+            continue
+        bdir = config.build_dir(s)
+        try:
+            if not (bdir / "out.mp4").exists():
+                ns = argparse.Namespace(id=s.id, until="render", dry=False, proportional=False, force=False, no_bg=False,
+                                        background=None, placeholder_mascots=False, no_preview=True, publish_slot=slot)
+                if cmd_build(ns):
+                    raise RuntimeError("build en échec")
+            at = _slot_datetime(slot)
+            publish_mod.check_publishable(s, platforms, True, at)
+            if lint.has_errors(lint.lint_all([s], publish=True)):
+                raise RuntimeError("lint --publish en erreur")
+            results = publish_mod.publish(s, bdir, platforms, at=at)
+            for name, r in results.items():
+                print(f"  {name} : {r}")
+            if any(r.startswith("✗") for r in results.values()):
+                raise RuntimeError("envoi en échec")
+            (config.SCRIPTS_DIR / "OLD").mkdir(exist_ok=True)
+            (config.SCRIPTS_DIR / f"{s.id}.yaml").replace(config.SCRIPTS_DIR / "OLD" / f"{s.id}.yaml")
+            done.append(s.id)
+        except (Exception, SystemExit) as exc:          # check_publishable quitte par SystemExit
+            print(f"✗ {s.id} sauté : {exc}")
+            failed.append(s.id)
+    if done and not args.no_git:
+        _git("add", "-A", "scripts", "youtube_ids.yaml")
+        if _git("diff", "--cached", "--quiet"):                # quelque chose à commiter
+            _git("commit", "-m", f"auto: publié {' '.join(done)}")
+            if _git("push"):
+                print("⚠ git push échoué : à pousser à la main")
+    if not args.dry:
+        print(f"\n{len(done)} publiée(s)" + (f" · sautée(s) : {', '.join(failed)}" if failed else ""))
+    return 1 if failed else 0
+
+
 def cmd_studio(args) -> int:
     scripts = schema.load_all(config.SCRIPTS_DIR)
     if not args.all:
@@ -649,6 +720,13 @@ def main() -> int:
     p.add_argument("--no-preview", action="store_true", help="ne génère pas l'image d'aperçu avec l'interface des réseaux")
     p.set_defaults(fn=cmd_build)
 
+
+    p = sub.add_parser("auto", help="cycle sans intervention : pull, approbation par lint, build, publication YouTube programmée, archivage, push")
+    p.add_argument("--dry", action="store_true", help="plan seul : aucun git, build, publication ni écriture")
+    p.add_argument("--start", type=_parse_start, help="date de la 1re publication (défaut : demain)")
+    p.add_argument("--platforms", default="youtube", help="défaut : youtube")
+    p.add_argument("--no-git", action="store_true", help="ni pull, ni commit, ni push")
+    p.set_defaults(fn=cmd_auto)
 
     p = sub.add_parser("week", help="génère TOUTES les vidéos du lot (scripts `approved` sans out.mp4, ou ids donnés)")
     p.add_argument("ids", nargs="*")

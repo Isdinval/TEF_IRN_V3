@@ -195,6 +195,37 @@ Prérequis : `build/<id>/out.mp4`, `lint --publish` sans erreur (script `approve
 - Titre = `title` ; description = `publish.description` (sinon : titre + phrase de présentation selon `product` + lien llamakusi.com) + hashtags `publish.hashtags` (sinon jeu par `product`, ex. Examen Civique : `#LlamaKusi #ExamenCivique #CSP #CarteDeResident #Naturalisation`).
 - Une erreur sur une plateforme n'arrête pas les autres ; code de sortie 1 si au moins une échoue.
 
+### `auto` — cycle hebdomadaire sans intervention
+
+```
+python cli.py auto --dry     # plan seul : quels scripts, à quels créneaux (aucun git, build ni envoi)
+python cli.py auto           # le cycle complet
+```
+
+**Étapes** : `git pull --rebase --autostash` → approbation des scripts `draft` qui ne lèvent aucune erreur `lint --publish` (les autres restent `draft`) → pour chaque script `approved` pas encore sur YouTube (ni dans `youtube_ids.yaml`, ni dans `published.json`) : build s'il n'y a pas de `out.mp4`, contrôle `check_publishable` et `lint --publish`, envoi YouTube **programmé** (privé + `publishAt`, miniature, playlist, sous-titres), puis archivage dans `scripts/OLD/` → commit (`scripts/`, `youtube_ids.yaml`) et `git push`.
+
+**Créneaux** : ceux de `week` (`_publish_slot`), à partir de demain (`--start` pour changer) : long d'abord s'il y en a un, puis les Shorts dans l'ordre des fichiers.
+
+**Contrôles** : plus d'`approve` manuel, de confirmation `--confirm-public` ni de visionnage. Restent, automatiques : `lint --publish` (claims sourcées, cartes non provisoires, commentaire unique sans lien) et `check_publishable`. Un script qui échoue (lint, build, envoi) est sauté et signalé (`✗ <id> sauté`), reste à sa place et est réessayé au cycle suivant ; le code retour est 1 s'il y a eu un échec. Un `git pull` impossible arrête tout le cycle.
+
+**Planification Windows** (une fois). `comment_auto.bat` appelle directement le python de l'environnement ; pour un build il faut l'environnement **activé** (DLL des paquets conda, ffmpeg) :
+
+```bat
+@echo off
+call D:\ANACONDA\condabin\conda.bat activate llamakusi_pipeline_youtube
+cd /d D:\TEF_IRN_V3\TEF_IRN_V3\llamakusi-video-pipeline
+echo ===== %date% %time% >> auto_log.txt
+python cli.py auto >> auto_log.txt 2>&1
+```
+
+```
+schtasks /create /tn "LlamaKusi cycle hebdo" /tr "D:\TEF_IRN_V3\TEF_IRN_V3\llamakusi-video-pipeline\auto_weekly.bat" /sc weekly /d MON /st 09:00
+```
+
+Cocher ensuite « Exécuter la tâche dès que possible si un démarrage planifié est manqué » (Propriétés > Paramètres). Le PC doit être allumé : le build de 7 Shorts prend du temps. Tester d'abord avec `python cli.py auto --dry`.
+
+**Limites** : la « Vidéo associée » reste à régler à la main dans Studio. Les commentaires sont postés par la tâche `comment` (voir ci-dessous), pas par `auto`. La tâche planifiée Claude qui écrit le lot du lundi pousse son commit sur `main` ; si elle n'y arrive pas, le lot reste un patch à appliquer à la main (`git am`) et `auto` n'a rien à publier.
+
 ### `comment` — 1er commentaire des vidéos publiques
 
 ```

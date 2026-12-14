@@ -427,6 +427,12 @@ def youtube_captions(script: VideoScript, bdir: Path) -> list[str]:
     return _send_captions(script, bdir, video_id, _youtube_headers()) or [f"✓ pistes à jour ({', '.join(sub_langs(script))})"]
 
 
+def youtube_published(script_id: str, bdir: Path) -> bool:
+    """Vrai si la vidéo est déjà sur YouTube (id dans `youtube_ids.yaml` ou envoi noté dans published.json)."""
+    state = bdir / "published.json"
+    return script_id in _youtube_ids() or bool(state.exists() and json.loads(state.read_text(encoding="utf-8")).get("youtube"))
+
+
 def _channel_id(h: dict[str, str]) -> str:
     items = _http("GET", f"{YT_API}/channels?part=id&mine=true", headers=h).json().get("items", [])
     if not items:

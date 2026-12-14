@@ -33,6 +33,10 @@ Musique : déposer `assets/music/bed.wav` (30 s, générée avec le prompt de la
 (actif par défaut ; `RETRO=0` dans `.env` pour le désactiver). Installation une fois : Node.js 18+, `cd retro && npm install`, `pip install -r retro/requirements.txt`.
 Il faut une musique. Détails dans [`retro/README.md`](retro/README.md).
 
+## Mode automatique (sans intervention)
+
+`python cli.py auto` enchaîne tout le lot : `git pull`, approbation des scripts `draft` qui passent `lint --publish`, build, publication YouTube **programmée** sur les créneaux habituels (à partir de demain), archivage dans `scripts/OLD/`, commit et push. Un script en erreur est sauté et signalé, les autres continuent ; il est réessayé au cycle suivant. `python cli.py auto --dry` montre le plan sans rien faire. Prévu pour une tâche planifiée Windows chaque lundi (détails dans `DOCUMENTATION.md`, section `auto`) ; `comment` tourne à part, après chaque mise en ligne. Reste manuel : la « Vidéo associée » dans Studio (l'API ne le permet pas).
+
 ## Aide-mémoire : routine de la semaine
 
 Le lot (**7 Shorts** : piliers A, B, D, E, F + 2 Quiz CO/CE du pilier G) arrive de la tâche planifiée sous forme de patch.
