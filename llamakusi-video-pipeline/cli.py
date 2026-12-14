@@ -386,7 +386,8 @@ def cmd_week(args) -> int:
         print("✗ aucun script `approved` à générer (donner des ids, ou passer les scripts validés en `status: approved`)")
         return 1
     ids = [s.id for s in scripts]
-    print(f"Lot (Long d'abord, puis Shorts) : {' · '.join(ids)}")
+    ordre = " (long d'abord, puis Shorts)" if any(s.format == "long" for s in scripts) else ""
+    print(f"Lot{ordre} : {' · '.join(ids)}")
     if lint.has_errors(lint.lint_all(scripts, publish=False)):
         print("✗ lint en erreur : corriger d'abord (python cli.py lint " + " ".join(ids) + ")")
         return 1
@@ -527,7 +528,7 @@ TEMPLATE = """# Script {id} — à compléter puis : python cli.py lint {id}
 id: {id}
 format: short
 status: draft            # draft → approved (après VOTRE relecture, GATE 1)
-pillar: {pillar}         # A produit TEF · B actu · C méthode · D civique · E FLE · F comparatif
+pillar: {pillar}         # A produit TEF · B actu · C méthode (en pause) · D civique · E FLE · F comparatif · G quiz CO/CE (cli.py quiz)
 product: {product}       # tef_irn | examen_civique | both | fle_bridge
 hook_formula: {formula}  # stakes | contrarian | curiosity_gap | in_medias_res | direct_promise
 accent: {accent}         # indigo (TEF) | blue (civique) | gold
@@ -564,8 +565,9 @@ def cmd_new(args) -> int:
     if path.exists():
         print(f"✗ {path.name} existe déjà")
         return 1
-    accent = {"A": "indigo", "C": "indigo", "D": "blue"}.get(args.pillar, "gold")
-    product = args.product or {"A": "tef_irn", "C": "tef_irn", "D": "examen_civique", "E": "fle_bridge"}.get(args.pillar, "both")
+    accent = {"A": "indigo", "C": "indigo", "D": "blue", "G": "indigo"}.get(args.pillar, "gold")
+    product = args.product or {"A": "tef_irn", "C": "tef_irn", "D": "examen_civique", "E": "fle_bridge",
+                               "G": "tef_irn"}.get(args.pillar, "both")
     path.write_text(TEMPLATE.format(id=args.id, pillar=args.pillar, product=product,
                                     formula=args.formula, accent=accent), encoding="utf-8")
     print(f"✓ {path} — remplir les « À REMPLACER », puis : python cli.py lint {args.id}")
@@ -687,7 +689,7 @@ def main() -> int:
 
     p = sub.add_parser("new")
     p.add_argument("id")
-    p.add_argument("--pillar", choices=list("ABCDEF"), required=True)
+    p.add_argument("--pillar", choices=list("ABCDEFG"), required=True)
     p.add_argument("--product", choices=["tef_irn", "examen_civique", "both", "fle_bridge"])
     p.add_argument("--formula", default="stakes",
                    choices=["stakes", "contrarian", "curiosity_gap", "in_medias_res", "direct_promise"])
