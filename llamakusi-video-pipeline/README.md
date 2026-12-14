@@ -62,11 +62,15 @@ python cli.py publish short-NN --at "JJ/MM HH:MM" --platforms youtube --confirm-
 python cli.py captions <id>                 # seulement si l'envoi des sous-titres a échoué (403)
 
 # 6. Textes Studio, miniatures, suivi
-python cli.py studio --all --start JJ/MM    # build/<id>/studio.txt (titre, description, tags, playlist, vidéo associée, commentaire à épingler)
+python cli.py studio --all --start JJ/MM    # build/<id>/studio.txt (titre, description, tags, playlist, vidéo associée, 1er commentaire)
 git add youtube_ids.yaml ; git commit -m "ids YouTube lot SWW" ; git push
+
+# 7. Une fois les vidéos PUBLIQUES (impossible de commenter une vidéo privée ou programmée)
+python cli.py comment                       # état en lecture seule : public ? déjà commenté ? texte prévu
+python cli.py comment --post --limit 3      # poste le 1er commentaire (publish.first_comment), à contrôler sur YouTube ; puis sans --limit
 ```
 
-À la main dans YouTube Studio (l'API ne le permet pas) : régler la **« Vidéo associée »** de chaque Short (indiquée dans `studio.txt`), puis poster et épingler le commentaire.
+À la main dans YouTube Studio (l'API ne le permet pas) : régler la **« Vidéo associée »** de chaque Short (indiquée dans `studio.txt`), puis, une fois la vidéo publique, `python cli.py comment --post` (1er commentaire). L'épingler reste manuel et facultatif : l'API YouTube ne le permet pas.
 
 Points d'attention :
 - `.env` : `TTS_BUDGET_USD` = solde Gemini actuel (la `[note]` en déduit le reste ; Google ne donne pas le solde par l'API). Environ 0,005 $ par Short, 0,05 $ par long.
@@ -92,13 +96,14 @@ Points d'attention :
 | Textes Studio | `python cli.py studio <id…>` ou `--all` |
 | Miniatures | `python cli.py thumbnail <id…>` ou `--all` (`--retro` : fond ville pixel art) |
 | Sous-titres | `python cli.py subs <id> [--langs ar,es] [--dry] [--force]` (défaut ar,es, pris dans `blocks[].subs`) · `python cli.py captions <id>` : renvoie les sous-titres d'une vidéo déjà publiée |
+| 1er commentaire | `python cli.py comment [ids…]` : état en lecture seule · `--post [--limit N]` : poste `publish.first_comment` sur les vidéos publiques sans commentaire de la chaîne (50 unités de quota chacun) |
 | Dossier d'envoi manuel | `python cli.py pack <id>` |
 | Publication directe | `python cli.py publish <id> --platforms youtube --at "JJ/MM HH:MM" --dry` puis `--confirm-public` : YouTube est **programmé** (privé + `publishAt`, heure de Paris, `--at` obligatoire), avec miniature, playlist du pilier, « promotion rémunérée : non » et « IA : non » ; `--force` = doublon ; `publish-auth youtube` à relancer une fois pour le droit playlists |
 | Vraies questions civiques | `python cli.py fetch-question <mot> [--limit 10]` |
 | Tests | `python -m pytest -q` |
 
 Champs `publish:` utiles dans un script : `keyword`, `answer`, `description`, `guide`, `tags`, `hashtags`, `playlist` (`start|tef|civique|regles|prefecture`, sinon selon le pilier),
-`related` (Short → id du long à lier ; à défaut de Long dans le lot — cas par défaut depuis le lot 2026-S51 — un Long déjà publié dans `scripts/OLD/`, sinon un autre Short), `pinned_question` (sinon une question par pilier).
+`related` (Short → id du long à lier ; à défaut de Long dans le lot — cas par défaut depuis le lot 2026-S51 — un Long déjà publié dans `scripts/OLD/`, sinon un autre Short), `first_comment` (1er commentaire : une question liée au contenu de la vidéo, unique par script, 200 caractères max, sans lien ; posté par `comment`).
 
 ## Options de `build`
 

@@ -147,7 +147,7 @@ prévue (aujourd'hui + sa position dans le lot, 1 jour de plus par vidéo ; ou �
 
 ### `studio` — textes à copier dans YouTube Studio (SEO / GEO)
 `python cli.py studio long-01` · `python cli.py studio --all` · `python cli.py studio --all --start 29/11`
-Écrit `build/<id>/studio.txt` en 3 sections, dans l'ordre de saisie. **YOUTUBE** : **titre** (alerte > 60 caractères), **hashtags** (3 max ; ils sont déjà la dernière ligne de la description, Studio n'a pas de champ à part), **description**, **playlist**, **date de programmation**, **vidéo associée** (+ test A/B des longs), **tags** (8 max), **commentaire à épingler**. **TIKTOK** puis **INSTAGRAM** (Shorts) : **description**, **hashtags** (5 max), **date de programmation**. Créé automatiquement à la fin de `build` (donc de `week`) ;
+Écrit `build/<id>/studio.txt` en 3 sections, dans l'ordre de saisie. **YOUTUBE** : **titre** (alerte > 60 caractères), **hashtags** (3 max ; ils sont déjà la dernière ligne de la description, Studio n'a pas de champ à part), **description**, **playlist**, **date de programmation**, **vidéo associée** (+ test A/B des longs), **tags** (8 max), **1er commentaire** (`publish.first_comment`, posté ensuite par `python cli.py comment`). **TIKTOK** puis **INSTAGRAM** (Shorts) : **description**, **hashtags** (5 max), **date de programmation**. Créé automatiquement à la fin de `build` (donc de `week`) ;
 la commande sert pour les vidéos déjà générées (aucun rendu, aucun réseau).
 
 **Date de publication prévue** : calculée uniquement quand `studio` reçoit une liste d'ids explicite (même ordre que `week` :
@@ -194,6 +194,24 @@ Prérequis : `build/<id>/out.mp4`, `lint --publish` sans erreur (script `approve
 - **Facebook** : Short → Reel de Page ; long → vidéo de Page. **Instagram** : Reel (envoi direct du fichier, attente du traitement).
 - Titre = `title` ; description = `publish.description` (sinon : titre + phrase de présentation selon `product` + lien llamakusi.com) + hashtags `publish.hashtags` (sinon jeu par `product`, ex. Examen Civique : `#LlamaKusi #ExamenCivique #CSP #CarteDeResident #Naturalisation`).
 - Une erreur sur une plateforme n'arrête pas les autres ; code de sortie 1 si au moins une échoue.
+
+### `comment` — 1er commentaire des vidéos publiques
+
+```
+python cli.py comment                       # état de toutes les vidéos de youtube_ids.yaml (lecture seule)
+python cli.py comment short-03 short-04     # seulement ces scripts
+python cli.py comment --post --limit 3      # poste (3 au maximum), à contrôler sur YouTube, puis sans --limit
+```
+
+**Pourquoi** : un premier commentaire de la chaîne lance l'engagement. Il est écrit avec le script (`publish.first_comment`), donc **différent pour chaque vidéo** et lié à son contenu : une question facile (un chiffre à deviner, un choix A/B, une situation à raconter, une suite à proposer), 200 caractères maximum, sans lien (souvent filtré), sans promesse de réponse.
+
+**Fonctionnement** : id YouTube lu dans `youtube_ids.yaml` (script absent = « id inconnu ») ; une seule requête `videos.list` ne garde que les vidéos **publiques** (privées et programmées ignorées) ; pour chaque vidéo, `commentThreads.list` cherche un commentaire de premier niveau de la chaîne : s'il existe, la vidéo est ignorée (« déjà commenté », sans comparer les textes), sinon `commentThreads.insert` poste `first_comment`, avec 2,5 s de pause entre deux envois. Commentaires désactivés, texte absent ou erreur API sont signalés sans bloquer les autres vidéos ; le code retour est 1 s'il y a une erreur.
+
+**Garde-fous** : sans `--post`, aucune écriture. `lint` (avec `--publish`) refuse un `first_comment` identique à celui d'un autre script ou contenant un lien, et signale un texte absent, de plus de 200 caractères ou sans `?`.
+
+**Quota** (10 000 unités par jour, partagées avec les sous-titres) : l'état coûte environ 1 unité par vidéo, chaque commentaire posté 50. Poster 28 commentaires ≈ 1 400 unités ; utiliser `--limit` pour étaler.
+
+**Limites** : l'API YouTube ne permet **pas d'épingler** un commentaire : c'est un geste manuel dans Studio (⋮ > Épingler), facultatif, et non suivi par le pipeline. Le commentaire est signé par la chaîne autorisée lors de `publish-auth youtube` (erreur 403 `ineligibleAccount` : compte non fusionné avec la chaîne ; autre 403 : relancer `publish-auth youtube`, droit `youtube.force-ssl`).
 
 ### `subs` — sous-titres `.srt` multilingues
 
@@ -552,6 +570,6 @@ Intégré à la cadence hebdomadaire par défaut depuis le lot 2026-S51 : **2 Qu
 - **CO** (table `co_scenario_questions`) : seules les questions qui ont leur **propre** extrait (`audio_url` ≠ audio du sujet, ≤ 22 s) sont acceptées. Le bloc `hook` porte `clip: <url>` : l'extrait démarre dès la 1re image, joué tel quel (pas de TTS, sous-titres masqués), puis la voix reprend (« À toi de choisir : A, B, C ou D ? », réponse) (`pipeline/voice.py`, `clip_spans.json`).
 - **CE** (format `trous` seulement) : on n'affiche que la phrase de la lacune (coupée après la 1re virgule suivant la lacune si > 18 mots, les autres lacunes de la phrase sont remplies avec leur bonne réponse) ; la lacune est lue « blanc » ; cette phrase lue EST le hook.
 - **Gabarit commun (toutes épreuves, à reprendre pour EE/EO)** : 1) pas d'introduction parlée, la question est le hook ; 2) badge jaune sur 2 lignes `TEF IRN · niveau` / `Compréhension <épreuve>` (niveau lu en base) sur hook et loop (le rendu accepte « \n » dans `overlay`) ; 3) consigne écrite dans l'étiquette de la carte (`label`) ; 4) épreuves audio : `note: Active le son` sous la carte (visible hook/loop, masqué en `build` via `card_state: initial` pour libérer les sous-titres) ; 5) réponse surlignée avec la preuve entendue/lue en sous-titres ; 6) aucun jargon ni dépendance à la marque. Le lint avertit si un Quiz y déroge.
-- **Publication** : `quiz:` (kind, question_id, scenario_id) donne le lien profond de `studio.txt` vers le MÊME sujet (`/tef-irn/comprehension-orale|ecrite/<scenario_id>`). Playlist `tef`, commentaire épinglé propre au pilier G, aucune claim (exercice de langue, pas un fait à sourcer).
+- **Publication** : `quiz:` (kind, question_id, scenario_id) donne le lien profond de `studio.txt` vers le MÊME sujet (`/tef-irn/comprehension-orale|ecrite/<scenario_id>`). Playlist `tef`, `first_comment` propre à chaque Short Quiz, aucune claim (exercice de langue, pas un fait à sourcer).
 - `--dry` d'un script à `clip` télécharge l'extrait et remplace la voix par un bip (cache `voice_segments_dry`, jamais mélangé aux vrais segments TTS).
 
