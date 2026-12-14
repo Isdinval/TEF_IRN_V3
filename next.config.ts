@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async headers() {
+    const noindex = [{ key: 'X-Robots-Tag', value: 'noindex' }];
+    return [
+      { source: '/:path*/opengraph-image', headers: noindex },
+      { source: '/opengraph-image', headers: noindex },
+      { source: '/favicon.ico', headers: noindex },
+    ];
+  },
   async redirects() {
     return [
       { source: '/', destination: '/tef-irn/', permanent: true },
