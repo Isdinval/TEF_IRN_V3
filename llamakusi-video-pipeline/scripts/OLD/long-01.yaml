@@ -11,6 +11,7 @@ thumbnail:
   - "Section B : réussis en *4 blocs*"
   - "Comment *structurer* la section B ?"
 publish:
+  first_comment: 'Dans ton essai de la section B, tu bloques plutôt sur l''introduction, les arguments ou la conclusion ?'
   title_variants:
   - 'Expression écrite TEF IRN section B : réussis en 4 blocs'
   - 'Expression écrite TEF IRN : comment structurer la section B'

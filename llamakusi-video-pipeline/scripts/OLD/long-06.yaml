@@ -11,6 +11,7 @@ thumbnail:
   - "Essai TEF IRN : la structure en *3 temps*"
   - "Comment tu es *vraiment* noté"
 publish:
+  first_comment: 'Sur les 4 critères notés, lequel te pose le plus de difficulté dans tes essais ?'
   title_variants:
   - "TEF IRN section B : comment tu es vraiment noté"
   - "TEF IRN section B : le plan qui sauve ton essai"

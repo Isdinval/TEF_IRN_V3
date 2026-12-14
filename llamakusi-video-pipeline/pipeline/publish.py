@@ -65,16 +65,6 @@ PLAYLISTS = {
 }
 _PLAYLIST_BY_PILLAR = {"C": "tef", "D": "civique", "B": "regles", "E": "prefecture", "F": "start", "G": "tef"}
 _PLAYLIST_PILLAR_A = {"tef_irn": "tef", "examen_civique": "civique", "both": "start", "fle_bridge": "prefecture"}
-# 1er commentaire à épingler (question ouverte et simple à répondre), par pilier.
-PINNED_QUESTION = {
-    "A": "Quel piège te pose le plus de problèmes en ce moment ?",
-    "B": "Quel examen prépares-tu en ce moment : TEF ou TCF ?",
-    "C": "Où est-ce que tu bloques le plus dans ta préparation ? Dis-le en commentaire, ça nous aide à choisir les prochaines vidéos.",
-    "D": "Quelle question de l'examen civique te fait le plus peur ?",
-    "E": "Quel mot de l'administration ne comprends-tu toujours pas ?",
-    "F": "Quel examen prépares-tu en ce moment : TEF ou TCF ?",
-    "G": "Tu avais trouvé la bonne réponse avant la fin ? Écris ta lettre en commentaire !",
-}
 COMMENT_LINE = "Une question ? Pose-la en commentaire, on te répond."
 TIKTOK_CTA = "Guide complet : lien dans la bio (llamakusi.com)"      # un lien en légende TikTok n'est pas cliquable
 GRAPH_VERSION = config.env("GRAPH_VERSION", "v25.0")
@@ -203,10 +193,6 @@ def playlist_key(script: VideoScript) -> str:
     return key
 
 
-def pinned_question(script: VideoScript) -> str:
-    return script.publish.pinned_question or PINNED_QUESTION[script.pillar]
-
-
 def _youtube_ids() -> dict[str, str]:
     """Correspondance id de script -> id YouTube (`youtube_ids.yaml`, à la racine de la pipeline)."""
     path = config.ROOT / "youtube_ids.yaml"
@@ -295,7 +281,7 @@ def studio_file(script: VideoScript, bdir: Path, publish_slot: str | None = None
                    f"{_ab_section(script, bdir)}"
                    f"{_subs_section(script, bdir)}"
                    f"TAGS ({len(t['tags'])}/8, séparés par des virgules ; variantes d'orthographe seulement, impact minime sur la visibilité)\n{', '.join(t['tags'])}\n\n"
-                   f"COMMENTAIRE À ÉPINGLER (poster depuis la chaîne, puis ⋮ > Épingler)\n{pinned_question(script)}\n"
+                   f"1ER COMMENTAIRE (posté par `python cli.py comment`)\n{script.publish.first_comment or '(à écrire : publish.first_comment)'}\n"
                    + _social_section(script, bdir, "TIKTOK", date_line,
                                      f"couverture = {tiktok_cover_path(bdir).name} · activer « Contenu généré par IA »")
                    + _social_section(script, bdir, "INSTAGRAM", date_line,
@@ -439,6 +425,70 @@ def youtube_captions(script: VideoScript, bdir: Path) -> list[str]:
     if not video_id:
         raise PublishError(f"{script.id} : id YouTube inconnu (published.json ou youtube_ids.yaml)")
     return _send_captions(script, bdir, video_id, _youtube_headers()) or [f"✓ pistes à jour ({', '.join(sub_langs(script))})"]
+
+
+def _channel_id(h: dict[str, str]) -> str:
+    items = _http("GET", f"{YT_API}/channels?part=id&mine=true", headers=h).json().get("items", [])
+    if not items:
+        raise PublishError("chaîne introuvable pour ce compte (python cli.py publish-auth youtube)")
+    return items[0]["id"]
+
+
+def _public_ids(video_ids: list[str], h: dict[str, str]) -> set[str]:
+    """Ids publics parmi `video_ids` (privées et programmées exclues) : un appel par tranche de 50."""
+    out: set[str] = set()
+    for i in range(0, len(video_ids), 50):
+        items = _http("GET", f"{YT_API}/videos?part=status&id={','.join(video_ids[i:i + 50])}", headers=h).json().get("items", [])
+        out |= {it["id"] for it in items if it.get("status", {}).get("privacyStatus") == "public"}
+    return out
+
+
+def _has_channel_comment(video_id: str, channel_id: str, h: dict[str, str], max_pages: int = 10) -> bool:
+    """Vrai si la chaîne a déjà un commentaire de premier niveau sur la vidéo (jusqu'à max_pages × 100 commentaires)."""
+    token = ""
+    for _ in range(max_pages):
+        data = _http("GET", f"{YT_API}/commentThreads?part=snippet&videoId={video_id}&maxResults=100&pageToken={token}", headers=h).json()
+        for it in data.get("items", []):
+            if it["snippet"]["topLevelComment"]["snippet"].get("authorChannelId", {}).get("value") == channel_id:
+                return True
+        token = data.get("nextPageToken", "")
+        if not token:
+            return False
+    return False
+
+
+def youtube_comments(script_ids: list[str] | None, post: bool, limit: int | None = None) -> list[str]:
+    """1er commentaire des vidéos publiques (ids de `youtube_ids.yaml`). Sans `post` : état seul (aucune écriture).
+    Une vidéo où la chaîne a déjà un commentaire de premier niveau est ignorée. Une ligne de résultat par script."""
+    ids = _youtube_ids()
+    wanted = script_ids or list(ids)
+    known = [i for i in wanted if i in ids]
+    lines = [f"{i:<12} id YouTube inconnu (youtube_ids.yaml)" for i in wanted if i not in ids]
+    h = _youtube_headers()
+    public, me, sent = _public_ids([ids[i] for i in known], h), _channel_id(h), 0
+    for sid in known:
+        video_id, text = ids[sid], schema.find_script(config.SCRIPTS_DIR, sid).publish.first_comment
+        if video_id not in public:
+            state = "non publique : ignorée"
+        elif not text:
+            state = "texte absent (publish.first_comment)"
+        else:
+            try:
+                if _has_channel_comment(video_id, me, h):
+                    state = "déjà commenté"
+                elif not post:
+                    state = f"à poster : {text}"
+                elif limit is not None and sent >= limit:
+                    state = "à poster (limite atteinte)"
+                else:
+                    _http("POST", f"{YT_API}/commentThreads?part=snippet", headers=h, json={"snippet": {
+                        "videoId": video_id, "topLevelComment": {"snippet": {"textOriginal": text}}}})
+                    sent, state = sent + 1, "✓ posté"
+                    time.sleep(2.5)
+            except PublishError as e:
+                state = "✗ commentaires désactivés" if "commentsDisabled" in str(e) else f"✗ {e}"
+        lines.append(f"{sid:<12} {state}")
+    return lines
 
 
 def _send_youtube(script: VideoScript, bdir: Path, video: Path, t: dict) -> str:

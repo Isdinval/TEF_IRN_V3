@@ -10,6 +10,7 @@ loop_sentence: "Et c'est pour ça que ton diplôme français ne te dispense pas 
 thumbnail:
   text: "Diplôme : dispense d'un *seul* examen"
 publish:
+  first_comment: 'Avant la vidéo, tu pensais que ton diplôme français te dispensait de l''examen civique ?'
   related: long-03
   keyword: dispense examen civique diplôme
   answer: "Un diplôme français dispense uniquement du test de langue (TCF ou TEF), jamais de l'examen civique, qui reste dû même avec un master obtenu en France."

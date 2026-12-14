@@ -63,12 +63,12 @@ def test_thumbnail_background_is_the_video_scene_of_the_same_script():
     assert a.size == (270, 480) and list(a.getdata()) == list(b.getdata()) and list(a.getdata()) != list(other.getdata())
 
 
-def test_studio_file_lists_playlist_related_video_and_pinned_question(tmp_path):
+def test_studio_file_lists_playlist_related_video_and_first_comment(tmp_path):
     short = schema.find_script(config.SCRIPTS_DIR, "short-01")
     out = publish.studio_file(short, tmp_path).read_text(encoding="utf-8")
     assert "PLAYLIST" in out and publish.PLAYLISTS["tef"][0] in out
     assert "VIDÉO ASSOCIÉE" in out and "long-01" in out
-    assert "COMMENTAIRE À ÉPINGLER" in out and publish.PINNED_QUESTION["A"] in out
+    assert "1ER COMMENTAIRE" in out and short.publish.first_comment in out
     assert publish.COMMENT_LINE in publish.texts(short, tmp_path, "youtube")["text"]
 
 
@@ -130,7 +130,7 @@ def test_studio_file_youtube_section_order(tmp_path):
     sc = _with(schema.find_script(config.SCRIPTS_DIR, "short-03"), answer="Réponse courte.", hashtags=["A", "B", "C"])
     out = publish.studio_file(sc, tmp_path, publish_slot="29/11/2026 (dimanche) à 11h00").read_text(encoding="utf-8")
     order = ["=== YOUTUBE ===", "\nTITRE (", "\nHASHTAGS (3/3", "\nDESCRIPTION (", "\nPLAYLIST (", "\nDATE DE PROGRAMMATION\n29/11/2026",
-             "\nVIDÉO ASSOCIÉE", "\nTAGS (", "\nCOMMENTAIRE À ÉPINGLER", "=== TIKTOK ===", "=== INSTAGRAM ==="]
+             "\nVIDÉO ASSOCIÉE", "\nTAGS (", "\n1ER COMMENTAIRE", "=== TIKTOK ===", "=== INSTAGRAM ==="]
     pos = [out.index(k) for k in order]
     assert pos == sorted(pos)
 

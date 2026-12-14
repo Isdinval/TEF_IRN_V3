@@ -15,6 +15,7 @@
   python cli.py publish short-03 --dry       # aperçu des textes ; puis --confirm-public = publication PUBLIQUE (YouTube, Facebook, Instagram)
   python cli.py publish-auth youtube         # une fois : autorisation OAuth YouTube
   python cli.py captions short-03            # envoie les pistes .srt d'une vidéo déjà publiée (reprise après quota)
+  python cli.py comment [--post] [ids…]      # 1er commentaire des vidéos publiques : état sans option, --post pour l'envoyer
   python cli.py list                         # état de tous les scripts
   python cli.py quiz co <uuid-question>        # Short Quiz (pilier G) depuis une question CO/CE de la base
   python cli.py new short-06 --pillar D      # crée un squelette de script à remplir
@@ -485,6 +486,18 @@ def cmd_captions(args) -> int:
     return 1 if any("non envoy" in x or "non généré" in x for x in lines) else 0
 
 
+def cmd_comment(args) -> int:
+    """1er commentaire des vidéos publiques : sans option, état en lecture seule ; `--post` envoie (une fois par vidéo)."""
+    try:
+        lines = publish_mod.youtube_comments(args.ids or None, args.post, args.limit)
+    except publish_mod.PublishError as e:
+        print(f"✗ {e}")
+        return 1
+    for line in lines:
+        print(f"  {line}")
+    return 1 if any("✗" in x for x in lines) else 0
+
+
 def cmd_pack(args) -> int:
     """Envoi MANUEL (YouTube Studio) : écrit build/<id>/studio.txt (titre, description + chapitres, tags) et liste les fichiers."""
     script = schema.find_script(config.SCRIPTS_DIR, args.id)
@@ -676,6 +689,12 @@ def main() -> int:
     p = sub.add_parser("captions", help="envoie les pistes .srt d'une vidéo déjà publiée (API YouTube)")
     p.add_argument("id")
     p.set_defaults(fn=cmd_captions)
+
+    p = sub.add_parser("comment", help="1er commentaire des vidéos publiques (état sans option ; --post pour l'envoyer)")
+    p.add_argument("ids", nargs="*", help="ids de scripts (défaut : tout youtube_ids.yaml)")
+    p.add_argument("--post", action="store_true", help="poste les commentaires manquants (50 unités de quota chacun)")
+    p.add_argument("--limit", type=int, help="nombre maximum de commentaires postés")
+    p.set_defaults(fn=cmd_comment)
 
     p = sub.add_parser("pack", help="prépare l'envoi MANUEL dans YouTube Studio (titre, description, chapitres, fichiers)")
     p.add_argument("id")

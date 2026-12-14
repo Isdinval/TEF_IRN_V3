@@ -102,7 +102,7 @@ class PublishInfo(BaseModel):
     playlist: Optional[str] = None                      # clé de playlist (publish.PLAYLISTS) ; défaut selon pilier/produit
     related: Optional[str] = None                       # Short : id du long (ou d'un autre Short, à défaut) à lier (« Vidéo associée » dans Studio)
     title_variants: list[str] = Field(default_factory=list)   # long : titres B et C du test A/B (A = `title`) ; 0 ou 2
-    pinned_question: Optional[str] = None               # 1er commentaire à épingler ; défaut selon pilier
+    first_comment: Optional[str] = None                 # 1er commentaire posté par `cli.py comment` : unique par vidéo, une question liée à son contenu
 
 
 class QuizSource(BaseModel):

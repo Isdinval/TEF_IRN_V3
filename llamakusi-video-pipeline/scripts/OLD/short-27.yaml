@@ -10,6 +10,7 @@ loop_sentence: "Et c'est pour ça que la laïcité à l'examen civique n'interdi
 thumbnail:
   text: "Laïcité : ne pas *interdire*"
 publish:
+  first_comment: 'Quelle définition de la laïcité aurais-tu donnée avant cette vidéo ?'
   related: long-03
   keyword: laïcité examen civique
   answer: "À l'examen civique, la laïcité est définie comme la séparation entre les institutions publiques et les religions, pas comme une interdiction de la religion."

@@ -9,12 +9,13 @@ cta_overlay: null
 thumbnail:
   text: "Nouveau ici ? *Commence ici*"
 publish:
+  first_comment: 'À quelle étape de ta naturalisation en es-tu aujourd''hui ?'
   keyword: naturalisation
   answer: 'LlamaKusi t''explique en français simple le TEF IRN, le TCF IRN, l''examen civique et les démarches en préfecture.'
   description: 'Tu prépares le TEF IRN, le TCF IRN, l''examen civique ou un rendez-vous en préfecture ? Cette chaîne est faite pour toi :
     des méthodes claires pour l''écrit et l''oral, des questions types et le vocabulaire de l''administration, en français simple.'
   playlist: start
-  pinned_question: 'Quel examen prépares-tu en ce moment : TEF ou TCF ?'
+  first_comment: 'À quelle étape de ta naturalisation en es-tu aujourd''hui ?'
   tags:
   - naturalisation française
   - TEF IRN

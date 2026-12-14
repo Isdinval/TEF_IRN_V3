@@ -113,3 +113,16 @@ def test_oral_register_accepts_spoken_hook():
     s.blocks[0].voice = "Ton dossier ANEF te demande une attestation d'examen civique ? Retiens ces trois mots."
     assert not [i for i in lint.lint_script(s) if i.message.startswith("oral (bloc 'hook')")
                 or i.message.startswith("oral (hook)")]
+
+
+def _fc(script, text):
+    return script.model_copy(update={"publish": script.publish.model_copy(update={"first_comment": text})})
+
+
+def test_first_comment_duplicate_is_an_error_and_url_is_refused():
+    a, b = schema.load_all(config.SCRIPTS_DIR)[:2]
+    dup = [i for i in lint.lint_all([_fc(a, "Quelle est ta question ?"), _fc(b, "quelle est ta  question")]) if "identique" in i.message]
+    assert [i.script_id for i in dup] == [b.id]
+    url = lint.lint_script(_fc(a, "Lis https://llamakusi.com ?"), publish=True, published_guides=set())
+    assert any(i.level == "error" and "lien" in i.message for i in url)
+    assert any(i.level == "warn" and "absent" in i.message for i in lint.lint_script(_fc(a, None), publish=True, published_guides=set()))

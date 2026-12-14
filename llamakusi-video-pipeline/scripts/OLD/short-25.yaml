@@ -10,6 +10,7 @@ loop_sentence: "Et dis-moi, est-ce que ton texte TEF IRN section B part dans tou
 thumbnail:
   text: "Section B : un *plan* avant tout"
 publish:
+  first_comment: 'Tu fais un plan avant d''écrire ton essai, ou tu te lances direct ? Sois honnête !'
   related: long-06
   keyword: tef irn section b
   answer: "À l'expression écrite TEF IRN section B, la correction valorise surtout un plan clair et une position stable, pas le nombre de mots."

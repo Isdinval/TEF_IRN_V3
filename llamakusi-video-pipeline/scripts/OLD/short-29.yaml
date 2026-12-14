@@ -10,6 +10,7 @@ loop_sentence: "Et voilà pourquoi tu dois savoir que le prix du TEF IRN 2026 va
 thumbnail:
   text: "TEF IRN 2026 : *120* à *320* €"
 publish:
+  first_comment: 'Ton centre de TEF IRN affiche combien : moins de 150 €, entre 150 et 250 €, ou plus ?'
   related: short-25
   keyword: prix tef irn 2026
   answer: "Le prix du TEF IRN varie entre 120 et 320 euros selon le centre choisi, car il n'existe aucun tarif national imposé."

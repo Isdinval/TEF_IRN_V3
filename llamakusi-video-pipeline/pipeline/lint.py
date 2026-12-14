@@ -325,6 +325,14 @@ def lint_script(script: VideoScript, publish: bool = False,
                 add("error", f"claim sans guide source (`source_guide`) : « {c.text} »")
             elif c.source_guide not in (published_guides or set()):
                 add("error", f"claim : guide « {c.source_guide} » introuvable ou non publié : « {c.text} »")
+        fc = script.publish.first_comment
+        if not fc:
+            add("warn", "publish.first_comment absent (1er commentaire posté par `python cli.py comment`)")
+        else:
+            if re.search(r"https?://|www\.", fc):
+                add("error", "publish.first_comment : pas de lien (souvent filtré par YouTube)")
+            if len(fc) > 200 or "?" not in fc:
+                add("warn", "publish.first_comment : 200 caractères max et une question")
         for b in script.blocks:
             if b.card and b.card.data.get("draft"):
                 add("error", f"carte du bloc '{b.id}' en données provisoires (draft) : brancher une vraie source")
@@ -386,6 +394,13 @@ def lint_all(scripts: list[VideoScript], publish: bool = False) -> list[Issue]:
             published = None                         # chaque script remontera l'erreur lui-même
     for s in scripts:
         out.extend(lint_script(s, publish, published))
+    seen: dict[str, str] = {}
+    for s in scripts:
+        key = re.sub(r"\W+", " ", (s.publish.first_comment or "").casefold()).strip()
+        if key and key in seen:
+            out.append(Issue("error", s.id, f"publish.first_comment identique à celui de {seen[key]} : un texte par vidéo"))
+        elif key:
+            seen[key] = s.id
     shorts = [s for s in scripts if s.format == "short" and s.status != "outline"]
     for prev, cur in zip(shorts, shorts[1:]):
         if prev.hook_formula and prev.hook_formula == cur.hook_formula:

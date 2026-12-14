@@ -11,6 +11,7 @@ thumbnail:
   - "Révise ces *5 thèmes*"
   - "Que faut-il *réviser* ?"
 publish:
+  first_comment: 'Lequel des 5 thèmes officiels te paraît le plus difficile à réviser, et pourquoi ?'
   title_variants:
   - "Programme de l'examen civique : révise ces 5 thèmes"
   - "Programme de l'examen civique : que faut-il réviser ?"

@@ -285,3 +285,61 @@ def test_record_youtube_id_appends_once_and_keeps_comments(short, tmp_path, monk
     publish._record_youtube_id(short, "AUTRE")                 # déjà noté : inchangé
     assert f.read_text(encoding="utf-8").startswith("# commentaire\nlong-01: abc\n")
     assert publish._youtube_ids()[short.id] == "XYZ123" and f.read_text(encoding="utf-8").count(short.id) == 1
+
+
+def comment_http(monkeypatch, privacy="public", threads=None, error=None):
+    """YouTube simulé pour `comment` : renvoie la liste des appels (méthode, chemin, corps)."""
+    calls = []
+    monkeypatch.setattr(publish.time, "sleep", lambda s: None)
+    monkeypatch.setattr(publish, "_youtube_ids", lambda: {"short-03": "V3", "short-04": "V4"})
+
+    def fake(method, url, **kw):
+        calls.append((method, url.split("?")[0], kw.get("json")))
+        if url == publish.YT_TOKEN:
+            return Resp({"access_token": "A"})
+        if "/channels?" in url:
+            return Resp({"items": [{"id": "ME"}]})
+        if "/videos?part=status" in url:
+            return Resp({"items": [{"id": v, "status": {"privacyStatus": privacy}} for v in ("V3", "V4")]})
+        if method == "GET" and error:
+            raise publish.PublishError(error)
+        if method == "GET":
+            return Resp({"items": threads or []})
+        return Resp({"id": "C"})
+
+    monkeypatch.setattr(publish, "_http", fake)
+    return calls
+
+
+def _posts(calls):
+    return [c for c in calls if c[0] == "POST" and c[1].endswith("/commentThreads")]
+
+
+def test_comment_without_post_is_read_only(env, monkeypatch):
+    calls = comment_http(monkeypatch)
+    out = publish.youtube_comments(["short-03"], post=False)
+    assert "à poster" in out[0] and not _posts(calls)
+
+
+def test_comment_post_sends_the_script_text_once_and_skips_existing_channel_comment(env, monkeypatch):
+    text = schema.find_script(config.SCRIPTS_DIR, "short-03").publish.first_comment
+    calls = comment_http(monkeypatch)
+    assert "✓ posté" in publish.youtube_comments(["short-03"], post=True)[0]
+    assert _posts(calls)[0][2]["snippet"]["topLevelComment"]["snippet"]["textOriginal"] == text
+    mine = [{"snippet": {"topLevelComment": {"snippet": {"authorChannelId": {"value": "ME"}}}}}]
+    calls = comment_http(monkeypatch, threads=mine)
+    assert "déjà commenté" in publish.youtube_comments(["short-03"], post=True)[0] and not _posts(calls)
+
+
+def test_comment_ignores_private_videos_and_reports_disabled_comments_and_unknown_ids(env, monkeypatch):
+    calls = comment_http(monkeypatch, privacy="private")
+    out = publish.youtube_comments(["short-03", "short-99"], post=True)
+    assert any("non publique" in x for x in out) and any("inconnu" in x for x in out) and not _posts(calls)
+    comment_http(monkeypatch, error="HTTP 403 commentsDisabled")
+    assert "commentaires désactivés" in publish.youtube_comments(["short-03"], post=True)[0]
+
+
+def test_comment_limit_caps_the_number_of_posts(env, monkeypatch):
+    calls = comment_http(monkeypatch)
+    out = publish.youtube_comments(["short-03", "short-04"], post=True, limit=1)
+    assert len(_posts(calls)) == 1 and "limite atteinte" in out[1]

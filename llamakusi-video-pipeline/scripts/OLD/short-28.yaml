@@ -10,6 +10,7 @@ loop_sentence: "Et dis-moi, est-ce que tu viens de passer ton examen civique ?"
 thumbnail:
   text: "Après l'examen : *3 mots*"
 publish:
+  first_comment: 'Tu attends encore ton résultat de l''examen civique ? Dis-nous combien de jours ça a pris.'
   related: short-14
   keyword: attestation examen civique
   answer: "Après l'examen civique, retiens trois mots : résultat (envoyé par e-mail), attestation (valable à vie) et recours (seulement pour un incident technique, sous 30 jours)."
