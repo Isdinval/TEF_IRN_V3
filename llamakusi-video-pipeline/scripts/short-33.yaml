@@ -1,0 +1,83 @@
+id: short-33
+format: short
+status: draft
+pillar: F
+product: examen_civique
+hook_formula: curiosity_gap
+accent: blue
+title: "Formation civique OFII suffit pour la CSP ? Non."
+loop_sentence: "Et dis-moi, est-ce que tu as fini tes quatre jours de formation civique OFII ?"
+thumbnail:
+  text: "OFII ≠ *examen civique*"
+publish:
+  related: long-03
+  keyword: formation civique ofii
+  answer: "La formation civique OFII prépare pendant 4 jours gratuits, mais depuis 2026 il faut aussi réussir l'examen civique, un QCM distinct à tes frais."
+  description: "4 jours de formation civique OFII ne suffisent plus depuis 2026. Il faut aussi réussir l'examen civique, un QCM séparé, dans un centre agréé."
+  tags:
+  - formation civique ofii
+  - examen civique ofii
+  - formation civique cir
+  - ofii 4 jours
+  - examen civique 2026
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Tu as fini tes quatre jours de formation civique OFII ?"
+  subs:
+    ar: ["هل أنهيت أيامك الأربعة من التكوين المدني OFII؟"]
+    es: ["¿Terminaste tus cuatro días de formación cívica OFII?"]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "OFII vs examen civique"
+      contrast: true
+      left:
+        title: "Formation"
+        subtitle: "Prépare"
+      right:
+        title: "Examen"
+        subtitle: "Évalue"
+      rows:
+      - label: "Rôle"
+        left: "Te prépare"
+        right: "T'évalue"
+        highlight: true
+      - label: "Coût"
+        left: "Gratuit, financé"
+        right: "À ta charge"
+        highlight: false
+- id: build
+  voice: "La formation civique te prépare, l'examen civique t'évalue. Depuis deux mille vingt-six, la présence aux quatre jours ne suffit plus. Il faut aussi réussir le QCM, dans un centre agréé."
+  subs:
+    ar: ["التكوين المدني يُحضّرك، والامتحان المدني يُقيّمك.", "منذ 2026، الحضور لأربعة أيام لم يعد كافيًا.", "يجب أيضًا النجاح في الاختبار، في مركز معتمد."]
+    es: ["La formación cívica te prepara, el examen cívico te evalúa.", "Desde 2026, la asistencia a los cuatro días ya no basta.", "También hay que aprobar el examen, en un centro autorizado."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Présent aux quatre jours ne veut pas dire reçu au QCM."
+  subs:
+    ar: ["الحضور لأربعة أيام لا يعني النجاح في الاختبار."]
+    es: ["Estar presente los cuatro días no significa aprobar el examen."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et dis-moi, est-ce que…"
+  subs:
+    ar: ["وأخبرني، هل…"]
+    es: ["Y dime, ¿acaso…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "La formation civique OFII vous prépare, l'examen civique évalue : ce sont 2 étapes distinctes du Contrat d'Intégration Républicaine"
+  source_guide: formation-civique-ofii-vs-examen-civique
+- text: "La formation civique est un programme de 24 heures réparties sur 4 jours, organisé par l'OFII, gratuit et financé par l'État ; l'examen civique est un QCM de 40 questions passé dans un centre agréé, à vos frais"
+  source_guide: formation-civique-ofii-vs-examen-civique
+- text: "Depuis le 1er janvier 2026, la présence aux 4 jours de formation civique ne suffit plus, il faut désormais réussir l'examen civique qui la suit"
+  source_guide: formation-civique-ofii-vs-examen-civique

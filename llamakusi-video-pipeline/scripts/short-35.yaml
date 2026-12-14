@@ -1,0 +1,81 @@
+id: short-35
+format: short
+status: draft
+pillar: G
+product: tef_irn
+hook_formula: curiosity_gap
+accent: indigo
+title: "TEF IRN compréhension orale B1 : tu comprends ?"
+thumbnail:
+  text: "Tu comprends *ça* ?"
+  badge: B1
+publish:
+  related: short-36
+  keyword: TEF IRN compréhension orale
+  answer: "Comment peut-on acheter des billets pendant la panne du système en ligne ? Réponse : Aux caisses du cinéma."
+  description: "Une vraie question de compréhension orale niveau B1 du TEF IRN : écoute l'extrait, choisis A, B, C ou D. Les autres questions de ce sujet sont sur LlamaKusi."
+  tags:
+  - TEF IRN compréhension orale
+  - compréhension orale B1
+  - TEF IRN
+  - TEF IRN B1
+  - test de français
+  - écouter le français
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ComprehensionOrale
+  - ApprendreLeFrancais
+quiz:
+  kind: co
+  question_id: da4f56bb-a19a-43ee-9922-f037f34b539d
+  scenario_id: 69f6c597-cb3c-4e97-8d8e-ae22968d51c7
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  clip: "https://jksrmyyfllitrkarvgvk.supabase.co/storage/v1/object/public/co-audio/practice/00e967ff-66f0-4554-92e1-6ab3f1f14fbb.mp3"
+  voice: ""
+  visual_note: "L'extrait audio (16 s) démarre dès la 1re image."
+  mascot: perplexe
+  overlay: "TEF IRN · B1\nCompréhension orale"
+  card:
+    kind: question
+    data:
+      label: "Écoute, puis choisis"
+      note: "Active le son"
+      question: "Comment peut-on acheter des billets pendant la panne du système en ligne ?"
+      choices:
+      - "Uniquement par téléphone"
+      - "Aux caisses du cinéma"
+      - "Sur une application mobile"
+      - "Il est impossible d'en acheter"
+      correct: B
+- id: build
+  voice: "Tu choisis A, B, C ou D ?"
+  subs:
+    ar: ["تختار A أو B أو C أو D؟"]
+    es: ["¿Eliges A, B, C o D?"]
+  mascot: reflechit
+  card_from: hook
+  card_state: initial
+  visual_note: "Même carte, sans le rappel sous la carte (place libre pour les sous-titres)."
+- id: payoff
+  voice: "La réponse est aux caisses du cinéma. L'annonce précise que les billets restent disponibles uniquement aux caisses du cinéma."
+  subs:
+    ar: ["الجواب هو عند شبابيك السينما.", "يوضح الإعلان أن التذاكر تبقى متاحة فقط عند شبابيك السينما."]
+    es: ["La respuesta es en las cajas del cine.", "El anuncio precisa que las entradas siguen disponibles solo en las cajas del cine."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+  visual_note: "Bonne réponse surlignée."
+- id: loop
+  voice: "Tu avais compris ? Réécoute encore une fois…"
+  subs:
+    ar: ["هل كنت قد فهمت؟", "أعد الاستماع مرة أخرى…"]
+    es: ["¿Lo habías entendido?", "Vuelve a escuchar una vez más…"]
+  mascot: heureux
+  overlay: "TEF IRN · B1\nCompréhension orale"
+  card_from: hook
+  card_state: plain
+  visual_note: "Retour à la carte initiale."
+claims: []

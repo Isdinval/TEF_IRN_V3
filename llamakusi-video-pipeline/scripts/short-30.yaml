@@ -1,0 +1,77 @@
+id: short-30
+format: short
+status: draft
+pillar: D
+product: examen_civique
+hook_formula: in_medias_res
+accent: blue
+title: "Ton examen civique carte de résident suffit-il ?"
+loop_sentence: "Imagine que tu viens de réussir ton examen civique pour ta carte de résident."
+thumbnail:
+  text: "CSP, CR, naturalisation : *3 fois* ?"
+publish:
+  related: long-03
+  keyword: examen civique carte de résident
+  answer: "Réussir l'examen civique pour sa carte de séjour ne dispense jamais de le repasser, dans une version plus exigeante, pour la naturalisation."
+  description: "Ton attestation d'examen civique carte de résident ne vaut que pour cette démarche. Pour la naturalisation, une version plus exigeante t'attend."
+  tags:
+  - examen civique carte de résident
+  - examen civique naturalisation
+  - csp examen civique
+  - 3 versions examen civique
+  - naturalisation 2026
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Tu viens de réussir ton examen civique pour ta carte de résident."
+  subs:
+    ar: ["لقد نجحت للتو في امتحانك المدني من أجل بطاقة إقامتك كمقيم."]
+    es: ["Acabas de aprobar tu examen cívico para tu tarjeta de residente."]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "Examen civique · Versions"
+      contrast: true
+      left:
+        title: "CSP"
+        subtitle: "Carte de séjour"
+      right:
+        title: "Décret"
+        subtitle: "Naturalisation"
+      rows:
+      - label: "Attestation"
+        left: "Valable pour la CSP"
+        right: "Pas automatique"
+        highlight: true
+- id: build
+  voice: "Chaque démarche a sa propre version de l'examen civique. Ton attestation CSP ne vaut que pour cette démarche précise. Pour la naturalisation, il faudra repasser une version plus exigeante."
+  subs:
+    ar: ["لكل إجراء نسخته الخاصة من الامتحان المدني.", "شهادة CSP الخاصة بك لا تصلح إلا لهذا الإجراء بالذات.", "من أجل التجنّس، سيتعيّن عليك إعادة اجتياز نسخة أكثر صعوبة."]
+    es: ["Cada trámite tiene su propia versión del examen cívico.", "Tu certificación CSP solo es válida para este trámite concreto.", "Para la naturalización, tendrás que repetir una versión más exigente."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Trois versions existent, et aucune ne remplace une autre."
+  subs:
+    ar: ["توجد ثلاث نسخ، ولا تحل أي منها محل الأخرى."]
+    es: ["Existen tres versiones, y ninguna reemplaza a otra."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Imagine que…"
+  subs:
+    ar: ["تخيّل أن…"]
+    es: ["Imagina que…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "Réussir l'examen civique version CSP ne dispense jamais de repasser l'examen version carte de résident quelques années plus tard, ni celui-ci de repasser une version naturalisation"
+  source_guide: trois-versions-examen-civique-csp-cr-naturalisation
+- text: "Chaque attestation de réussite ne vaut que pour la mention précise pour laquelle elle a été obtenue ; ce sont 3 attestations distinctes, jamais interchangeables"
+  source_guide: trois-versions-examen-civique-csp-cr-naturalisation

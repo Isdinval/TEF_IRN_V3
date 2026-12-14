@@ -1,0 +1,81 @@
+id: short-36
+format: short
+status: draft
+pillar: G
+product: tef_irn
+hook_formula: direct_promise
+accent: indigo
+title: "TEF IRN compréhension écrite B1 : quel mot ?"
+thumbnail:
+  text: "Quel *mot* manque ?"
+  badge: B1
+publish:
+  related: short-35
+  keyword: TEF IRN compréhension écrite
+  answer: "« Certains conseillers recommandent aussi de mettre chaque mois une petite somme de côté, même modeste, pour faire face à un imprévu… » : le mot juste est « pour »."
+  description: "Une vraie question de compréhension écrite niveau B1 du TEF IRN : trouve le mot qui manque. Le texte complet et les autres questions sont sur LlamaKusi."
+  tags:
+  - TEF IRN compréhension écrite
+  - compréhension écrite B1
+  - TEF IRN
+  - TEF IRN B1
+  - test de français
+  - grammaire française
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ComprehensionEcrite
+  - ApprendreLeFrancais
+quiz:
+  kind: ce
+  question_id: a9038ffe-e4c8-4339-a2e0-4d8d5c579a34
+  scenario_id: f8dad907-dc7d-4f1c-acf7-c99606bdeb57
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Certains conseillers recommandent aussi de mettre chaque mois une petite somme de côté, même modeste, blanc faire face à un imprévu…"
+  subs:
+    ar: ["ينصح بعض المستشارين أيضًا بوضع مبلغ صغير جانبًا كل شهر، ولو متواضعًا، فراغ لمواجهة أمر غير متوقع…"]
+    es: ["Algunos asesores también recomiendan apartar cada mes una pequeña suma, aunque sea modesta, espacio en blanco para hacer frente a un imprevisto…"]
+  mascot: perplexe
+  overlay: "TEF IRN · B1\nCompréhension écrite"
+  card:
+    kind: question
+    data:
+      label: "Complète la phrase : quel mot manque ?"
+      question: "Certains conseillers recommandent aussi de mettre chaque mois une petite somme de côté, même modeste, _____ faire face à un imprévu…"
+      choices:
+      - "sans"
+      - "avant"
+      - "après"
+      - "pour"
+      correct: D
+- id: build
+  voice: "Tu choisis A, B, C ou D ?"
+  subs:
+    ar: ["تختار A أو B أو C أو D؟"]
+    es: ["¿Eliges A, B, C o D?"]
+  mascot: reflechit
+  card_from: hook
+  card_state: initial
+  visual_note: "Même carte, sans le rappel sous la carte (place libre pour les sous-titres)."
+- id: payoff
+  voice: "Le mot qui manque est pour. Il exprime le but de cette épargne."
+  subs:
+    ar: ["الكلمة الناقصة هي pour (من أجل).", "تعبّر عن هدف هذا الادخار."]
+    es: ["La palabra que falta es pour (para).", "Expresa el objetivo de este ahorro."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+  visual_note: "Bonne réponse surlignée."
+- id: loop
+  voice: "Tu avais trouvé ? Relis la phrase…"
+  subs:
+    ar: ["هل كنت قد وجدتها؟", "أعد قراءة الجملة…"]
+    es: ["¿La habías encontrado?", "Vuelve a leer la frase…"]
+  mascot: heureux
+  overlay: "TEF IRN · B1\nCompréhension écrite"
+  card_from: hook
+  card_state: plain
+  visual_note: "Retour à la carte initiale."
+claims: []
