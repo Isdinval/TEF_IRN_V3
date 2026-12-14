@@ -22,11 +22,15 @@ import { Guide } from "@/types/guides";
 import GuideContent from "@/components/features/guides/GuideContent";
 import { useCoachContext } from "@/contexts/CoachContext";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { captureEvent } from "@/lib/analytics";
 
 export default function GuideDetail({ guide }: { guide: Guide }) {
   const router = useRouter();
   const { setPageContext } = useCoachContext();
   const { user: currentUser } = useAuth();
+  const ctaHref = currentUser ? "/tef-irn/dashboard" : "/tef-irn/login?mode=signup";
+  const trackCta = (placement: string) =>
+    captureEvent("guide_cta_clicked", { guide_slug: guide.slug, placement, logged_in: !!currentUser });
 
   useEffect(() => {
     setPageContext({
@@ -71,7 +75,7 @@ export default function GuideDetail({ guide }: { guide: Guide }) {
             >
               <Share2 size={18} />
             </button>
-            <Link href={currentUser ? "/tef-irn/dashboard" : "/tef-irn/login"}>
+            <Link href={ctaHref} onClick={() => trackCta("nav")}>
               <Button size="sm" className="bg-blue-600 font-black rounded-2xl shadow-lg shadow-blue-100 px-6">
                 S'entraîner
               </Button>
@@ -231,7 +235,7 @@ export default function GuideDetail({ guide }: { guide: Guide }) {
               Ce guide vous a donné les bases. Notre IA vous donne l'expérience nécessaire pour réussir le jour J.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <Link href={currentUser ? "/tef-irn/dashboard" : "/tef-irn/login"} className="w-full sm:w-auto">
+              <Link href={ctaHref} onClick={() => trackCta("bottom")} className="w-full sm:w-auto">
                 <Button size="lg" className="h-16 px-10 bg-white text-blue-600 hover:bg-blue-50 font-black text-xl rounded-2xl shadow-xl w-full">
                   Démarrer l'entraînement
                 </Button>
