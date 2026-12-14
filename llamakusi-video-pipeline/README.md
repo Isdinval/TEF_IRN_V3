@@ -35,7 +35,9 @@ Il faut une musique. Détails dans [`retro/README.md`](retro/README.md).
 
 ## Aide-mémoire : routine de la semaine
 
-Le lot (1 long + 5 Shorts) arrive de la tâche planifiée sous forme de patch. Ordre à respecter : **le long d'abord** (son URL sert aux Shorts).
+Le lot (**7 Shorts** : piliers A, B, D, E, F + 2 Quiz CO/CE du pilier G) arrive de la tâche planifiée sous forme de patch.
+Le format long est **en pause** (vues quasi nulles sur les longs publiés, 1 à 16 vues) : s'il revient un jour dans un lot,
+le publier **en premier** (son URL sert de « vidéo associée » aux Shorts) — ses commandes restent inchangées ci-dessous.
 
 ```bash
 # 1. Récupérer le lot (commiter d'abord tout changement local, sinon « does not match index »)
@@ -50,13 +52,12 @@ git add -A ; git commit -m "approve lot SWW" ; git push
 
 # 3. Fabriquer les vidéos (essai gratuit d'abord)
 python cli.py week --dry                    # essai SANS API de tout le lot
-python cli.py week long-NN short-NN short-NN short-NN short-NN short-NN --start JJ/MM
-                                            # vrai TTS + ASR + rendu ; long d'abord. Affiche [note] = coût TTS estimé et budget restant
+python cli.py week short-NN short-NN short-NN short-NN short-NN short-NN short-NN --start JJ/MM
+                                            # vrai TTS + ASR + rendu (+ long-NN en tête si le lot en contient un). Affiche [note] = coût TTS estimé et budget restant
 # 4. Regarder chaque out.mp4 (cartes entières, sous-titres suivent la voix, boucle des Shorts = UNE phrase)
 #    Un défaut → corriger le script ou le code, puis : python cli.py build <id> --force
 
-# 5. Publier sur YouTube (long d'abord, créneaux : jours pairs 12h30, jours impairs 19h30)
-python cli.py publish long-NN  --at "JJ/MM HH:MM" --platforms youtube --confirm-public
+# 5. Publier sur YouTube (créneaux : jours pairs 12h30, jours impairs 19h30 ; long d'abord s'il y en a un)
 python cli.py publish short-NN --at "JJ/MM HH:MM" --platforms youtube --confirm-public     # un par Short
 python cli.py captions <id>                 # seulement si l'envoi des sous-titres a échoué (403)
 
@@ -79,7 +80,8 @@ Points d'attention :
 | Besoin | Commande |
 |---|---|
 | Préparer (une fois) | `python cli.py fetch-assets` · `python cli.py publish-auth youtube` |
-| Nouveau script | `python cli.py new short-06 --pillar D [--product …] [--formula …]` |
+| Nouveau script | `python cli.py new short-06 --pillar D [--product …] [--formula …]` (piliers : A, B, C — long, en pause —, D, E, F ; pour un Quiz pilier G, voir ci-dessous) |
+| Nouveau Quiz CO/CE (pilier G) | `python cli.py quiz co\|ce <uuid-question> [--id short-NN]` |
 | Contrôler | `python cli.py lint [--publish] [--quiet] [ids…]` |
 | Approuver (GATE 1) | `python cli.py approve [ids…] [--force]` (sans id : approuve les drafts déjà sans erreur `lint --publish`) |
 | Une vidéo, sans API | `python cli.py build <id> --dry` (voix muette) · `--no-bg` (fond noir, plus rapide) |
@@ -96,7 +98,7 @@ Points d'attention :
 | Tests | `python -m pytest -q` |
 
 Champs `publish:` utiles dans un script : `keyword`, `answer`, `description`, `guide`, `tags`, `hashtags`, `playlist` (`start|tef|civique|regles|prefecture`, sinon selon le pilier),
-`related` (Short → id du long à lier), `pinned_question` (sinon une question par pilier).
+`related` (Short → id du long à lier ; à défaut de Long dans le lot — cas par défaut depuis le lot 2026-S51 — un Long déjà publié dans `scripts/OLD/`, sinon un autre Short), `pinned_question` (sinon une question par pilier).
 
 ## Options de `build`
 
@@ -117,15 +119,19 @@ Un Short = 4 blocs `hook / build / payoff / loop`. Par bloc : `voice`, `mascot` 
 `claims[]` = affirmations factuelles, chacune reprise d'un guide publié (`source_guide: <slug>`, vérifié par `lint --publish`). Le CTA n'est **jamais parlé** :
 `cta_overlay` est un petit texte sur le dernier bloc.
 
-## État (au 07/12/2026)
+## État (au 14/12/2026)
 
 - ✅ Livré : Shorts 9:16 (boucle, CTA animé), cartes `question`, `compare`, `terms`, `text_annotated`, `plan`,
   format long 16:9 (L1 mise en page, L2 voix par segments en cache, L3 chapitres + `chapters.txt` + lint des longs),
   sous-titres `.srt` multilingues (`subs`), fond vidéo personnalisé (`--background`, boucle boomerang),
   mode `--retro` (ville pixel art nuit/jour, îlot andin, mascotte animée sur la musique, miniatures assorties),
-  commande `approve` (GATE 1), date de publication auto-calculée dans `studio.txt` (lot : Long d'abord, puis Shorts).
+  commande `approve` (GATE 1), date de publication auto-calculée dans `studio.txt` (lot : Long d'abord s'il y en a un, puis Shorts),
+  Shorts Quiz pilier G (`cli.py quiz co|ce`, voir DOCUMENTATION.md § Shorts Quiz).
+- 🔄 **Pivot (lot 2026-S51, 14/12/2026)** : le format long passe **en pause par défaut** (longs publiés à 1-16 vues) ; le
+  lot hebdomadaire par défaut devient **7 Shorts** — A, B, D, E, F une fois chacun + G deux fois (1 Quiz CO + 1 Quiz CE).
+  Le code et les commandes du format long restent intacts et se réactivent en ajoutant un `long-NN` au lot.
 - ✅ Testé hors-ligne : schéma, lint, alignement (bruit ASR simulé), karaoké, timeline, rendu ffmpeg en `--dry`.
-- ✅ Lots réels rendus et publiés sur YouTube, dernier en date : 2026-S50 (long-06 + short-25 à short-29), avec sous-titres ar/es, boucle en une phrase et garde-fous de rendu.
+- ✅ Lots réels rendus et publiés sur YouTube, dernier en date : 2026-S50 (long-06 + short-25 à short-29), avec sous-titres ar/es, boucle en une phrase et garde-fous de rendu. Le lot 2026-S51 (short-30 à short-36, 7 Shorts, aucun long) est livré en scripts `draft` ; pas encore rendu ni publié.
 - ⚠ À compléter : `short-23` et `short-24` n'ont pas encore `subs` ni `loop_sentence` (avertissements du lint) ; « Vidéo associée » reste manuelle dans Studio.
 
 ## Hypothèses à confirmer

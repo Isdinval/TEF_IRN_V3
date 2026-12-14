@@ -99,7 +99,9 @@ et si une vidéo a déjà été générée.
 ### `new` — créer un squelette de script
 `python cli.py new short-06 --pillar D [--formula stakes] [--product examen_civique]`
 **Pourquoi :** démarrer avec la bonne structure (4 blocs, champs commentés). Piliers : A produit TEF · B actu ·
-C méthode · D civique · E FLE · F comparatif. Le fichier contient des « À REMPLACER » : `lint` refuse tant qu'il en reste.
+C méthode (format long, **en pause**, voir § Format long 16:9) · D civique · E FLE · F comparatif · G quiz CO/CE
+(squelette générique ; pour un vrai Quiz, utiliser plutôt `cli.py quiz co|ce`, voir § Shorts Quiz plus bas). Le
+fichier contient des « À REMPLACER » : `lint` refuse tant qu'il en reste.
 
 ### `fetch-question` — chercher de vraies questions civiques
 `python cli.py fetch-question contravention [--limit 10]`
@@ -133,8 +135,14 @@ Sans id : tous les scripts `approved` qui n'ont pas encore `build/<id>/out.mp4` 
 Le lint du lot passe **avant** tout appel payant ; ensuite `build` de chaque vidéo (miniature comprise, sans ouvrir l'aperçu réseaux),
 un échec n'arrête pas les suivantes, récapitulatif et code de sortie 1 en fin de lot. Cache par étape : relancer ne repaie que ce qui a changé.
 
-**Ordre et date de publication du lot :** le(s) Long d'abord (son URL sert de « vidéo associée » aux Shorts), puis les Shorts dans leur ordre existant — jamais
-l'ordre alphabétique des fichiers (qui mettrait un `long-*` avant les `short-*`). Chaque vidéo reçoit une date de publication
+**Cadence hebdomadaire (depuis le lot 2026-S51)** : le lot par défaut est **7 Shorts, sans Long** (piliers A, B, D, E, F une fois chacun,
++ pilier G deux fois : 1 Quiz Compréhension Orale + 1 Quiz Compréhension Écrite, voir § Shorts Quiz plus bas). Décision d'Olivier : les
+vidéos longues publiées avaient quasiment aucune vue (1 à 16 vues) ; le format long, son code et ses commandes (`week`, `publish`,
+`studio`…) restent intacts et se réactivent simplement en ajoutant un `long-NN` au lot.
+
+**Ordre et date de publication du lot :** le(s) Long d'abord s'il y en a un dans le lot (son URL sert de « vidéo associée » aux Shorts),
+puis les Shorts dans leur ordre existant — jamais l'ordre alphabétique des fichiers (qui mettrait un `long-*` avant les `short-*`). Sans
+Long dans le lot (cas par défaut), les Shorts gardent simplement leur ordre existant. Chaque vidéo reçoit une date de publication
 prévue (aujourd'hui + sa position dans le lot, 1 jour de plus par vidéo ; ou à partir de `--start`) écrite dans `studio.txt` — détail dans `studio` ci-dessous.
 
 ### `studio` — textes à copier dans YouTube Studio (SEO / GEO)
@@ -354,7 +362,7 @@ clair s'affiche s'il manque de la place. Conseil de création : un mouvement len
 un fond dont la première et la dernière image sont proches n'a pas besoin d'être « bouclable » : le boomerang s'en charge.
 **Si tu avais remplacé à la main `build/<id>/background_*.mp4`, utilise désormais cette option** (ce fichier est prévu pour le fond généré).
 
-### Format long 16:9 (état : L1 mise en page + L2 voix par segments + L3 plan/chapitres/lint livrés)
+### Format long 16:9 (état : L1 mise en page + L2 voix par segments + L3 plan/chapitres/lint livrés ; **en pause depuis le lot 2026-S51**, voir § `week` ci-dessus)
 
 `format: long` dans le script → profil 1920×1080 : logo en haut à gauche, carte dans la colonne gauche (x 96-1216), sous-titres karaoké sous la carte,
 mascotte dans la colonne droite. Pas de flèche ni de CTA incrusté en long (le CTA est parlé, une seule fois, à la fin). Le fond animé n'est calculé que
@@ -537,6 +545,8 @@ YouTube Studio > Détails > A/B Testing (bureau, hors Shorts, jusqu'à 3 variant
 - **Couverture TikTok (Shorts)** : `build` / `thumbnail` / `studio` écrivent aussi `tiktok_cover.jpg` (1080×1920, < 2 Mo). Même mascotte et même rang de mise en page que la miniature YouTube Short, mais cadre, marque, texte et mascotte sont recalés dans la bande **3:4 centrée (y 240-1680)** que la grille du profil TikTok découpe (`LAYOUTS["tiktok"]`, `TIKTOK_PRESETS`). À importer à la main depuis la galerie du téléphone (TikTok → Modifier la couverture). Pas de couverture pour les longs.
 
 ## Shorts Quiz (pilier G) : 1 Short = 1 question réelle de CO ou de CE
+
+Intégré à la cadence hebdomadaire par défaut depuis le lot 2026-S51 : **2 Quiz par semaine** (1 CO + 1 CE), voir § `week`.
 
 - **Création** : `python cli.py quiz co|ce <uuid-question> [--id short-NN]` lit la question en base (clé Supabase du `.env`) et écrit `scripts/<id>.yaml` en `status: draft` (relire, `lint`, `approve`, `build` comme tout Short). La formule de hook est choisie différente du Short précédent (rotation imposée par le lint).
 - **CO** (table `co_scenario_questions`) : seules les questions qui ont leur **propre** extrait (`audio_url` ≠ audio du sujet, ≤ 22 s) sont acceptées. Le bloc `hook` porte `clip: <url>` : l'extrait démarre dès la 1re image, joué tel quel (pas de TTS, sous-titres masqués), puis la voix reprend (« À toi de choisir : A, B, C ou D ? », réponse) (`pipeline/voice.py`, `clip_spans.json`).
