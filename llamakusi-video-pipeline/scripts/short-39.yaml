@@ -1,0 +1,84 @@
+id: short-39
+format: short
+status: draft
+pillar: D
+product: examen_civique
+hook_formula: curiosity_gap
+accent: blue
+title: "40 questions examen civique : un format, 3 niveaux"
+loop_sentence: "Et dis-moi, est-ce que les quarante questions changent selon ta démarche ?"
+thumbnail:
+  text: "40 questions : *même* examen ?"
+publish:
+  related: long-03
+  keyword: 40 questions examen civique
+  answer: "L'examen civique a toujours 40 questions en 45 minutes pour les 3 démarches, seul le niveau de langue change, et l'attestation carte de résident vaut aussi pour la CSP."
+  description: "Format identique pour les 3 démarches de l'examen civique : 40 questions, 45 minutes, seuil de 32/40. Seul le niveau change, et ta carte de résident vaut aussi pour la CSP."
+  tags:
+  - 40 questions examen civique
+  - examen civique csp cr naturalisation
+  - format examen civique
+  - qcm examen civique
+  - examen civique 2026
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  first_comment: "Toi, tu pensais que l'examen changeait de format selon la démarche ? Quelle a été ta surprise ?"
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Les quarante questions changent selon ta démarche ?"
+  subs:
+    ar: ["هل تتغير الأسئلة الأربعون حسب إجراءك؟"]
+    es: ["¿Las cuarenta preguntas cambian según tu trámite?"]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "Examen civique · Équivalence"
+      contrast: true
+      left:
+        title: "CR"
+        subtitle: "B1, complète"
+      right:
+        title: "CSP"
+        subtitle: "A2, incluse"
+      rows:
+      - label: "Attestation CR"
+        left: "Valable aussi pour"
+        right: "La CSP, automatiquement"
+        highlight: true
+      - label: "Attestation CSP"
+        left: "Jamais valable pour"
+        right: "La CR (l'inverse)"
+        highlight: false
+- id: build
+  voice: "Le format est identique pour les trois démarches. Ce sont quarante questions en quarante-cinq minutes, avec un seuil de trente-deux bonnes réponses. Seul le niveau de langue des questions change selon ta démarche. Et ton attestation carte de résident vaut aussi pour la CSP, mais jamais l'inverse."
+  subs:
+    ar: ["صيغة الامتحان المدني واحدة بالنسبة للإجراءات الثلاثة.", "أربعون سؤالاً في خمسة وأربعين دقيقة، بحد أدنى اثنين وثلاثين إجابة صحيحة.", "فقط مستوى لغة الأسئلة يتغير حسب إجراءك.", "وشهادة بطاقة المقيم تصلح أيضًا لبطاقة الإقامة المتعددة السنوات، لكن العكس غير صحيح أبدًا."]
+    es: ["El formato del examen cívico es el mismo para los tres trámites.", "Cuarenta preguntas en cuarenta y cinco minutos, con un mínimo de treinta y dos respuestas correctas.", "Solo el nivel de idioma de las preguntas cambia según tu trámite.", "Y tu certificación de residente también sirve para la CSP, pero nunca al revés."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Ton attestation CR compte pour la CSP, jamais l'inverse."
+  subs:
+    ar: ["شهادتك كمقيم تكفي لبطاقة الإقامة، لكن العكس غير صحيح أبدًا."]
+    es: ["Tu certificación de residente cuenta para la CSP, nunca al revés."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et dis-moi, est-ce que…"
+  subs:
+    ar: ["وقل لي، هل…"]
+    es: ["Y dime, ¿acaso…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "Le format de l'examen civique est identique pour les 3 démarches : 40 questions en 45 minutes, avec un seuil de 32 bonnes réponses sur 40"
+  source_guide: faq-examen-civique-csp-cr-naturalisation
+- text: "Seul le niveau de langue des questions change selon la démarche visée, plus simple pour la CSP, un peu plus soutenu pour la CR, le plus exigeant pour la naturalisation"
+  source_guide: faq-examen-civique-csp-cr-naturalisation
+- text: "L'attestation carte de résident (CR) vaut aussi pour la CSP, pour la même personne, mais l'inverse n'est pas vrai, et aucune attestation ne se transfère entre deux personnes différentes"
+  source_guide: faq-examen-civique-csp-cr-naturalisation

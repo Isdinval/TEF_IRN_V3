@@ -1,0 +1,78 @@
+id: short-40
+format: short
+status: draft
+pillar: E
+product: fle_bridge
+hook_formula: in_medias_res
+accent: gold
+title: "Vocabulaire administratif français : « faire » ou pas ?"
+loop_sentence: "Et voilà pourquoi il faut retenir que passer, prendre, avoir, trois verbes que tu confonds presque sûrement."
+thumbnail:
+  text: "3 verbes administratifs à *retenir*"
+publish:
+  related: short-04
+  keyword: vocabulaire administratif français
+  answer: "En français, on passe un examen, on prend rendez-vous et on a de la fièvre, jamais « on le fait », trois collocations administratives à apprendre comme des blocs."
+  description: "Passer un examen, prendre rendez-vous, avoir de la fièvre : ces verbes ne se disent jamais avec « faire ». Trois collocations administratives à apprendre en bloc."
+  tags:
+  - vocabulaire administratif français
+  - collocations françaises
+  - verbes administratifs
+  - tef irn vocabulaire
+  - français a2 b1
+  hashtags:
+  - TEFIRN
+  - ApprendreLeFrancais
+  first_comment: "Toi, tu dis plutôt « faire un rendez-vous » ou « prendre rendez-vous » ?"
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Passer, prendre, avoir, trois verbes que tu confonds presque sûrement."
+  subs:
+    ar: ["پاسِر، برُندر، أڤوار، ثلاثة أفعال تخلط بينها غالبًا."]
+    es: ["Passer, prendre, avoir, tres verbos que seguro confundes."]
+  mascot: perplexe
+  overlay: "3 verbes"
+  card:
+    kind: terms
+    data:
+      label: "Vocabulaire · Verbes pièges"
+      items:
+      - term: "Passer un examen"
+        definition: "jamais « faire »"
+        at: "examen"
+      - term: "Prendre rendez-vous"
+        definition: "jamais « faire »"
+        at: "rendez-vous"
+      - term: "Avoir de la fièvre"
+        definition: "jamais « faire »"
+        at: "fièvre"
+- id: build
+  voice: "On passe un examen, on ne le fait pas. On prend rendez-vous, on ne le fait pas non plus. Et on a de la fièvre, on ne la fait pas."
+  subs:
+    ar: ["نقول «نَمُر» بامتحان (passer)، لا «نفعله».", "نقول «نأخذ» موعدًا (prendre)، لا «نفعله» أيضًا.", "وتكون لدينا حمى (avoir)، لا «نفعلها»."]
+    es: ["Se pasa un examen, no «se hace».", "Se toma una cita, tampoco «se hace».", "Y se tiene fiebre, no «se hace»."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Passer, prendre, avoir, retiens ces trois verbes ensemble avec leur mot."
+  subs:
+    ar: ["پاسِر، برُندر، أڤوار، احتفظ بهذه الأفعال الثلاثة مع كلمتها."]
+    es: ["Passer, prendre, avoir, memoriza estos tres verbos junto con su palabra."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et voilà pourquoi il faut retenir que…"
+  subs:
+    ar: ["ولهذا يجب أن تتذكر أن…"]
+    es: ["Y por eso hay que recordar que…"]
+  mascot: heureux
+  overlay: "3 verbes"
+  card_from: hook
+  card_state: initial
+claims:
+- text: "Le français associe des verbes précis à des noms précis de façon parfois arbitraire : on passe un examen et non « on le fait », on prend rendez-vous et non « on le fait » non plus"
+  source_guide: professionnel-medias-sante-voc-b1-guide-parcours
+- text: "On a de la fièvre : ces associations verbe plus nom ne se déduisent pas logiquement, elles s'apprennent comme des blocs figés"
+  source_guide: professionnel-medias-sante-voc-b1-guide-parcours

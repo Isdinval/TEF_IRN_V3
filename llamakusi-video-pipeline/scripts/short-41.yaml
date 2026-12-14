@@ -1,0 +1,78 @@
+id: short-41
+format: short
+status: draft
+pillar: F
+product: tef_irn
+hook_formula: direct_promise
+accent: indigo
+title: "Et si tu hésites : TEF IRN vs DELF B2 ?"
+loop_sentence: "Et c'est pour ça que ton TEF IRN expire après deux ans, pas ton DELF B2."
+thumbnail:
+  text: "TEF IRN : *2 ans* seulement"
+publish:
+  related: long-01
+  keyword: tef irn vs delf b2
+  answer: "Le TEF IRN est valable 2 ans alors que le DELF B2 est valable à vie, un critère clé si ton dossier de naturalisation risque de traîner en préfecture."
+  description: "TEF IRN ou DELF B2 pour ta naturalisation ? Le TEF IRN expire après 2 ans, le DELF B2 est valable à vie. Le bon choix dépend surtout du délai de ta préfecture."
+  tags:
+  - tef irn vs delf b2
+  - tef irn ou delf b2
+  - validité tef irn
+  - delf b2 naturalisation
+  - tef irn 2026
+  hashtags:
+  - TEFIRN
+  - Naturalisation
+  first_comment: "Toi, ta préfecture est plutôt rapide ou plutôt lente ? Ça changerait ton choix entre les deux ?"
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Ton TEF IRN expire après deux ans, pas ton DELF B2."
+  subs:
+    ar: ["امتحانك TEF IRN تنتهي صلاحيته بعد سنتين، لكن DELF B2 لا."]
+    es: ["Tu TEF IRN caduca a los dos años, tu DELF B2 nunca."]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "TEF IRN vs DELF B2"
+      contrast: true
+      left:
+        title: "TEF IRN"
+        subtitle: "test, 2 ans"
+      right:
+        title: "DELF B2"
+        subtitle: "diplôme, à vie"
+      rows:
+      - label: "Validité"
+        left: "2 ans"
+        right: "À vie"
+        highlight: true
+- id: build
+  voice: "Le TEF IRN est un test de positionnement, valable deux ans après l'obtention. Le DELF B2 est un diplôme d'état, valable à vie, sans aucune limite de temps. Si ton dossier traîne en préfecture, le TEF IRN peut expirer avant son traitement."
+  subs:
+    ar: ["TEF IRN هو اختبار تموضع، صالح لمدة سنتين بعد الحصول عليه.", "أما DELF B2 فهو دبلوم رسمي، صالح مدى الحياة، دون أي حد زمني.", "إذا تأخر ملفك في المحافظة، قد تنتهي صلاحية TEF IRN قبل معالجته."]
+    es: ["El TEF IRN es un test de posicionamiento, válido durante dos años tras obtenerlo.", "El DELF B2 es un diploma oficial, válido de por vida, sin ningún límite de tiempo.", "Si tu expediente se retrasa en la prefectura, el TEF IRN puede caducar antes de ser tramitado."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Si ton dossier traîne, vise plutôt le DELF B2."
+  subs:
+    ar: ["إذا كان ملفك بطيئًا، اختر بالأحرى DELF B2."]
+    es: ["Si tu expediente es lento, elige mejor el DELF B2."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et c'est pour ça que…"
+  subs:
+    ar: ["ولهذا السبب…"]
+    es: ["Y por eso…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "Le TEF IRN a une validité de 2 ans, calculée à partir de la date d'obtention, tandis que le DELF B2 est valable à vie, sans limite de temps"
+  source_guide: tef-irn-vs-delf
+- text: "Si le dossier tarde à être traité (18 à 30 mois en moyenne selon les préfectures), l'attestation TEF IRN peut expirer avant l'instruction du dossier"
+  source_guide: tef-irn-vs-delf

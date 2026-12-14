@@ -1,0 +1,80 @@
+id: short-38
+format: short
+status: draft
+pillar: B
+product: both
+hook_formula: contrarian
+accent: gold
+title: "Examen civique naturalisation : niveau en hausse depuis 2026"
+loop_sentence: "Et c'est pour ça que ton niveau B1 d'avant 2026 ne suffit plus pour la naturalisation."
+thumbnail:
+  text: "Naturalisation : *B2* obligatoire"
+publish:
+  related: long-03
+  keyword: examen civique naturalisation
+  answer: "Depuis le 1er janvier 2026, le niveau de français exigé pour la naturalisation est passé de B1 à B2, en plus de l'examen civique obligatoire."
+  description: "Ton ancien niveau B1 ne suffit plus pour la naturalisation. Depuis 2026, il faut le niveau B2, en plus de l'examen civique, deux conditions cumulatives et indépendantes."
+  tags:
+  - examen civique naturalisation
+  - naturalisation b2 2026
+  - niveau b2 naturalisation
+  - examen civique 2026
+  - naturalisation française
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  first_comment: "Toi, tu visais quel niveau avant de lire cette vidéo, B1 ou B2 ?"
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Ton niveau B1 d'avant 2026 ne suffit plus pour la naturalisation."
+  subs:
+    ar: ["مستوى B1 الخاص بك قبل 2026 لم يعد كافيًا للتجنس."]
+    es: ["Tu nivel B1 de antes de 2026 ya no basta para la naturalización."]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "Naturalisation · Niveau"
+      contrast: true
+      left:
+        title: "Avant 2026"
+        subtitle: "niveau requis"
+      right:
+        title: "Depuis 2026"
+        subtitle: "niveau requis"
+      rows:
+      - label: "Naturalisation"
+        left: "Niveau B1"
+        right: "Niveau B2"
+        highlight: true
+- id: build
+  voice: "Avant le premier janvier deux mille vingt-six, le niveau B1 suffisait pour la naturalisation. Depuis cette date, il faut le niveau B2, une marche largement plus haute. Le niveau de langue s'ajoute à l'examen civique, il ne le remplace pas."
+  subs:
+    ar: ["قبل الأول من يناير 2026، كان مستوى B1 كافيًا للتجنس.", "منذ ذلك التاريخ، يُطلب مستوى B2، وهي درجة أعلى بكثير.", "مستوى اللغة يُضاف إلى الامتحان المدني، ولا يحل محله."]
+    es: ["Antes del 1 de enero de 2026, el nivel B1 bastaba para la naturalización.", "Desde esa fecha, se exige el nivel B2, un escalón mucho más alto.", "El nivel de idioma se suma al examen cívico, no lo reemplaza."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "B2 obligatoire pour la naturalisation, quel que soit ton ancien niveau."
+  subs:
+    ar: ["B2 إلزامي للتجنس، مهما كان مستواك القديم."]
+    es: ["El B2 es obligatorio para la naturalización, sea cual sea tu antiguo nivel."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et c'est pour ça que…"
+  subs:
+    ar: ["ولهذا السبب…"]
+    es: ["Y por eso…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "Avant le 1er janvier 2026, le niveau B1 suffisait pour la naturalisation ; depuis cette date, le niveau exigé est B2"
+  source_guide: niveaux-francais-examen-civique-avant-apres
+- text: "Ce relèvement, introduit par la loi du 26 janvier 2024 et précisé par le décret n° 2025-647 du 15 juillet 2025, s'applique à toute première demande déposée à partir du 1er janvier 2026"
+  source_guide: niveaux-francais-examen-civique-avant-apres
+- text: "Le niveau de langue et l'examen civique sont deux conditions cumulatives et indépendantes, aucune ne remplace l'autre"
+  source_guide: niveaux-francais-examen-civique-avant-apres
