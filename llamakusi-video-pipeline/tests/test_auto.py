@@ -53,8 +53,8 @@ def auto(tmp_path, monkeypatch):
     return ctx
 
 
-def run(*extra):
-    args = cli.argparse.Namespace(dry=False, start=date(2026, 12, 15), platforms="youtube", no_git=False)
+def run(*extra, limit=4):
+    args = cli.argparse.Namespace(dry=False, start=date(2026, 12, 15), platforms="youtube", no_git=False, limit=limit)
     for k in extra:
         setattr(args, k, True)
     return cli.cmd_auto(args)
@@ -87,3 +87,39 @@ def test_auto_dry_touches_nothing(auto):
     auto.make("short-a")
     assert run("dry") == 0
     assert not auto.log["build"] and not auto.log["publish"] and not auto.log["git"]
+
+
+def test_auto_stops_at_the_daily_limit(auto):
+    auto.make("short-a", "short-b", "short-c")
+    assert run(limit=2) == 0
+    assert [i for i, _ in auto.log["publish"]] == ["short-a", "short-b"]
+    assert (auto.scripts / "short-c.yaml").exists() and "short-c" not in auto.log["build"]
+
+
+def test_auto_stops_everything_when_the_api_quota_is_hit(auto, monkeypatch):
+    auto.make("short-a", "short-b", "short-c")
+    monkeypatch.setattr(publish_mod, "publish",
+                        lambda s, bdir, p, at=None, **k: auto.log["publish"].append(s.id) or {"youtube": "✗ HTTP 403 quotaExceeded"})
+    assert run() == 1
+    assert auto.log["publish"] == ["short-a"] and auto.log["build"] == ["short-a"]      # ni build ni envoi des suivants
+    assert (auto.scripts / "short-a.yaml").exists()                                  # réessayé au run suivant
+
+
+def test_auto_records_slot_and_pending_captions_then_retries_them(auto, monkeypatch):
+    (a,) = auto.make("short-a")
+    note = "https://youtu.be/X ⚠ quota API atteint : relancer demain `python cli.py captions short-a`"
+    monkeypatch.setattr(publish_mod, "publish", lambda s, bdir, p, at=None, **k: {"youtube": note})
+    assert run() == 0                                                                 # publiée malgré les sous-titres manquants
+    state = config.build_dir(a) / "published.json"
+    assert '"captions_todo": true' in state.read_text(encoding="utf-8") and '"slot_date": "2026-12-15"' in state.read_text(encoding="utf-8")
+    assert cli._next_free_day() == max(date.today(), date(2026, 12, 15)) + cli.timedelta(days=1)
+    seen = []
+    monkeypatch.setattr(cli, "cmd_captions", lambda ns: seen.append(ns.id) or 0)
+    cli._auto_captions()
+    assert seen == ["short-a"] and '"captions_todo": false' in state.read_text(encoding="utf-8")
+
+
+def test_next_free_day_follows_the_last_scheduled_slot(auto):
+    (a,) = auto.make("short-a")
+    cli._state_note(config.build_dir(a), slot_date="2999-01-01")
+    assert cli._next_free_day() == date(2999, 1, 2)

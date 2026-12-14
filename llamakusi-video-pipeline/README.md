@@ -35,7 +35,7 @@ Il faut une musique. Détails dans [`retro/README.md`](retro/README.md).
 
 ## Mode automatique (sans intervention)
 
-`python cli.py auto` enchaîne tout le lot : `git pull`, approbation des scripts `draft` qui passent `lint --publish`, build, publication YouTube **programmée** sur les créneaux habituels (à partir de demain), archivage dans `scripts/OLD/`, commit et push. Un script en erreur est sauté et signalé, les autres continuent ; il est réessayé au cycle suivant. `python cli.py auto --dry` montre le plan sans rien faire. Prévu pour une tâche planifiée Windows chaque lundi (détails dans `DOCUMENTATION.md`, section `auto`) ; `comment` tourne à part, après chaque mise en ligne. Reste manuel : la « Vidéo associée » dans Studio (l'API ne le permet pas).
+`python cli.py auto` enchaîne tout le lot : `git pull`, approbation des scripts `draft` qui passent `lint --publish`, build, publication YouTube **programmée** sur les créneaux habituels (à partir de demain), archivage dans `scripts/OLD/`, commit et push. Un script en erreur est sauté et signalé, les autres continuent ; il est réessayé au cycle suivant. Au plus 4 publications par run (`--limit`) et arrêt dès que le quota API est atteint : le lot s'écoule sur 2 jours. `python cli.py auto --dry` montre le plan sans rien faire. Prévu pour une tâche planifiée Windows **quotidienne à 10h** (après la remise à zéro du quota) (détails dans `DOCUMENTATION.md`, section `auto`) ; `comment` tourne à part, après chaque mise en ligne. Reste manuel : la « Vidéo associée » dans Studio (l'API ne le permet pas).
 
 ## Aide-mémoire : routine de la semaine
 

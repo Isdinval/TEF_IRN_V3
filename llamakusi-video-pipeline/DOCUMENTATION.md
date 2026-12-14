@@ -195,7 +195,7 @@ Prérequis : `build/<id>/out.mp4`, `lint --publish` sans erreur (script `approve
 - Titre = `title` ; description = `publish.description` (sinon : titre + phrase de présentation selon `product` + lien llamakusi.com) + hashtags `publish.hashtags` (sinon jeu par `product`, ex. Examen Civique : `#LlamaKusi #ExamenCivique #CSP #CarteDeResident #Naturalisation`).
 - Une erreur sur une plateforme n'arrête pas les autres ; code de sortie 1 si au moins une échoue.
 
-### `auto` — cycle hebdomadaire sans intervention
+### `auto` — cycle sans intervention (tâche quotidienne)
 
 ```
 python cli.py auto --dry     # plan seul : quels scripts, à quels créneaux (aucun git, build ni envoi)
@@ -204,7 +204,9 @@ python cli.py auto           # le cycle complet
 
 **Étapes** : `git pull --rebase --autostash` → approbation des scripts `draft` qui ne lèvent aucune erreur `lint --publish` (les autres restent `draft`) → pour chaque script `approved` pas encore sur YouTube (ni dans `youtube_ids.yaml`, ni dans `published.json`) : build s'il n'y a pas de `out.mp4`, contrôle `check_publishable` et `lint --publish`, envoi YouTube **programmé** (privé + `publishAt`, miniature, playlist, sous-titres), puis archivage dans `scripts/OLD/` → commit (`scripts/`, `youtube_ids.yaml`) et `git push`.
 
-**Créneaux** : ceux de `week` (`_publish_slot`), à partir de demain (`--start` pour changer) : long d'abord s'il y en a un, puis les Shorts dans l'ordre des fichiers.
+**Créneaux** : ceux de `week` (`_publish_slot`), à partir du lendemain du dernier créneau déjà programmé par `auto` (au plus tôt demain ; `--start` pour forcer) : long d'abord s'il y en a un, puis les Shorts dans l'ordre des fichiers. Le créneau est noté dans `build/<id>/published.json` (`slot_date`).
+
+**Quota YouTube** (10 000 unités/jour, remise à zéro vers 9h Paris) : un envoi complet coûte ≈ 2 100 unités (vidéo 1 600, miniature, playlist, sous-titres 400). `--limit N` (défaut 4) plafonne les publications par run ; au premier `quota` renvoyé par l'API, `auto` s'arrête sans builder les suivants, ils partent au run suivant. Des sous-titres bloqués par le quota sont marqués (`captions_todo`) et repris automatiquement au début du run suivant. D'où une tâche **quotidienne** : un lot de 7 Shorts s'écoule en 2 jours.
 
 **Contrôles** : plus d'`approve` manuel, de confirmation `--confirm-public` ni de visionnage. Restent, automatiques : `lint --publish` (claims sourcées, cartes non provisoires, commentaire unique sans lien) et `check_publishable`. Un script qui échoue (lint, build, envoi) est sauté et signalé (`✗ <id> sauté`), reste à sa place et est réessayé au cycle suivant ; le code retour est 1 s'il y a eu un échec. Un `git pull` impossible arrête tout le cycle.
 
@@ -219,7 +221,7 @@ python cli.py auto >> auto_log.txt 2>&1
 ```
 
 ```
-schtasks /create /tn "LlamaKusi cycle hebdo" /tr "D:\TEF_IRN_V3\TEF_IRN_V3\llamakusi-video-pipeline\auto_weekly.bat" /sc weekly /d MON /st 09:00
+schtasks /create /tn "LlamaKusi cycle auto" /tr "D:\TEF_IRN_V3\TEF_IRN_V3\llamakusi-video-pipeline\auto_weekly.bat" /sc daily /st 10:00
 ```
 
 Cocher ensuite « Exécuter la tâche dès que possible si un démarrage planifié est manqué » (Propriétés > Paramètres). Le PC doit être allumé : le build de 7 Shorts prend du temps. Tester d'abord avec `python cli.py auto --dry`.
