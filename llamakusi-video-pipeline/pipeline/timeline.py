@@ -136,7 +136,7 @@ def build_timeline(script: VideoScript, words: list[Word], audio_duration: float
     layers_dir = build_dir / "layers"
     _check_layers_signature(layers_dir)
     layers_dir.mkdir(parents=True, exist_ok=True)
-    total = snap(audio_duration + config.TAIL_SECONDS)
+    total = snap(audio_duration + (config.SHORT_TAIL_SECONDS if script.format == "short" else config.TAIL_SECONDS))
     clips_file = build_dir / "clip_spans.json"
     fixed = {int(k): tuple(v) for k, v in json.loads(clips_file.read_text()).items()} if clips_file.exists() else None
     spans = block_spans(words, len(script.blocks), total, fixed)

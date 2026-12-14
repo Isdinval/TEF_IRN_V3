@@ -120,6 +120,17 @@ def match_levels(chunks: list[np.ndarray]) -> list[np.ndarray]:
     return out
 
 
+def _cut_tail(x: np.ndarray, db: float, keep_s: float = 0.03) -> np.ndarray:
+    """Coupe la traîne de fin sous `db` dBFS (fenêtres RMS de 20 ms), en gardant `keep_s` après le dernier son."""
+    win = int(0.02 * SR)
+    n = x.size // win
+    if n == 0:
+        return x
+    rms = np.sqrt((x[:n * win].reshape(n, win) ** 2).mean(axis=1))
+    loud = np.nonzero(rms > 10 ** (db / 20))[0]
+    return x[:min(x.size, (int(loud[-1]) + 1) * win + int(keep_s * SR))] if loud.size else x
+
+
 def _fade(x: np.ndarray) -> np.ndarray:
     n = min(int(FADE_S * SR), x.size // 2)
     if n:
@@ -223,6 +234,8 @@ def build_voice(script: VideoScript, words: list[align.Word], bdir: Path, *, use
 
     for seg, chunk in zip(segs, chunks):
         put_clips(seg.block)
+        if seg is segs[-1] and script.format == "short" and not pending:   # fin de boucle : pas de traîne avant le hook
+            chunk = _cut_tail(chunk, config.SHORT_VOICE_TAIL_DB)
         if seg.pause_before:
             pieces.append(np.zeros(int(seg.pause_before * SR), dtype=np.float32))
             cursor += int(seg.pause_before * SR) / SR

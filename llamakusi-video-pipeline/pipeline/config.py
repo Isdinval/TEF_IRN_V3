@@ -91,6 +91,8 @@ PRONUNCIATIONS: dict[str, str] = {
 
 # --- Vidéo -------------------------------------------------------------------
 FPS = 30
+SHORT_TAIL_SECONDS = float(env("SHORT_TAIL_SECONDS", "0.05"))   # Short : quasi aucun vide après « que… » → la boucle enchaîne direct sur le hook (phrase unique)
+SHORT_VOICE_TAIL_DB = float(env("SHORT_VOICE_TAIL_DB", "-35"))   # Short : la traîne de la voix sous ce niveau est coupée (le TTS étire « que… » ~0,4 s)
 TAIL_SECONDS = float(env("TAIL_SECONDS", "0.4"))   # silence final après le dernier mot (0,3-0,5 s : la fin de la phrase de boucle se prolonge dans le hook ; plus = boucle moins serrée)
 MUSIC_FADE_S = 0.8           # fondu de sortie de la musique (démarre à total - MUSIC_FADE_S)
 SPEECH_WPS = 3.18            # mesuré : Short 3, voix Charon, 74 mots en 23,27 s ≈ 3,18 mots/s

@@ -46,8 +46,8 @@ def test_progressive_card_requires_initial_state():
     assert any("card_state: initial" in m for m in _msgs(s))
 
 
-def test_tail_silence_is_long_enough_and_visuals_reach_the_end(tmp_path):
-    assert 0.5 <= config.TAIL_SECONDS <= 1.0
+def test_short_tail_is_minimal_and_visuals_reach_the_end(tmp_path):
+    assert 0 <= config.SHORT_TAIL_SECONDS <= 0.1                 # boucle serrée : pas de « tempo » avant le hook
     s = _script()
     words = align.flatten_script(s)
     dur = align.estimate_duration(words)
@@ -55,13 +55,12 @@ def test_tail_silence_is_long_enough_and_visuals_reach_the_end(tmp_path):
     words = align.proportional_timings(words, dur)
     tl = timeline.build_timeline(s, words, dur, tmp_path)
     end = tl["duration"]
-    assert end == pytest.approx(align.snap(dur + config.TAIL_SECONDS))
+    assert end == pytest.approx(align.snap(dur + config.SHORT_TAIL_SECONDS))
     last_voice = words[-1].end
-    assert end - last_voice >= config.TAIL_SECONDS - 0.05
+    assert end - last_voice >= config.SHORT_TAIL_SECONDS - 0.05
     for track in ("brand", "mascot", "cta", "arrow"):
         assert tl["tracks"][track][-1]["end"] == pytest.approx(end, abs=1 / config.FPS)
-    assert tl["tracks"]["subs"][-1]["end"] < end - 0.3          # sous-titres disparus : c'est le « vide »
-
+    
 
 def test_arrow_animation_cycles_and_can_be_disabled(tmp_path):
     a0 = layers.render_cta_arrow(0, "Lien en bio").tobytes()

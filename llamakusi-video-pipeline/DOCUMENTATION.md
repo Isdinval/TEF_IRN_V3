@@ -287,7 +287,9 @@ llamakusi-video-pipeline/
 | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | lecture des questions civiques (lues aussi dans `..\.env.local` de l'app) |
 | `MUSIC_FILE` | chemin d'un fichier musique (sinon `assets\music\bed.*`) |
 | `MUSIC_GAIN_DB` | niveau de la musique **sous la voix**, en dB (défaut **-14**) |
-| `TAIL_SECONDS` | silence final après le dernier mot, en secondes (défaut **0.7**) |
+| `TAIL_SECONDS` | vidéo longue : silence final après le dernier mot, en secondes (défaut **0.4**) |
+| `SHORT_TAIL_SECONDS` | Short : silence final après le dernier mot (défaut **0.05** : la boucle enchaîne directement sur le hook) |
+| `SHORT_VOICE_TAIL_DB` | Short : la traîne de la voix du dernier mot sous ce niveau (dBFS, défaut **-35**) est coupée |
 | `SEG_MAX_WORDS` | vidéo longue : taille maximale d'un segment de voix, en mots (défaut **150**, ~47 s) |
 | `SUB_LANGS_LONG` / `SUB_LANGS_SHORT` | langues `.srt` par défaut (défaut pour les deux : `ar,es`) |
 
@@ -414,7 +416,7 @@ algorithmes). Le `lint` vérifie ce qui est automatisable ; le raccord de phrase
 terminée par un mot-pivot : « que », « si »…, puis `…`), le début en est la seconde moitié, qui doit rester une phrase autonome (le spectateur
 ne l'a pas entendue la première fois). Ex. : `loop_sentence: "Et c'est pour ça que ton diplôme français ne te dispense pas de l'examen civique."`
 → fin : « Et c'est pour ça que… » ; hook : « Ton diplôme français ne te dispense pas de l'examen civique. » Si le hook a plusieurs phrases, seule la
-première complète la fin. Cette phrase entière est exemptée de la limite des 15 mots. `TAIL_SECONDS` par défaut 0,4 s (une virgule).
+première complète la fin. Cette phrase entière est exemptée de la limite des 15 mots. `SHORT_TAIL_SECONDS` par défaut 0,05 s (pas de vide avant le hook).
 
 Écriture : la dernière phrase reste en suspens et la première la complète, ou du moins la relance sans « salut ».
 Exemple : `… sans jamais l'avoir apprise…` → `Il y a une raison qui bloque 9 candidats…`.
@@ -422,9 +424,9 @@ Exemple : `… sans jamais l'avoir apprise…` → `Il y a une raison qui bloque
 **Pas de CTA parlé** : dire « lien en bio » à voix haute casserait le raccord. Le CTA est visuel : pill « Lien en bio » +
 **flèche animée** (`cta_arrow: true` par défaut, désactivable par script).
 
-**Silence final** : `TAIL_SECONDS` (défaut 0,4 s, `.env` ou `config.py`) laisse un peu de vide après le dernier mot : la carte, la
-mascotte, le fond et le CTA sont prolongés, la musique continue puis s'estompe (`MUSIC_FADE_S`, 0,8 s). Plus le silence est long, plus le
-redémarrage de la boucle est retardé : rester entre 0,3 et 0,7 s.
+**Silence final** : Short = `SHORT_TAIL_SECONDS` (défaut 0,05 s) et la traîne du TTS après « que… » est coupée (`SHORT_VOICE_TAIL_DB`) : tout
+vide entre « que » et le hook casse la phrase unique de la boucle (« tempo » entendu sur short-27). Vidéo longue = `TAIL_SECONDS` (0,4 s,
+`.env` ou `config.py`) : la carte, la mascotte, le fond et le CTA sont prolongés, la musique continue puis s'estompe (`MUSIC_FADE_S`, 0,8 s).
 
 ### Garde-fous de rendu (défauts vus au visionnage du lot S50)
 

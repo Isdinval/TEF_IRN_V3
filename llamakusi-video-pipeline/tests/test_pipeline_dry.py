@@ -19,7 +19,7 @@ def test_dry_render_short_03(tmp_path):
     audio.make_silence(tmp_path / "voice.wav", dur)
     words = align.proportional_timings(words, dur)
     tl = timeline.build_timeline(script, words, dur, tmp_path)
-    assert tl["duration"] == align.snap(dur + config.TAIL_SECONDS)
+    assert tl["duration"] == align.snap(dur + config.SHORT_TAIL_SECONDS)
     for track in tl["tracks"].values():                       # pas de chevauchement
         for a, b in zip(track, track[1:]):
             assert a["end"] <= b["start"] + 1e-6
