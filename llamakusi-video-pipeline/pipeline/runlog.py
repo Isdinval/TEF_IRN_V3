@@ -1,35 +1,34 @@
-"""Journal du cycle `auto` : une ligne JSON par événement dans logs/auto-AAAA-MM.jsonl, et un e-mail si un événement a échoué.
+"""Journal du cycle `auto` : une ligne JSON par événement dans logs/auto-AAAA-MM.jsonl, et le rapport lisible du dernier run
+dans logs/dernier_run.txt (réécrit à chaque run : OK ou erreurs en 1re ligne).
 
-`start()` ouvre un run, `event()` journalise (sans effet hors run : `--dry`, tests), `finish()` clôt le run et prévient.
-Lecture : `python cli.py log`. Aucun secret n'est écrit (clés masquées)."""
+`start()` ouvre un run, `event()` journalise (sans effet hors run : `--dry`, tests), `finish()` clôt le run et écrit le rapport.
+Lecture : `python cli.py log`. Aucun secret n'est écrit (clé masquée)."""
 from __future__ import annotations
 
 import json
-import smtplib
 from datetime import datetime, timedelta
-from email.message import EmailMessage
 from zoneinfo import ZoneInfo
 
 from . import config
 
 LOG_DIR = config.ROOT / "logs"
+REPORT = "dernier_run.txt"
 _TZ = ZoneInfo("Europe/Paris")
 _run = ""
-_failures: list[dict] = []
+_events: list[dict] = []
 
 
 def _clean(text) -> str:
     text = str(text)
-    for name in ("BUFFER_API_KEY", "SMTP_PASSWORD"):
-        if secret := config.env(name):
-            text = text.replace(secret, "***")
+    if secret := config.env("BUFFER_API_KEY"):
+        text = text.replace(secret, "***")
     return text
 
 
 def start() -> str:
     global _run
     _run = datetime.now(_TZ).strftime("%Y%m%d-%H%M%S")
-    _failures.clear()
+    _events.clear()
     return _run
 
 
@@ -38,8 +37,7 @@ def event(script: str, plat: str, ok: bool, detail="") -> None:
         return
     ev = {"ts": datetime.now(_TZ).isoformat(timespec="seconds"), "run": _run, "script": script, "plat": plat,
           "ok": bool(ok), "detail": _clean(detail)}
-    if not ok:
-        _failures.append(ev)
+    _events.append(ev)
     try:
         LOG_DIR.mkdir(exist_ok=True)
         with (LOG_DIR / f"auto-{ev['ts'][:7]}.jsonl").open("a", encoding="utf-8") as f:
@@ -48,36 +46,20 @@ def event(script: str, plat: str, ok: bool, detail="") -> None:
         pass                                    # le journal ne doit jamais bloquer une publication
 
 
-def send_mail(subject: str, body: str) -> bool:
-    user, password = config.env("SMTP_USER"), config.env("SMTP_PASSWORD")
-    if not (user and password):
-        print("⚠ alerte e-mail non configurée (SMTP_USER et SMTP_PASSWORD dans .env)")
-        return False
-    msg = EmailMessage()
-    msg["Subject"], msg["From"], msg["To"] = subject, user, config.env("ALERT_TO") or user
-    msg.set_content(body)
-    try:
-        with smtplib.SMTP(config.env("SMTP_HOST", "smtp.gmail.com"), int(config.env("SMTP_PORT", "587")), timeout=20) as s:
-            s.starttls()
-            s.login(user, password)
-            s.send_message(msg)
-    except (OSError, smtplib.SMTPException) as exc:
-        print(f"⚠ alerte e-mail non envoyée : {_clean(exc)}")
-        return False
-    return True
-
-
 def finish() -> None:
-    """Clôt le run : ligne de bilan, et un e-mail listant les échecs s'il y en a."""
+    """Clôt le run : ligne de bilan, puis rapport lisible `logs/dernier_run.txt` (statut en 1re ligne)."""
     global _run
     if not _run:
         return
-    failures = list(_failures)
+    failures = [e for e in _events if not e["ok"]]
     event("-", "run", not failures, f"{len(failures)} erreur(s)")
-    if failures:
-        lines = [f"{e['script']:<10} {e['plat']:<9} {e['detail']}" for e in failures]
-        send_mail(f"[LlamaKusi] auto : {len(failures)} erreur(s)",
-                  f"Run {_run}\n\n" + "\n".join(lines) + "\n\nDétail : python cli.py log")
+    head = f"✗ {len(failures)} ERREUR(S)" if failures else "✓ TOUT EST OK"
+    lines = [f"{head} — cycle auto du {datetime.now(_TZ):%d/%m/%Y à %H:%M}", f"run {_run}", ""]
+    lines += [f"{'✓' if e['ok'] else '✗'} {e['script']:<10} {e['plat']:<9} {e['detail']}" for e in _events[:-1]]
+    try:
+        (LOG_DIR / REPORT).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    except OSError:
+        pass
     _run = ""
 
 

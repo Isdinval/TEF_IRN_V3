@@ -491,7 +491,7 @@ def _auto_tiktok() -> None:
 
 
 def cmd_auto(args) -> int:
-    """`auto` journalisé (logs/auto-AAAA-MM.jsonl) ; un e-mail part si un événement a échoué (`python cli.py log` pour lire)."""
+    """`auto` journalisé : logs/auto-AAAA-MM.jsonl (historique, `python cli.py log`) et logs/dernier_run.txt (rapport du jour)."""
     if args.dry:
         return _auto_run(args)
     runlog.start()

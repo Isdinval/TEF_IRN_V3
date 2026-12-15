@@ -17,9 +17,8 @@ def auto(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "SCRIPTS_DIR", scripts)
     monkeypatch.setattr(config, "BUILD_DIR", tmp_path / "build")
     monkeypatch.setattr(publish_mod, "_youtube_ids", lambda: {})
-    log = {"build": [], "publish": [], "git": [], "mail": []}
+    log = {"build": [], "publish": [], "git": []}
     monkeypatch.setattr(runlog, "LOG_DIR", tmp_path / "logs")
-    monkeypatch.setattr(runlog, "send_mail", lambda subject, body: log["mail"].append((subject, body)) or True)
 
     def add(sid, status="approved"):
         (scripts / f"{sid}.yaml").write_text("x", encoding="utf-8")
@@ -162,27 +161,28 @@ def test_auto_retries_a_failed_tiktok_while_the_slot_is_in_the_future_and_drops_
     assert state(a) is False and state(b) is False
 
 
-def test_auto_logs_every_step_and_stays_silent_when_all_went_well(auto):
+def test_auto_logs_every_step_and_writes_an_ok_report(auto):
     auto.make("short-a")
     assert run() == 0
     events = runlog.read()
     assert [(e["script"], e["plat"], e["ok"]) for e in events] == [("short-a", "youtube", True), ("-", "run", True)]
     assert "https://youtu.be/X" in events[0]["detail"] and "15/12 19:30" in events[0]["detail"]
-    assert auto.log["mail"] == []
+    assert (runlog.LOG_DIR / "dernier_run.txt").read_text(encoding="utf-8").startswith("✓ TOUT EST OK")
 
 
-def test_auto_failure_is_logged_and_mailed_once(auto):
+def test_auto_failure_is_logged_and_flagged_in_the_report(auto):
     auto.make("short-bad", "short-b")
     assert run() == 1
     bad = [e for e in runlog.read() if not e["ok"]]
     assert [(e["script"], e["plat"]) for e in bad] == [("short-bad", "auto"), ("-", "run")] and "build en échec" in bad[0]["detail"]
-    (subject, body), = auto.log["mail"]
-    assert "1 erreur" in subject and "short-bad" in body
+    report = (runlog.LOG_DIR / "dernier_run.txt").read_text(encoding="utf-8")
+    assert report.startswith("✗ 1 ERREUR(S)") and "short-bad" in report and "build en échec" in report
 
 
-def test_auto_crash_is_logged_mailed_and_reraised(auto, monkeypatch):
+def test_auto_crash_is_logged_reported_and_reraised(auto, monkeypatch):
     auto.make("short-a")
     monkeypatch.setattr(cli, "_auto_captions", lambda: 1 / 0)
     with pytest.raises(ZeroDivisionError):
         run()
-    assert [e["plat"] for e in runlog.read() if not e["ok"]] == ["crash", "run"] and len(auto.log["mail"]) == 1
+    assert [e["plat"] for e in runlog.read() if not e["ok"]] == ["crash", "run"]
+    assert (runlog.LOG_DIR / "dernier_run.txt").read_text(encoding="utf-8").startswith("✗ 1 ERREUR(S)")

@@ -1,4 +1,4 @@
-"""Journal du cycle `auto` : écriture JSONL, secrets masqués, e-mail seulement en cas d'échec, lecture."""
+"""Journal du cycle `auto` : écriture JSONL, clé masquée, rapport du jour (statut en 1re ligne), lecture."""
 import json
 import time
 
@@ -9,17 +9,10 @@ from pipeline import runlog
 
 
 @pytest.fixture
-def mails():
-    return []
-
-
-@pytest.fixture
-def rl(tmp_path, monkeypatch, mails):
+def rl(tmp_path, monkeypatch):
     monkeypatch.setattr(runlog, "LOG_DIR", tmp_path / "logs")
     monkeypatch.setattr(runlog, "_run", "")
-    for k in ("SMTP_USER", "SMTP_PASSWORD", "ALERT_TO", "BUFFER_API_KEY"):
-        monkeypatch.delenv(k, raising=False)
-    monkeypatch.setattr(runlog, "send_mail", lambda subject, body: mails.append((subject, body)) or True)
+    monkeypatch.delenv("BUFFER_API_KEY", raising=False)
     return runlog
 
 
@@ -41,42 +34,20 @@ def test_no_event_outside_a_run(rl):
     assert not rl.LOG_DIR.exists()
 
 
-def test_finish_mails_only_when_something_failed(rl, mails):
+def test_finish_writes_a_daily_report_with_the_status_first(rl):
+    report = rl.LOG_DIR / "dernier_run.txt"
     rl.start()
     rl.event("short-a", "youtube", True, "https://youtu.be/X")
     rl.finish()
-    assert mails == [] and lines(rl)[-1]["plat"] == "run" and lines(rl)[-1]["ok"] is True
+    first, *rest = report.read_text(encoding="utf-8").splitlines()
+    assert first.startswith("✓ TOUT EST OK") and any("short-a" in l and "youtu.be/X" in l for l in rest)
+    assert lines(rl)[-1]["plat"] == "run" and lines(rl)[-1]["ok"] is True
     rl.start()
     rl.event("short-b", "tiktok", False, "limite de 10 posts")
     rl.finish()
-    (subject, body), = mails
-    assert "1 erreur" in subject and "short-b" in body and "limite de 10 posts" in body
-
-
-def test_send_mail_uses_starttls_and_login(monkeypatch):
-    sent = []
-
-    class FakeSMTP:
-        def __init__(self, host, port, timeout):
-            sent.append(("connect", host, port))
-        def __enter__(self): return self
-        def __exit__(self, *a): return False
-        def starttls(self): sent.append("tls")
-        def login(self, u, p): sent.append(("login", u))
-        def send_message(self, msg): sent.append(("to", msg["To"], msg["Subject"]))
-
-    monkeypatch.setenv("SMTP_USER", "me@example.com")
-    monkeypatch.setenv("SMTP_PASSWORD", "app-pass")
-    monkeypatch.delenv("ALERT_TO", raising=False)
-    monkeypatch.setattr(runlog.smtplib, "SMTP", FakeSMTP)
-    assert runlog.send_mail("sujet", "corps") is True
-    assert sent == [("connect", "smtp.gmail.com", 587), "tls", ("login", "me@example.com"), ("to", "me@example.com", "sujet")]
-
-
-def test_send_mail_skipped_when_not_configured(monkeypatch):
-    monkeypatch.delenv("SMTP_USER", raising=False)
-    monkeypatch.delenv("SMTP_PASSWORD", raising=False)
-    assert runlog.send_mail("s", "b") is False
+    first, *rest = report.read_text(encoding="utf-8").splitlines()               # réécrit : plus trace du run précédent
+    assert first.startswith("✗ 1 ERREUR(S)") and any("✗ short-b" in l and "limite de 10 posts" in l for l in rest)
+    assert not any("short-a" in l for l in rest)
 
 
 def test_log_command_shows_last_run_and_errors_only(rl, capsys):
