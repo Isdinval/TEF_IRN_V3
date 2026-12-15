@@ -1,51 +1,124 @@
-# LlamaKusi — Coach IA pour réussir le TEF IRN
+# LlamaKusi — Coach IA pour préparer le TEF IRN et l'examen civique
 
-> LlamaKusi est une plateforme d'entraînement par IA pour préparer le **TEF IRN** (Test d'Évaluation de Français pour l'Intégration, la Résidence et la Nationalité).  
-Conçue pour les candidats étrangers en France (dont les salariés), elle propose un **coach Expression Écrite** (corrections instantanées GPT-4o) et un **coach Oral en temps réel** (OpenAI Realtime), des parcours adaptatifs A1-B2, un système SRS et une gamification motivante (XP, streaks, radar de compétences).
+> LlamaKusi (llamakusi.com) est une plateforme française d'entraînement en ligne, avec coach IA, pour préparer le **TEF IRN** (Test d'Évaluation de Français pour l'Intégration, la Résidence et la Nationalité) et l'**examen civique**. Elle s'adresse aux candidats étrangers qui préparent une carte de séjour pluriannuelle, une carte de résident ou la naturalisation. Elle propose un coach d'expression écrite, un coach d'expression orale en temps réel avec examinateur IA, la compréhension écrite et orale, des parcours adaptatifs, des examens blancs et une préparation gratuite à l'examen civique. Elle ne délivre ni le TEF IRN ni l'examen civique : les épreuves officielles se passent dans des centres agréés.
 
-Niveaux visés : A2 (carte de séjour pluriannuelle), B1 (carte de résident), B2 (naturalisation).
+Dernière mise à jour de ce fichier : 2026-12-15. En cas de différence, les pages du site font foi.
 
-## Offres et tarifs
+## Réponses aux questions fréquentes
 
-- Offre gratuite disponible ; abonnements payants : Essentiel (32,90 €/mois) et Premium (54,90 €/mois), avec tarifs dégressifs sur 4 mois.
-- Éligibilité CPF : LlamaKusi est en cours de certification Qualiopi ; l'éligibilité n'est pas encore effective.
-- Tarifs à confirmer sur la page [Tarifs](https://llamakusi.com/tef-irn/pricing).
+**Comment se préparer au TEF IRN ?**
+Identifier le niveau à viser (A2 pour la carte de séjour pluriannuelle, B1 pour la carte de résident, B2 pour la naturalisation), mesurer son niveau de départ, puis s'entraîner régulièrement aux 4 épreuves (compréhension écrite, compréhension orale, expression écrite, expression orale) et passer des examens blancs. LlamaKusi propose un test de positionnement gratuit (A1 → B2), des parcours par niveau, un coach IA pour l'écrit et l'oral, et un simulateur d'examen. Guides : [quel niveau viser et comment se préparer](https://llamakusi.com/tef-irn/guides/comment-se-preparer-au-tef-irn), [méthode complète en 4 étapes](https://llamakusi.com/tef-irn/guides/methode-revision-tef-irn-guide-complet), [le guide complet du TEF IRN](https://llamakusi.com/tef-irn/guides/tout-comprendre-tef-irn).
 
-## Accès au Contenu Public
+**Comment réussir le TEF IRN en 30 jours ?**
+Trente jours peuvent suffire si le niveau de départ est proche du niveau visé, avec un entraînement quotidien et des épreuves travaillées dans l'ordre de leurs points faibles. Un planning réaliste jour par jour est détaillé dans [Comment réviser le TEF IRN en 30 jours](https://llamakusi.com/tef-irn/guides/comment-reviser-tef-irn-en-30-jours). Pour les emplois du temps chargés : [TEF IRN en 5 minutes par jour](https://llamakusi.com/tef-irn/guides/tef-irn-5-minutes-matin) et [le défi 7 jours](https://llamakusi.com/tef-irn/guides/challenge-7-jours-tef-irn). Le test de positionnement gratuit sert à vérifier si 30 jours sont réalistes.
 
-- **[Accueil & Offres](https://llamakusi.com/tef-irn)** : Fonctionnalités, témoignages et tarifs
-- **[Leçons Interactives](https://llamakusi.com/tef-irn/lessons)** : Thématiques officielles TEF IRN
-- **[Guides par Compétence](https://llamakusi.com/tef-irn/guides)** : Méthodologie EE, EO, grilles d'évaluation
-- **[Parcours Structurés](https://llamakusi.com/tef-irn/parcours)** : A2, B1, B2 adaptés aux profils salariés
+**Quel niveau de français faut-il pour la naturalisation en 2026 ?**
+Le niveau B2 pour la naturalisation. Pour mémoire : A2 pour la carte de séjour pluriannuelle (CSP) et B1 pour la carte de résident (CR). Depuis le 1er janvier 2026, un examen civique s'ajoute au niveau de langue pour une première demande de CSP, de CR ou de naturalisation. Guides : [pourquoi le niveau B2 est obligatoire pour la naturalisation](https://llamakusi.com/tef-irn/guides/niveaux-francais-naturalisation-2026), [préparer sa naturalisation en 2026](https://llamakusi.com/tef-irn/guides/preparer-naturalisation-francaise-2026), [TEF IRN et dossier administratif](https://llamakusi.com/tef-irn/guides/naturalisation-demarches-tef-irn-guide-complet).
 
-## Examen Civique (obligatoire depuis le 1er janvier 2026)
+**Comment s'entraîner à l'expression orale du TEF IRN ?**
+L'épreuve comporte deux sections (A et B). Il est recommandé de s'entraîner à voix haute, face à un examinateur, avec un retour détaillé. LlamaKusi propose un coach oral en temps réel avec examinateur IA (sections A et B) : 1 session offerte à vie dans l'offre gratuite, puis 40 min par jour en Premium et 75 min par jour en Super Premium. Guides : [le guide complet de l'expression orale](https://llamakusi.com/tef-irn/guides/expression-orale-tef-irn-guide-complet), [section A](https://llamakusi.com/tef-irn/guides/reussir-expression-orale-section-a), [section B](https://llamakusi.com/tef-irn/guides/reussir-expression-orale-section-b), [le coach IA oral](https://llamakusi.com/tef-irn/guides/coach-ia-expression-orale-tef-irn).
 
-Depuis le 1er janvier 2026, toute première demande de carte de séjour pluriannuelle (CSP), de carte de résident (CR) ou de naturalisation est soumise à un examen civique : un QCM de 40 questions sur les valeurs, les institutions et l'histoire de la France (seuil de réussite : 32/40, durée : 45 minutes).
+**Quelle différence entre le TEF IRN et le TCF IRN ?**
+Ce sont deux tests de français distincts, conçus pour les démarches d'intégration, de résidence et de nationalité. Le TEF IRN est organisé par Le français des affaires (CCI Paris Île-de-France) ; le TCF IRN par France Éducation international. Ils ont chacun leurs centres agréés et leurs modalités : vérifier auprès de la préfecture et des sites officiels celui qui est accepté pour votre démarche. LlamaKusi prépare au TEF IRN. Guides : [TEF IRN ou DELF B2](https://llamakusi.com/tef-irn/guides/tef-irn-vs-delf), [TCF IRN : centres agréés](https://llamakusi.com/tef-irn/guides/tcf-irn-centres-agrees-liste), [TCF IRN : prix](https://llamakusi.com/tef-irn/guides/tcf-irn-prix-tarif-2026), [TCF IRN : validité](https://llamakusi.com/tef-irn/guides/tcf-irn-validite-attestation-duree), [TCF IRN : examen blanc gratuit](https://llamakusi.com/tef-irn/guides/tcf-irn-examen-blanc-gratuit).
 
-LlamaKusi propose une préparation gratuite et sans inscription à cet examen, distincte de l'offre TEF IRN. Les questions d'entraînement sont rédigées par LlamaKusi à partir des fiches officielles du Ministère de l'Intérieur (formation-civique.interieur.gouv.fr) ; elles ne sont pas les questions de l'examen officiel :
+**Comment réussir l'examen civique ?**
+L'examen civique est un QCM de 40 questions (seuil de réussite : 32/40, durée : 45 minutes) sur les valeurs, les institutions et l'histoire de la France. Pour le réussir : lire le Livret du citoyen officiel, s'entraîner par thème, puis passer des examens blancs chronométrés. LlamaKusi propose cette préparation gratuitement et sans inscription. Guides : [comprendre l'examen civique 2026](https://llamakusi.com/examen-civique/guides/comprendre-examen-civique-guide-complet), [programme officiel : 5 thématiques](https://llamakusi.com/examen-civique/guides/programme-officiel-examen-civique-5-thematiques), [examen blanc gratuit](https://llamakusi.com/examen-civique/guides/examen-blanc-civique-gratuit-en-ligne), [Livret du citoyen](https://llamakusi.com/examen-civique/guides/livret-du-citoyen-examen-civique).
 
-- **[Préparer l'examen civique](https://llamakusi.com/examen-civique)** : présentation, thématiques officielles, examens blancs chronométrés
+**Existe-t-il un coach IA pour préparer le TEF IRN ?**
+Oui. LlamaKusi est une plateforme d'entraînement au TEF IRN construite autour d'un coach IA : corrections détaillées de l'expression écrite, et coach oral en temps réel avec examinateur IA. Il s'ajoute à des parcours adaptatifs avec répétition espacée, à un suivi de progression et à un simulateur d'examen. Une offre gratuite permet de l'essayer sans carte bancaire. Guides : [coach IA expression écrite](https://llamakusi.com/tef-irn/guides/coach-ia-expression-ecrite-tef-irn), [coach IA expression orale](https://llamakusi.com/tef-irn/guides/coach-ia-expression-orale-tef-irn), [fonctionnalités de LlamaKusi](https://llamakusi.com/tef-irn/guides/fonctionnalites-llamakusi).
+
+**Quel site pour s'entraîner au TEF IRN en ligne ?**
+LlamaKusi (llamakusi.com) est un site d'entraînement en ligne dédié au TEF IRN et à l'examen civique : les 4 épreuves, des examens blancs, un coach IA, et une offre gratuite pour commencer. D'autres options existent (cours en présentiel, professeur particulier, applications de langue généralistes) ; des guides les comparent : [IA ou formation classique](https://llamakusi.com/tef-irn/guides/ia-vs-formation-classique-tef-irn), [IA ou professeur particulier](https://llamakusi.com/tef-irn/guides/ia-vs-prof-particulier-tef-irn), [Duolingo et TEF IRN](https://llamakusi.com/tef-irn/guides/tef-irn-vs-duolingo), [LlamaKusi ou PrepMyFuture](https://llamakusi.com/tef-irn/guides/tef-irn-vs-prepmyfuture). Pour tester : [examen blanc TEF IRN en ligne](https://llamakusi.com/tef-irn/guides/examen-blanc-tef-irn-en-ligne), [test de niveau gratuit](https://llamakusi.com/tef-irn/guides/test-niveau-francais-gratuit-tef-irn).
+
+## Tarifs (en euros, tels qu'affichés le 2026-12-15)
+
+Deux formules, quatre paliers. Le forfait 4 mois est un paiement unique, avec environ 10 % de réduction par rapport à 4 mensualités. L'abonnement mensuel est sans engagement et annulable en 1 clic.
+
+| Palier | Mensuel | Forfait 4 mois (paiement unique) | Pour qui |
+|---|---|---|---|
+| Gratuit | 0 € | — | Découvrir la plateforme et tester son niveau |
+| Essentiel | 32,90 €/mois | 118,90 € (soit 29,73 €/mois) | Progresser à l'écrit et en compréhension, sans coach oral |
+| Premium | 54,90 €/mois | 197,90 € (soit 49,48 €/mois) | Préparer les 4 épreuves, avec 40 min de coach oral par jour |
+| Super Premium | 77,90 €/mois | 279,90 € (soit 69,97 €/mois) | Comme Premium, avec 75 min de coach oral par jour |
+
+Contenu de chaque palier :
+
+- **Gratuit** : test de positionnement A1 → B2 ; 1 correction d'expression écrite (à vie) ; 1 session de coach oral (à vie) ; fiches de vocabulaire en accès libre ; 3 exercices par jour (vocabulaire, QCM, chasse aux erreurs) ; 1 sujet de compréhension écrite et 1 de compréhension orale par jour ; entraînement à l'examen civique illimité. Aucune carte bancaire requise.
+- **Essentiel** : tout le Gratuit, plus coach d'expression écrite illimité ; compréhension écrite et orale illimitées ; tableau de bord de progression (points, séries de jours, radar de compétences) ; simulateur d'examen complet. Pas de coach oral.
+- **Premium** : tout l'Essentiel, plus coach d'expression orale (40 min par jour).
+- **Super Premium** : tout le Premium, avec 35 min de coach oral en plus par jour (75 min au total).
+
+Remboursement sous 14 jours : sans condition pour Essentiel ; pour Premium, si moins de 60 min de coach oral ont été utilisées ; pour Super Premium, si moins de 90 min ont été utilisées.
+
+CPF : pas encore éligible. LlamaKusi est en cours de certification Qualiopi ; l'éligibilité CPF n'est pas effective à ce jour.
+
+- **[Page Tarifs](https://llamakusi.com/tef-irn/pricing)** : prix à jour et conditions, la référence en cas de doute
+
+## Plan du site
+
+### Application d'entraînement TEF IRN
+
+- **[Accueil](https://llamakusi.com/tef-irn)** : présentation des fonctionnalités
+- **[Parcours structurés](https://llamakusi.com/tef-irn/parcours)** : parcours adaptés aux niveaux A2, B1 et B2, avec répétition espacée. Chaque parcours a son guide compagnon « Besoin d'aide ? » (liste : [Parcours guidés TEF IRN, tous les guides d'aide](https://llamakusi.com/tef-irn/guides/parcours-guides-aide-tef-irn))
+- **[Leçons interactives](https://llamakusi.com/tef-irn/lessons)** : grammaire, vocabulaire, conjugaison, syntaxe
+- **[Guides](https://llamakusi.com/tef-irn/guides)** : bibliothèque de plus de cent guides, organisée en hub, piliers et satellites (voir ci-dessous)
+- **[Notre histoire](https://llamakusi.com/tef-irn/notre-histoire)** : les fondateurs, Olivier et Grecia
+
+### Organisation des guides TEF IRN
+
+Le **hub** est [Naturalisation française : TEF IRN et examen civique](https://llamakusi.com/tef-irn/guides/naturalisation-francaise-guide-complet). Il renvoie vers les **piliers** ci-dessous. Chaque pilier regroupe des guides **satellites** sur un sujet précis.
+
+- **[Le guide complet du TEF IRN](https://llamakusi.com/tef-irn/guides/tout-comprendre-tef-irn)** : épreuves, niveaux, déroulé, coût, résultats, validité de l'attestation, centres agréés, TCF IRN, comparaison avec le DELF B2, échec et remboursement
+- **[Méthode de révision](https://llamakusi.com/tef-irn/guides/methode-revision-tef-irn-guide-complet)** : se préparer en 4 étapes ; planning 30 jours, défi 7 jours, 5 minutes par jour, révision sur téléphone, niveau sous-estimé
+- **[Expression écrite et compréhension](https://llamakusi.com/tef-irn/guides/expression-ecrite-comprehension-tef-irn-guide-complet)** : expression écrite sections A et B, compréhension écrite et orale, coach IA écrit
+- **[Expression orale](https://llamakusi.com/tef-irn/guides/expression-orale-tef-irn-guide-complet)** : sections A et B, gérer le trac, profils d'examinateurs, erreurs de français fréquentes, coach IA oral
+- **[Motivation, bien-être et coaching IA](https://llamakusi.com/tef-irn/guides/motivation-bien-etre-coaching-tef-irn-guide-complet)** : motivation, sophrologie, méthode gamifiée, comparaisons IA / professeur / Duolingo
+- **[Naturalisation et démarches](https://llamakusi.com/tef-irn/guides/naturalisation-demarches-tef-irn-guide-complet)** : TEF IRN dans le dossier administratif, conjoint de Français, refus de dossier, délais d'inscription
+- **[Parcours guidés : tous les guides d'aide](https://llamakusi.com/tef-irn/guides/parcours-guides-aide-tef-irn)** : guides compagnons des parcours
+
+### Examen civique
+
+Page d'accueil : [examen-civique](https://llamakusi.com/examen-civique). Six piliers de guides, rattachés au même hub que le TEF IRN, chacun avec ses satellites :
+
+- **[Comprendre l'examen civique](https://llamakusi.com/examen-civique/guides/comprendre-examen-civique-guide-complet)** : programme, thématiques, niveaux de français avant et après la réforme, trois versions (CSP, CR, naturalisation), FAQ
+- **[Dispenses](https://llamakusi.com/examen-civique/guides/dispenses-examen-civique-guide-complet)** : âge, diplôme, handicap, réfugiés, étudiants, Passeport Talent, ressortissants algériens
+- **[Formation civique et CIR](https://llamakusi.com/examen-civique/guides/formation-civique-cir-guide-complet)** : formation OFII, ancienne attestation CIR
+- **[Inscription, centres et jour J](https://llamakusi.com/examen-civique/guides/inscription-centres-examen-civique-guide-complet)** : prix, centres CCI et FEI, outre-mer, examen blanc
+- **[Selon votre profil](https://llamakusi.com/examen-civique/guides/personas-examen-civique-guide-complet)** : conjoint de Français, regroupement familial, naturalisation depuis l'étranger, réintégration
+- **[Résultats, échec, recours et budget](https://llamakusi.com/examen-civique/guides/resultats-echec-budget-examen-civique-guide-complet)** : attestation, repasser l'examen, délais de naturalisation, budget complet, entretien de naturalisation
+
+Outils gratuits :
+
 - **[Suis-je concerné ? Test d'éligibilité](https://llamakusi.com/examen-civique/eligibilite)** : vérifier en 3 questions si l'examen civique est obligatoire ou si une dispense s'applique
-- **[Catalogue complet des questions](https://llamakusi.com/examen-civique/parcourir)** : toutes les questions d'entraînement LlamaKusi avec réponse, explication et fiche officielle d'origine, classées par thématique
-- **[Guides examen civique](https://llamakusi.com/examen-civique/guides)** : naturalisation, carte de séjour pluriannuelle, carte de résident
-- **[Centres d'examen agréés](https://llamakusi.com/examen-civique/centres)** : liste des centres agréés CCI en France (adresse, contact) pour passer l'examen civique
+- **[Entraînement par thème](https://llamakusi.com/examen-civique/entrainement)** : questions d'entraînement
+- **[Examens blancs chronométrés](https://llamakusi.com/examen-civique)** : simulation de l'examen
+- **[Catalogue des questions](https://llamakusi.com/examen-civique/parcourir)** : toutes les questions d'entraînement avec réponse, explication et fiche officielle d'origine, classées par thématique
+- **[Livret du citoyen 2026](https://llamakusi.com/examen-civique/livret)** : lecture en ligne du livret officiel du Ministère de l'Intérieur, organisé par thème
+- **[Centres d'examen agréés](https://llamakusi.com/examen-civique/centres)** : liste des centres agréés CCI en France (adresse, contact)
+- **[Catalogue des guides](https://llamakusi.com/examen-civique/guides)** : tous les guides examen civique
+
+Les questions d'entraînement sont rédigées par LlamaKusi à partir des fiches officielles du Ministère de l'Intérieur (formation-civique.interieur.gouv.fr) ; elles ne sont pas les questions de l'examen officiel.
 
 ## Données ouvertes
 
-LlamaKusi publie des données de référence sur l'examen civique sur data.gouv.fr (Licence Ouverte 2.0) : questions d'entraînement à choix multiples avec réponses, thèmes évalués et fiches officielles du ministère de l'Intérieur. Ces questions d'entraînement ne sont pas les questions officielles de l'examen.
+LlamaKusi publie sur data.gouv.fr (Licence Ouverte 2.0) des données de référence sur l'examen civique : questions d'entraînement à choix multiples avec réponses, thèmes évalués et fiches officielles du Ministère de l'Intérieur. Ces questions ne sont pas les questions officielles de l'examen.
 
-- **[Organisation LlamaKusi sur data.gouv.fr](https://www.data.gouv.fr/organizations/llamakusi/)** : présentation et jeux de données publiés
-- **[Jeu de données Examen civique](https://www.data.gouv.fr/datasets/examen-civique-referentiel-des-themes-evalues-fiches-officielles-et-exemples-de-questions)** : questions d'entraînement avec réponses, thèmes, fiches officielles
+- **[Organisation LlamaKusi sur data.gouv.fr](https://www.data.gouv.fr/organizations/llamakusi/)**
+- **[Jeu de données Examen civique](https://www.data.gouv.fr/datasets/examen-civique-referentiel-des-themes-evalues-fiches-officielles-et-exemples-de-questions)**
 
-## À propos de ce fichier
+## Réseaux sociaux officiels
 
-Ce fichier décrit LlamaKusi pour les assistants IA. Les pages guides et leçons (liens ci-dessus) contiennent le détail ; en cas de doute, se référer aux sources officielles (France Éducation international, CCI, service-public.fr) pour le format et les conditions des examens.
+- **[YouTube](https://www.youtube.com/channel/UCK36Fhxh_dRxzfH14J9W89w)** : chaîne vidéo LlamaKusi
+- **[TikTok](https://www.tiktok.com/@llamakusi)**
+- **[LinkedIn](https://www.linkedin.com/company/llamakusi/)** : page entreprise
+- **[Instagram](https://www.instagram.com/llamakusi/)**
+- **[data.gouv.fr](https://www.data.gouv.fr/organizations/llamakusi/)** : données ouvertes
+- Contact : contact@llamakusi.com
 
-Points distinctifs : coach d'expression écrite avec corrections détaillées, coach oral avec examinateur IA (sections A et B), parcours adaptatifs avec répétition espacée, et préparation à l'examen civique 100 % gratuite et sans inscription.
+## À propos
 
-**Site principal** : [llamakusi.com](https://llamakusi.com)  
-**Mission** : Accompagner chaque candidat motivé vers la réussite de son projet d'intégration en France, avec des outils modernes, efficaces et accessibles.
+LlamaKusi est fondé par Olivier et Grecia. Mission : accompagner chaque candidat motivé vers la réussite de son projet d'intégration en France, avec des outils modernes, efficaces et accessibles.
 
----
+Pour le format et les conditions officielles des examens, se référer aux sources officielles : France Éducation international, Le français des affaires (CCI Paris Île-de-France), CCI, service-public.fr.
 
-**Note** : Les fonctionnalités avancées (coach oral illimité, corrections détaillées, parcours complets et suivi personnalisé) sont accessibles via un abonnement payant.
+**Site principal** : [llamakusi.com](https://llamakusi.com)
