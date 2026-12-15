@@ -1,33 +1,35 @@
 """Envoi d'un Short sur TikTok par l'API Buffer (plan gratuit : 10 posts programmés par canal).
 
-Flux : vidéo (+ couverture) déposées en lecture publique dans Supabase Storage (bucket `TIKTOK_BUCKET`, public) →
-mutation GraphQL `createPost` (programmée, envoi automatique) sur le canal TikTok de Buffer.
-⚠ ÉTAPE 1 (test) : la doc Buffer est contradictoire sur l'envoi vidéo (URL ou asset téléversé) et n'expose pas le
-label « contenu généré par IA ». `python cli.py tiktok --schema` affiche le schéma réel pour corriger `_input()`.
+Flux : vidéo téléversée chez Buffer (uploads.buffer.com, un seul envoi ≤ 100 Mo) → mutation GraphQL `createPost`
+programmée (envoi automatique) sur le canal TikTok, avec le label « contenu généré par IA ».
+Schéma vérifié par `python cli.py tiktok --schema` (15/12/2026) : une vidéo se rattache par `id` d'asset, pas par URL.
 """
 from __future__ import annotations
 
+import base64
 import json
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import requests
-
-from . import config, supabase_source
+from . import config
 from .publish import PublishError, _http, tiktok_caption
 from .schema import VideoScript
-from .thumbnail import tiktok_cover_path
 
 API = "https://api.buffer.com"
-BUCKET = config.env("TIKTOK_BUCKET", "tiktok-tmp")
+UPLOAD = "https://uploads.buffer.com/uploads"
 _TYPE = "name kind ofType { name kind ofType { name kind ofType { name kind } } }"
 
 
-def _gql(query: str) -> dict:
+def _key() -> str:
     key = config.env("BUFFER_API_KEY")
     if not key:
         raise PublishError("BUFFER_API_KEY manquante dans .env (Buffer → Réglages → API)")
-    r = _http("POST", API, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+    return key
+
+
+def _gql(query: str) -> dict:
+    r = _http("POST", API, headers={"Authorization": f"Bearer {_key()}", "Content-Type": "application/json"},
               json={"query": query}, timeout=(10, 60))
     body = r.json()
     if body.get("errors"):
@@ -35,36 +37,54 @@ def _gql(query: str) -> dict:
     return body["data"]
 
 
-def channel_id() -> str:
-    """BUFFER_CHANNEL_ID, sinon l'unique canal TikTok du compte."""
+def organization() -> str:
+    """BUFFER_ORGANIZATION_ID, sinon l'unique organisation du compte."""
+    if config.env("BUFFER_ORGANIZATION_ID"):
+        return config.env("BUFFER_ORGANIZATION_ID")
+    orgs = _gql("query { account { organizations { id name } } }")["account"]["organizations"]
+    if len(orgs) != 1:
+        raise PublishError(f"{len(orgs)} organisations Buffer : renseigner BUFFER_ORGANIZATION_ID dans .env")
+    return orgs[0]["id"]
+
+
+def channel_id(org: str) -> str:
+    """BUFFER_CHANNEL_ID, sinon l'unique canal TikTok de l'organisation."""
     if config.env("BUFFER_CHANNEL_ID"):
         return config.env("BUFFER_CHANNEL_ID")
-    orgs = _gql("query { account { organizations { id name } } }")["account"]["organizations"]
-    found = []
-    for o in orgs:
-        chans = _gql('query { channels(input: { organizationId: "%s" }) { id name service } }' % o["id"])["channels"]
-        found += [c for c in chans if str(c["service"]).lower() == "tiktok"]
+    chans = _gql('query { channels(input: { organizationId: "%s" }) { id name service } }' % org)["channels"]
+    found = [c for c in chans if str(c["service"]).lower() == "tiktok"]
     if len(found) != 1:
         raise PublishError(f"{len(found)} canal(aux) TikTok trouvé(s) : renseigner BUFFER_CHANNEL_ID dans .env")
     return found[0]["id"]
 
 
-def host(path: Path, name: str) -> str:
-    """Dépose le fichier dans le bucket public Supabase et renvoie son URL publique (clé service role requise)."""
-    base = supabase_source._base_url()
-    mime = "video/mp4" if path.suffix == ".mp4" else "image/jpeg"
-    _http("POST", f"{base}/storage/v1/object/{BUCKET}/{name}", data=path.read_bytes(), timeout=(10, 600),
-          headers={**supabase_source._headers(), "Content-Type": mime, "x-upsert": "true"})
-    return f"{base}/storage/v1/object/public/{BUCKET}/{name}"
+def upload(path: Path, org: str) -> str:
+    """Téléverse la vidéo (un seul envoi, ≤ 100 Mo) chez Buffer ; renvoie l'id d'asset une fois `ready`."""
+    b64 = lambda text: base64.b64encode(text.encode()).decode()
+    asset = _http("POST", UPLOAD, data=path.read_bytes(), timeout=(10, 600), headers={
+        "Authorization": f"Bearer {_key()}", "Tus-Resumable": "1.0.0", "Content-Type": "application/offset+octet-stream",
+        "Upload-Length": str(path.stat().st_size),
+        "Upload-Metadata": f"filename {b64(path.name)},organizationId {b64(org)}"}).json()
+    wait = 5
+    while asset.get("status") != "ready":
+        if asset.get("status") == "failed":
+            raise PublishError("Buffer n'a pas pu lire la vidéo (asset en échec)")
+        time.sleep(wait)
+        wait = min(wait * 2, 60)
+        edges = _gql('query { assets(input: { organizationId: "%s", ids: ["%s"] }) { edges { node { id status } } } }'
+                     % (org, asset["id"]))["assets"]["edges"]
+        if not edges:
+            raise PublishError("asset Buffer introuvable après l'envoi")
+        asset = edges[0]["node"]
+    return asset["id"]
 
 
-def _input(script: VideoScript, channel: str, video_url: str, cover_url: str | None, at: datetime) -> str:
-    """Corps `createPost` (programmé à `at`, envoi automatique). Schéma des vidéos à confirmer avec `--schema`."""
-    thumb = f", thumbnailUrl: {json.dumps(cover_url)}" if cover_url else ""
+def _input(script: VideoScript, channel: str, asset_id: str, at: datetime) -> str:
+    """Corps `createPost` : programmé à `at`, envoi automatique, label « contenu généré par IA » (voix et mascotte de synthèse)."""
     return (f"text: {json.dumps(tiktok_caption(script), ensure_ascii=False)}, channelId: {json.dumps(channel)}, "
-            f"schedulingType: automatic, mode: customScheduled, "
+            f"schedulingType: automatic, mode: customScheduled, needsApproval: false, "
             f'dueAt: "{at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")}", '
-            f"assets: [{{ video: {{ url: {json.dumps(video_url)}{thumb} }} }}]")
+            f"assets: [{{ video: {{ id: {json.dumps(asset_id)} }} }}], metadata: {{ tiktok: {{ isAiGenerated: true }} }}")
 
 
 def send(script: VideoScript, bdir: Path, at: datetime, dry: bool = False, force: bool = False) -> str:
@@ -73,13 +93,12 @@ def send(script: VideoScript, bdir: Path, at: datetime, dry: bool = False, force
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
     if state.get("tiktok") and not force:
         return f"déjà programmé ({state['tiktok']}) — --force pour republier"
-    cover = tiktok_cover_path(bdir)
     if dry:
-        return "[dry] " + _input(script, "<canal TikTok>", f"<{BUCKET}>/{script.id}.mp4", f"<{BUCKET}>/{script.id}.jpg" if cover.exists() else None, at)
-    video_url = host(bdir / "out.mp4", f"{script.id}.mp4")
-    cover_url = host(cover, f"{script.id}.jpg") if cover.exists() else None
+        return "[dry] " + _input(script, "<canal TikTok>", "<asset>", at)
+    org = organization()
+    asset_id = upload(bdir / "out.mp4", org)
     out = _gql("mutation { createPost(input: { %s }) { ... on PostActionSuccess { post { id dueAt } } "
-               "... on MutationError { message } } }" % _input(script, channel_id(), video_url, cover_url, at))["createPost"]
+               "... on MutationError { message } } }" % _input(script, channel_id(org), asset_id, at))["createPost"]
     if "message" in out:
         raise PublishError(f"Buffer a refusé le post : {out['message']}")
     state["tiktok"] = f"buffer post {out['post']['id']} ({out['post']['dueAt']})"
