@@ -38,6 +38,7 @@ export function Footer() {
         { name: "Guides TEF IRN", href: "/tef-irn/guides" },
         { name: "Guides Examen Civique", href: "/examen-civique/guides" },
         { name: "Notre histoire", href: "/tef-irn/notre-histoire" },
+        { name: "Contact", href: "/contact" },
         { name: "Test gratuit", href: "/tef-irn/exercice-gratuit" },
         { name: "Données ouvertes (data.gouv.fr)", href: openDataLinks.organization },
       ]

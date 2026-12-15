@@ -122,6 +122,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${rootPath}/politique-de-confidentialite`, changeFrequency: 'yearly' as const, priority: 0.3 },
     // mentions-legales volontairement absente : page en noindex tant que l'identité juridique n'est pas complétée
     { url: `${rootPath}/cookies`, changeFrequency: 'yearly' as const, priority: 0.3 },
+    { url: `${siteUrl}/contact`, changeFrequency: 'yearly' as const, priority: 0.3 },
   ];
 
   return [...staticUrls, ...lessonUrls, ...guideUrls, ...civicGuideUrls, ...parcoursUrls];
