@@ -42,6 +42,7 @@ from pipeline import (align, assemble, assets, audio, background, config, cost, 
 from pipeline import chapters as chapters_mod
 from pipeline import thumbnail as thumbnail_mod
 from pipeline import publish as publish_mod
+from pipeline import runlog
 from pipeline import tiktok as tiktok_mod
 
 STAGES = ["tts", "asr", "align", "timeline", "render"]
@@ -447,10 +448,14 @@ def _auto_captions() -> None:
             sid = p.parent.name.split("_")[0]
             print(f"· reprise des sous-titres de {sid}")
             try:
-                if not cmd_captions(argparse.Namespace(id=sid)):
+                if cmd_captions(argparse.Namespace(id=sid)):
+                    runlog.event(sid, "captions", False, "reprise en échec (voir auto_log.txt)")
+                else:
                     _state_note(p.parent, captions_todo=False)
+                    runlog.event(sid, "captions", True, "sous-titres envoyés")
             except (Exception, SystemExit) as exc:
                 print(f"✗ sous-titres {sid} : {exc}")
+                runlog.event(sid, "captions", False, exc)
 
 
 def _auto_tiktok_send(s, bdir: Path, at: datetime) -> None:
@@ -459,10 +464,13 @@ def _auto_tiktok_send(s, bdir: Path, at: datetime) -> None:
     if s.format != "short" or not config.env("BUFFER_API_KEY"):
         return
     try:
-        print(f"  tiktok : {tiktok_mod.send(s, bdir, at)}")
+        result = tiktok_mod.send(s, bdir, at)
+        print(f"  tiktok : {result}")
         _state_note(bdir, tiktok_todo=False)
+        runlog.event(s.id, "tiktok", True, result)
     except (tiktok_mod.PublishError, OSError) as exc:
         print(f"  ⚠ tiktok non programmé ({exc}) : reprise au run suivant")
+        runlog.event(s.id, "tiktok", False, f"{exc} (reprise au run suivant)")
         _state_note(bdir, tiktok_todo=at.isoformat())
 
 
@@ -475,6 +483,7 @@ def _auto_tiktok() -> None:
         sid, at = p.parent.name.split("_")[0], datetime.fromisoformat(todo)
         if at <= datetime.now(at.tzinfo):
             print(f"· TikTok {sid} : créneau passé, abandon")
+            runlog.event(sid, "tiktok", False, "créneau passé, abandon")
             _state_note(p.parent, tiktok_todo=False)
             continue
         print(f"· reprise de TikTok {sid}")
@@ -482,6 +491,20 @@ def _auto_tiktok() -> None:
 
 
 def cmd_auto(args) -> int:
+    """`auto` journalisé (logs/auto-AAAA-MM.jsonl) ; un e-mail part si un événement a échoué (`python cli.py log` pour lire)."""
+    if args.dry:
+        return _auto_run(args)
+    runlog.start()
+    try:
+        return _auto_run(args)
+    except Exception as exc:                                      # plantage imprévu : tracé et signalé, puis relancé
+        runlog.event("-", "crash", False, f"{type(exc).__name__}: {exc}")
+        raise
+    finally:
+        runlog.finish()
+
+
+def _auto_run(args) -> int:
     """Cycle SANS intervention (tâche planifiée quotidienne) : git pull, reprise des sous-titres bloqués, approbation des
     drafts qui passent `lint --publish`, build, publication YouTube programmée sur les créneaux habituels, archivage dans
     scripts/OLD, commit + push. Un script en erreur (lint, build, envoi) est sauté : les autres continuent. S'arrête au
@@ -489,6 +512,7 @@ def cmd_auto(args) -> int:
     platforms = [x.strip() for x in args.platforms.split(",") if x.strip()]
     if not args.dry and not args.no_git and _git("pull", "--rebase", "--autostash"):
         print("✗ git pull impossible : cycle arrêté")
+        runlog.event("-", "git", False, "git pull impossible : cycle arrêté")
         return 1
     if args.dry:
         scripts = schema.load_all(config.SCRIPTS_DIR)
@@ -501,6 +525,7 @@ def cmd_auto(args) -> int:
     todo = _lot_order([s for s in ready if not publish_mod.youtube_published(s.id, config.build_dir(s))])
     if not todo:
         print("· rien à publier")
+        runlog.event("-", "auto", True, "rien à publier")
         return 0
     start = args.start or _next_free_day()
     done, failed = [], []
@@ -531,6 +556,7 @@ def cmd_auto(args) -> int:
             quota = any("quota" in r.lower() for r in results.values())
             for name, r in results.items():
                 print(f"  {name} : {r}")
+                runlog.event(s.id, name, not r.startswith("✗"), f"{r} — créneau {at:%d/%m %H:%M}")
             if any(r.startswith("✗") for r in results.values()):
                 raise RuntimeError("envoi en échec")
             _state_note(bdir, slot_date=at.date().isoformat(),
@@ -541,6 +567,7 @@ def cmd_auto(args) -> int:
             done.append(s.id)
         except (Exception, SystemExit) as exc:          # check_publishable quitte par SystemExit
             print(f"✗ {s.id} sauté : {exc}")
+            runlog.event(s.id, "auto", False, f"sauté : {exc}")
             failed.append(s.id)
             quota = quota or "quota" in str(exc).lower()
         if quota:
@@ -552,9 +579,25 @@ def cmd_auto(args) -> int:
             _git("commit", "-m", f"auto: publié {' '.join(done)}" if done else "auto: mise à jour des scripts")
             if _git("push"):
                 print("⚠ git push échoué : à pousser à la main")
+                runlog.event("-", "git", False, "git push échoué : à pousser à la main")
     if not args.dry:
         print(f"\n{len(done)} publiée(s)" + (f" · sautée(s) : {', '.join(failed)}" if failed else ""))
     return 1 if failed else 0
+
+
+def cmd_log(args) -> int:
+    """Journal du cycle `auto` : dernier run, ou `--since N` jours ; `--errors` ne garde que les échecs."""
+    events = [e for e in runlog.read(args.since) if not (args.errors and e["ok"])]
+    if not events:
+        print("· aucun événement")
+        return 0
+    run = None
+    for e in events:
+        if e["run"] != run:
+            run = e["run"]
+            print(f"\n=== run {run}")
+        print(f"  {e['ts'][5:16].replace('T', ' ')} {'✓' if e['ok'] else '✗'} {e['script']:<10} {e['plat']:<9} {e['detail']}")
+    return 0
 
 
 def cmd_studio(args) -> int:
@@ -826,6 +869,11 @@ def main() -> int:
     p.add_argument("--platforms", default="youtube", help="défaut : youtube")
     p.add_argument("--no-git", action="store_true", help="ni pull, ni commit, ni push")
     p.set_defaults(fn=cmd_auto)
+
+    p = sub.add_parser("log", help="journal du cycle auto : dernier run (--since N jours, --errors)")
+    p.add_argument("--since", type=int, metavar="JOURS", help="les N derniers jours au lieu du dernier run")
+    p.add_argument("--errors", action="store_true", help="seulement les échecs")
+    p.set_defaults(fn=cmd_log)
 
     p = sub.add_parser("week", help="génère TOUTES les vidéos du lot (scripts `approved` sans out.mp4, ou ids donnés)")
     p.add_argument("ids", nargs="*")

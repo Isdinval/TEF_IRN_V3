@@ -1,5 +1,6 @@
 # Artefacts générés / assets téléchargés (voir `python cli.py fetch-assets`)
 build/
+logs/
 assets/fonts/*
 assets/mascot/*
 assets/music/*

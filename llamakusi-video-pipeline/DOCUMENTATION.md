@@ -228,6 +228,8 @@ schtasks /create /tn "LlamaKusi cycle auto" /tr "D:\TEF_IRN_V3\TEF_IRN_V3\llamak
 
 Cocher ensuite « Exécuter la tâche dès que possible si un démarrage planifié est manqué » (Propriétés > Paramètres). Le PC doit être allumé : le build de 7 Shorts prend du temps. Tester d'abord avec `python cli.py auto --dry`.
 
+**Journal et alerte** : chaque run écrit une ligne JSON par événement (script, plateforme, résultat, id ou erreur, créneau) dans `logs/auto-AAAA-MM.jsonl`, ignoré par git. `python cli.py log` affiche le dernier run ; `--since 7` les 7 derniers jours ; `--errors` seulement les échecs. Dès qu'un événement échoue (YouTube, TikTok, sous-titres, git, plantage), un e-mail part vers `ALERT_TO` (variables `SMTP_*` du `.env`, mot de passe d'application Gmail) et le code de sortie est ≠ 0, visible dans « Dernier résultat » du Planificateur. Une reprise qui échoue de nouveau (TikTok, sous-titres) re-prévient à chaque run jusqu'à sa réussite ou son abandon. `auto_weekly.bat` force l'UTF-8 pour `auto_log.txt`.
+
 **Limites** : la « Vidéo associée » reste à régler à la main dans Studio. Les commentaires sont postés par la tâche `comment` (voir ci-dessous), pas par `auto`. La tâche planifiée Claude qui écrit le lot du lundi pousse son commit sur `main` ; si elle n'y arrive pas, le lot reste un patch à appliquer à la main (`git am`) et `auto` n'a rien à publier.
 
 ### `comment` — 1er commentaire des vidéos publiques
