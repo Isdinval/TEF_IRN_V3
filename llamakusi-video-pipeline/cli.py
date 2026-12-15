@@ -453,6 +453,34 @@ def _auto_captions() -> None:
                 print(f"✗ sous-titres {sid} : {exc}")
 
 
+def _auto_tiktok_send(s, bdir: Path, at: datetime) -> None:
+    """Programme le Short sur TikTok (API Buffer) au même créneau que YouTube. Un échec (limite de 10 posts programmés,
+    réseau…) ne bloque jamais YouTube : le créneau est noté et repris au run suivant tant qu'il est dans le futur."""
+    if s.format != "short" or not config.env("BUFFER_API_KEY"):
+        return
+    try:
+        print(f"  tiktok : {tiktok_mod.send(s, bdir, at)}")
+        _state_note(bdir, tiktok_todo=False)
+    except (tiktok_mod.PublishError, OSError) as exc:
+        print(f"  ⚠ tiktok non programmé ({exc}) : reprise au run suivant")
+        _state_note(bdir, tiktok_todo=at.isoformat())
+
+
+def _auto_tiktok() -> None:
+    """Reprend les envois TikTok en échec (clé `tiktok_todo` de published.json) ; abandonne si le créneau est passé."""
+    for p in sorted(config.BUILD_DIR.glob("*/published.json")):
+        todo = json.loads(p.read_text(encoding="utf-8")).get("tiktok_todo")
+        if not todo:
+            continue
+        sid, at = p.parent.name.split("_")[0], datetime.fromisoformat(todo)
+        if at <= datetime.now(at.tzinfo):
+            print(f"· TikTok {sid} : créneau passé, abandon")
+            _state_note(p.parent, tiktok_todo=False)
+            continue
+        print(f"· reprise de TikTok {sid}")
+        _auto_tiktok_send(schema.find_script(config.SCRIPTS_DIR, sid), p.parent, at)
+
+
 def cmd_auto(args) -> int:
     """Cycle SANS intervention (tâche planifiée quotidienne) : git pull, reprise des sous-titres bloqués, approbation des
     drafts qui passent `lint --publish`, build, publication YouTube programmée sur les créneaux habituels, archivage dans
@@ -478,6 +506,7 @@ def cmd_auto(args) -> int:
     done, failed = [], []
     if not args.dry:
         _auto_captions()
+        _auto_tiktok()
     for n, s in enumerate(todo, 1):
         if len(done) >= args.limit or (args.dry and n > args.limit):
             print(f"\n· limite de {args.limit} par run : {', '.join(x.id for x in todo[n - 1:])} au run suivant")
@@ -506,6 +535,7 @@ def cmd_auto(args) -> int:
                 raise RuntimeError("envoi en échec")
             _state_note(bdir, slot_date=at.date().isoformat(),
                         captions_todo=any("cli.py captions" in r for r in results.values()))
+            _auto_tiktok_send(s, bdir, at)
             (config.SCRIPTS_DIR / "OLD").mkdir(exist_ok=True)
             (config.SCRIPTS_DIR / f"{s.id}.yaml").replace(config.SCRIPTS_DIR / "OLD" / f"{s.id}.yaml")
             done.append(s.id)
@@ -789,7 +819,7 @@ def main() -> int:
     p.set_defaults(fn=cmd_build)
 
 
-    p = sub.add_parser("auto", help="cycle sans intervention : pull, approbation par lint, build, publication YouTube programmée, archivage, push")
+    p = sub.add_parser("auto", help="cycle sans intervention : pull, approbation par lint, build, publication YouTube programmée (+ TikTok via Buffer si BUFFER_API_KEY), archivage, push")
     p.add_argument("--dry", action="store_true", help="plan seul : aucun git, build, publication ni écriture")
     p.add_argument("--start", type=_parse_start, help="date de la 1re publication (défaut : lendemain du dernier créneau programmé, au plus tôt demain)")
     p.add_argument("--limit", type=int, default=4, help="publications max par run (≈2 100 unités de quota chacune, 10 000/jour) ; défaut 4")

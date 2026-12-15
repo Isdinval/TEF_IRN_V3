@@ -1,5 +1,7 @@
 """TikTok via Buffer : corps de requête, doublons, découverte du canal (HTTP simulé, aucun réseau)."""
 import json
+import shutil
+import subprocess
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -29,11 +31,12 @@ def test_send_uploads_posts_and_records_id_once(short, monkeypatch):
     s, bdir = short
     sent = []
     monkeypatch.setattr(tiktok, "organization", lambda: "ORG")
+    monkeypatch.setattr(tiktok, "with_cover_frame", lambda bdir: bdir / "out.mp4")
     monkeypatch.setattr(tiktok, "upload", lambda path, org: "ASSET1")
     monkeypatch.setattr(tiktok, "channel_id", lambda org: "CH1")
     monkeypatch.setattr(tiktok, "_gql", lambda q: sent.append(q) or {"createPost": {"post": {"id": "P1", "dueAt": "x"}}})
     assert "P1" in tiktok.send(s, bdir, AT)
-    assert 'video: { id: "ASSET1" }' in sent[0] and 'channelId: "CH1"' in sent[0]
+    assert 'video: { id: "ASSET1", metadata: { thumbnailOffset: 0 } }' in sent[0] and 'channelId: "CH1"' in sent[0]
     assert json.loads((bdir / "published.json").read_text())["tiktok"].startswith("buffer post P1")
     assert "déjà programmé" in tiktok.send(s, bdir, AT) and len(sent) == 1
 
@@ -73,3 +76,17 @@ def test_channel_id_picks_the_single_tiktok_channel(monkeypatch):
     monkeypatch.setattr(tiktok, "_gql", lambda q: {"channels": [{"id": "A", "name": "a", "service": "instagram"},
                                                                  {"id": "T", "name": "t", "service": "tiktok"}]})
     assert tiktok.channel_id("ORG") == "T"
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg absent")
+def test_cover_becomes_the_first_frame_of_the_tiktok_copy(short):
+    s, bdir = short
+    run = lambda *a: subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *a], check=True)
+    run("-f", "lavfi", "-i", "color=c=blue:s=270x480:d=1:r=30", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "1",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(bdir / "out.mp4"))
+    assert tiktok.with_cover_frame(bdir) == bdir / "out.mp4"           # sans couverture : vidéo d'origine
+    run("-f", "lavfi", "-i", "color=c=red:s=270x480:d=1", "-frames:v", "1", str(bdir / "tiktok_cover.jpg"))
+    out = tiktok.with_cover_frame(bdir)
+    px = lambda t: subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(t), "-i", str(out), "-frames:v", "1", "-vf", "scale=1:1,format=rgb24",
+                                   "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+    assert px(0)[0] > 150 and px(0.5)[0] < 100                          # rouge à l'image 0, bleu ensuite

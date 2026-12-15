@@ -1,6 +1,6 @@
 """Envoi d'un Short sur TikTok par l'API Buffer (plan gratuit : 10 posts programmés par canal).
 
-Flux : vidéo téléversée chez Buffer (uploads.buffer.com, un seul envoi ≤ 100 Mo) → mutation GraphQL `createPost`
+Flux : vidéo (1re image = couverture TikTok) téléversée chez Buffer (uploads.buffer.com, un seul envoi ≤ 100 Mo) → mutation GraphQL `createPost`
 programmée (envoi automatique) sur le canal TikTok, avec le label « contenu généré par IA » désactivé (décision d'Olivier).
 Schéma vérifié par `python cli.py tiktok --schema` (15/12/2026) : une vidéo se rattache par `id` d'asset, pas par URL.
 """
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import json
+import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,6 +16,7 @@ from pathlib import Path
 from . import config
 from .publish import PublishError, _http, tiktok_caption
 from .schema import VideoScript
+from .thumbnail import tiktok_cover_path
 
 API = "https://api.buffer.com"
 UPLOAD = "https://uploads.buffer.com/uploads"
@@ -79,12 +81,28 @@ def upload(path: Path, org: str) -> str:
     return asset["id"]
 
 
+def with_cover_frame(bdir: Path) -> Path:
+    """Copie de `out.mp4` dont la 1re image (1/30 s) est `tiktok_cover.jpg` : le réglage `thumbnailOffset: 0` de Buffer
+    en fait la couverture TikTok (l'API n'accepte pas d'image). Sans couverture, renvoie `out.mp4` tel quel."""
+    cover, video = tiktok_cover_path(bdir), bdir / "out.mp4"
+    if not cover.exists():
+        return video
+    out = bdir / "out_tiktok.mp4"
+    graph = "[1:v]scale=iw:ih,setsar=1,format=yuv420p[c];[0:v][c]overlay=0:0:enable='lt(t,0.02)'[v]"
+    r = subprocess.run(["ffmpeg", "-y", "-i", str(video), "-i", str(cover), "-filter_complex", graph, "-map", "[v]", "-map", "0:a?",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy", str(out)],
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise PublishError(f"ffmpeg (couverture TikTok) : {r.stderr[-300:]}")
+    return out
+
+
 def _input(script: VideoScript, channel: str, asset_id: str, at: datetime) -> str:
     """Corps `createPost` : programmé à `at`, envoi automatique, label « contenu généré par IA » désactivé (décision d'Olivier)."""
     return (f"text: {json.dumps(tiktok_caption(script), ensure_ascii=False)}, channelId: {json.dumps(channel)}, "
             f"schedulingType: automatic, mode: customScheduled, needsApproval: false, "
             f'dueAt: "{at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")}", '
-            f"assets: [{{ video: {{ id: {json.dumps(asset_id)} }} }}], metadata: {{ tiktok: {{ isAiGenerated: false }} }}")
+            f"assets: [{{ video: {{ id: {json.dumps(asset_id)}, metadata: {{ thumbnailOffset: 0 }} }} }}], metadata: {{ tiktok: {{ isAiGenerated: false }} }}")
 
 
 def send(script: VideoScript, bdir: Path, at: datetime, dry: bool = False, force: bool = False) -> str:
@@ -96,7 +114,7 @@ def send(script: VideoScript, bdir: Path, at: datetime, dry: bool = False, force
     if dry:
         return "[dry] " + _input(script, "<canal TikTok>", "<asset>", at)
     org = organization()
-    asset_id = upload(bdir / "out.mp4", org)
+    asset_id = upload(with_cover_frame(bdir), org)
     out = _gql("mutation { createPost(input: { %s }) { ... on PostActionSuccess { post { id dueAt } } "
                "... on MutationError { message } } }" % _input(script, channel_id(org), asset_id, at))["createPost"]
     if "message" in out:

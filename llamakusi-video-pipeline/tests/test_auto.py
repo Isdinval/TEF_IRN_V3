@@ -1,4 +1,5 @@
 """`cli.py auto` : cycle sans intervention (build, publication, archivage et git simulés, aucun réseau)."""
+import json
 from datetime import date
 
 import pytest
@@ -123,3 +124,36 @@ def test_next_free_day_follows_the_last_scheduled_slot(auto):
     (a,) = auto.make("short-a")
     cli._state_note(config.build_dir(a), slot_date="2999-01-01")
     assert cli._next_free_day() == date(2999, 1, 2)
+
+
+def test_auto_schedules_tiktok_at_the_youtube_slot_and_failure_never_blocks_youtube(auto, monkeypatch):
+    monkeypatch.setenv("BUFFER_API_KEY", "k")
+    sent = []
+
+    def send(s, bdir, at, dry=False, force=False):
+        sent.append((s.id, at))
+        if s.id == "short-b":
+            raise cli.tiktok_mod.PublishError("limite de 10 posts programmés")
+        return "buffer post P"
+
+    monkeypatch.setattr(cli.tiktok_mod, "send", send)
+    auto.make("short-a", "short-b")
+    assert run() == 0                                                  # l'échec TikTok ne fait pas échouer le cycle
+    assert [i for i, _ in auto.log["publish"]] == ["short-a", "short-b"]
+    assert [(i, at.strftime("%d/%m %H:%M")) for i, at in sent] == [("short-a", "15/12 19:30"), ("short-b", "16/12 12:30")]
+    note = lambda sid: json.loads((config.build_dir(next(s for s in schema.load_all(None) if s.id == sid)) / "published.json").read_text())
+    assert note("short-a")["tiktok_todo"] is False and note("short-b")["tiktok_todo"].startswith("2026-12-16T12:30")
+
+
+def test_auto_retries_a_failed_tiktok_while_the_slot_is_in_the_future_and_drops_it_after(auto, monkeypatch):
+    monkeypatch.setenv("BUFFER_API_KEY", "k")
+    calls = []
+    monkeypatch.setattr(cli.tiktok_mod, "send", lambda s, bdir, at, **k: calls.append(s.id) or "ok")
+    (a, b) = auto.make("short-a", "short-b")
+    cli._state_note(config.build_dir(a), tiktok_todo="2999-01-01T10:00:00+01:00")
+    cli._state_note(config.build_dir(b), tiktok_todo="2000-01-01T10:00:00+01:00")
+    monkeypatch.setattr(schema, "find_script", lambda d, sid: next(s for s in (a, b) if s.id == sid))
+    cli._auto_tiktok()
+    assert calls == ["short-a"]
+    state = lambda s: json.loads((config.build_dir(s) / "published.json").read_text())["tiktok_todo"]
+    assert state(a) is False and state(b) is False
