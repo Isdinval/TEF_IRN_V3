@@ -1,7 +1,7 @@
 """Envoi d'un Short sur TikTok par l'API Buffer (plan gratuit : 10 posts programmés par canal).
 
 Flux : vidéo téléversée chez Buffer (uploads.buffer.com, un seul envoi ≤ 100 Mo) → mutation GraphQL `createPost`
-programmée (envoi automatique) sur le canal TikTok, avec le label « contenu généré par IA ».
+programmée (envoi automatique) sur le canal TikTok, avec le label « contenu généré par IA » désactivé (décision d'Olivier).
 Schéma vérifié par `python cli.py tiktok --schema` (15/12/2026) : une vidéo se rattache par `id` d'asset, pas par URL.
 """
 from __future__ import annotations
@@ -80,11 +80,11 @@ def upload(path: Path, org: str) -> str:
 
 
 def _input(script: VideoScript, channel: str, asset_id: str, at: datetime) -> str:
-    """Corps `createPost` : programmé à `at`, envoi automatique, label « contenu généré par IA » (voix et mascotte de synthèse)."""
+    """Corps `createPost` : programmé à `at`, envoi automatique, label « contenu généré par IA » désactivé (décision d'Olivier)."""
     return (f"text: {json.dumps(tiktok_caption(script), ensure_ascii=False)}, channelId: {json.dumps(channel)}, "
             f"schedulingType: automatic, mode: customScheduled, needsApproval: false, "
             f'dueAt: "{at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")}", '
-            f"assets: [{{ video: {{ id: {json.dumps(asset_id)} }} }}], metadata: {{ tiktok: {{ isAiGenerated: true }} }}")
+            f"assets: [{{ video: {{ id: {json.dumps(asset_id)} }} }}], metadata: {{ tiktok: {{ isAiGenerated: false }} }}")
 
 
 def send(script: VideoScript, bdir: Path, at: datetime, dry: bool = False, force: bool = False) -> str:

@@ -22,7 +22,7 @@ def short(monkeypatch, tmp_path):
 def test_dry_shows_caption_schedule_and_ai_label_without_network(short):
     s, bdir = short
     out = tiktok.send(s, bdir, AT, dry=True)
-    assert "customScheduled" in out and "needsApproval: false" in out and "isAiGenerated: true" in out and "#LlamaKusi" in out
+    assert "customScheduled" in out and "needsApproval: false" in out and "isAiGenerated: false" in out and "#LlamaKusi" in out
 
 
 def test_send_uploads_posts_and_records_id_once(short, monkeypatch):
