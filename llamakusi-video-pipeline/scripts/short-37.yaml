@@ -1,0 +1,79 @@
+id: short-37
+format: short
+status: approved
+pillar: A
+product: tef_irn
+hook_formula: stakes
+accent: indigo
+title: "À l'examen TEF IRN, dire « tu » ne te rend pas sympa"
+loop_sentence: "Et c'est pour ça que dire « tu » à ton examinateur TEF IRN ne te rend pas sympa."
+thumbnail:
+  text: "TEF IRN : *tu* ou vous ?"
+publish:
+  related: long-01
+  keyword: examen tef irn
+  answer: "À l'examen TEF IRN, tutoyer l'examinateur donne une impression de niveau débutant, même avec un bon vocabulaire ; le vouvoiement reste la règle par défaut face à un inconnu."
+  description: "Un piège fréquent à l'examen TEF IRN : tutoyer l'examinateur donne une impression de niveau débutant, même avec un bon vocabulaire. Le réflexe à adopter : vouvoyer systématiquement un inconnu."
+  tags:
+  - examen tef irn
+  - tef irn oral
+  - erreurs de français tef irn
+  - tutoiement vouvoiement
+  - expression orale tef irn
+  - tef irn 2026
+  hashtags:
+  - TEFIRN
+  - Naturalisation
+  first_comment: "Toi, tu dirais « tu » ou « vous » à un examinateur que tu ne connais pas ?"
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Dire « tu » à ton examinateur TEF IRN ne te rend pas sympa."
+  subs:
+    ar: ["قول «أنت» لممتحن TEF IRN لا يجعلك أقرب إليه."]
+    es: ["Decirle «tú» a tu examinador del TEF IRN no te hace más cercano."]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "TEF IRN oral · Tutoiement"
+      contrast: true
+      left:
+        title: "On pense"
+        subtitle: "plus proche"
+      right:
+        title: "La réalité"
+        subtitle: "point faible"
+      rows:
+      - label: "Vouvoiement"
+        left: "Plus proche, sympa"
+        right: "Signal de niveau faible"
+        highlight: true
+- id: build
+  voice: "Le tutoiement envers un inconnu donne une impression de débutant, même avec un bon vocabulaire. Le vouvoiement reste la norme face à un examinateur inconnu. Dire « tu peux m'aider » au lieu de « pourriez-vous m'aider » marque l'échange."
+  subs:
+    ar: ["مخاطبة شخص غريب بصيغة «أنت» تعطي انطباعًا بمستوى مبتدئ، حتى مع مفردات جيدة.", "المخاطبة الرسمية تبقى القاعدة أمام ممتحن لا تعرفه.", "قول «tu peux m'aider» بدل «pourriez-vous m'aider» يُلاحَظ فورًا."]
+    es: ["Tutear a un desconocido da la impresión de un nivel principiante, incluso con buen vocabulario.", "El tratamiento formal sigue siendo la norma ante un examinador desconocido.", "Decir «tu peux m'aider» en vez de «pourriez-vous m'aider» se nota enseguida."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Vouvoie toujours un inconnu, c'est plus sûr que deviner."
+  subs:
+    ar: ["خاطب الغرباء دائمًا بصيغة الاحترام، هذا أضمن من التخمين."]
+    es: ["Trata siempre de usted a un desconocido, es más seguro que adivinar."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et c'est pour ça que…"
+  subs:
+    ar: ["ولهذا السبب…"]
+    es: ["Y por eso…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "Utiliser « tu » dans un contexte formel donne immédiatement une impression de niveau débutant, même avec un vocabulaire riche, et le vouvoiement reste la norme par défaut face à un inconnu"
+  source_guide: les-10-erreurs-de-francais
+- text: "Dire « tu peux m'aider ? » à un examinateur TEF IRN, au lieu de « pourriez-vous m'aider ? », marque immédiatement l'échange"
+  source_guide: les-10-erreurs-de-francais

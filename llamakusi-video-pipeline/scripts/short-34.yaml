@@ -1,0 +1,78 @@
+id: short-34
+format: short
+status: approved
+pillar: E
+product: examen_civique
+hook_formula: direct_promise
+accent: blue
+title: "Carte de résident 10 ans : 3 mots à connaître"
+loop_sentence: "Et voilà pourquoi tu dois savoir que ton dossier de carte de résident a trois pièces qu'on oublie souvent."
+thumbnail:
+  text: "Carte de résident : *3 pièces*"
+publish:
+  related: short-04
+  keyword: carte de résident 10 ans
+  answer: "Le dossier de carte de résident réclame un acte de naissance avec filiation, un justificatif de domicile récent, et un timbre fiscal de 350 euros."
+  description: "Carte de résident 10 ans : trois pièces qu'on oublie souvent, l'acte de naissance avec filiation, le justificatif de domicile récent, et le timbre fiscal de 350 euros."
+  tags:
+  - carte de résident 10 ans
+  - documents carte de résident
+  - timbre fiscal carte de résident
+  - pièces carte de résident
+  - examen civique 2026
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Ton dossier de carte de résident a trois pièces qu'on oublie souvent."
+  subs:
+    ar: ["يتطلب ملف بطاقة المقيم ثلاث وثائق يُنسى ذكرها غالبًا."]
+    es: ["El expediente de la tarjeta de residente tiene tres documentos que se olvidan a menudo."]
+  mascot: perplexe
+  overlay: "3 mots"
+  card:
+    kind: terms
+    data:
+      label: "Vocabulaire · Carte de résident"
+      items:
+      - term: "Acte de naissance"
+        definition: "Avec filiation, parfois à traduire"
+        at: "naissance"
+      - term: "Justificatif de domicile"
+        definition: "Moins de 6 mois"
+        at: "domicile"
+      - term: "Timbre fiscal"
+        definition: "350 € pour une première carte"
+        at: "timbre"
+- id: build
+  voice: "Il te faut l'acte de naissance, avec filiation. Le justificatif de domicile doit dater de moins de six mois. Et le timbre fiscal coûte trois cent cinquante euros pour une première carte."
+  subs:
+    ar: ["تحتاج إلى مستخرج شهادة الميلاد، مع بيان النسب.", "يجب أن يكون إثبات السكن بتاريخ أقل من ستة أشهر.", "وتكلفة الطابع الجبائي ثلاثمائة وخمسون يورو لأول بطاقة."]
+    es: ["Necesitas el acta de nacimiento, con filiación.", "El justificante de domicilio debe tener menos de seis meses.", "Y el timbre fiscal cuesta trescientos cincuenta euros para una primera tarjeta."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Acte de naissance, domicile, timbre fiscal, vérifie les trois avant de déposer."
+  subs:
+    ar: ["شهادة الميلاد، السكن، الطابع الجبائي، تحقّق من الثلاثة قبل الإيداع."]
+    es: ["Acta de nacimiento, domicilio, timbre fiscal, verifica los tres antes de presentar el expediente."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et voilà pourquoi tu dois savoir que…"
+  subs:
+    ar: ["ولهذا عليك أن تعرف أن…"]
+    es: ["Y por eso debes saber que…"]
+  mascot: heureux
+  card_from: hook
+  card_state: initial
+claims:
+- text: "Le dossier exige un passeport en cours de validité ou le titre de séjour actuel, ainsi qu'un extrait d'acte de naissance avec filiation"
+  source_guide: carte-resident-10-ans-documents-a-fournir
+- text: "Un justificatif de domicile de moins de 6 mois (facture d'énergie, quittance de loyer, taxe d'habitation) est systématiquement exigé"
+  source_guide: carte-resident-10-ans-documents-a-fournir
+- text: "Depuis le 1er mai 2026, le timbre fiscal d'une première délivrance de carte de résident s'élève à 350 €, contre 250 € pour un renouvellement"
+  source_guide: carte-resident-10-ans-documents-a-fournir

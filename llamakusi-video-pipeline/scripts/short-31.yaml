@@ -1,0 +1,78 @@
+id: short-31
+format: short
+status: approved
+pillar: A
+product: tef_irn
+hook_formula: contrarian
+accent: indigo
+title: "Jour J du TEF IRN : ranger ton téléphone ne suffit pas"
+loop_sentence: "Et c'est pour ça que ranger ton téléphone dans ton sac ne suffit pas pour le TEF IRN."
+thumbnail:
+  text: "Téléphone : *éteint*, pas rangé"
+publish:
+  related: long-01
+  keyword: tef irn
+  answer: "Le jour du TEF IRN, le téléphone doit être éteint, pas seulement rangé dans le sac, sous peine de rappel à l'ordre."
+  description: "Au TEF IRN, le téléphone doit être éteint pendant les épreuves, pas seulement silencieux dans ton sac. Un oubli fréquent qui peut te valoir un rappel à l'ordre le jour J."
+  tags:
+  - tef irn
+  - examen tef irn
+  - tef irn jour j
+  - déroulement examen tef irn
+  - règles tef irn
+  - tef irn 2026
+  hashtags:
+  - TEFIRN
+  - Naturalisation
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Ranger ton téléphone dans ton sac ne suffit pas pour le TEF IRN."
+  subs:
+    ar: ["وضع هاتفك في حقيبتك لا يكفي بالنسبة لامتحان TEF IRN."]
+    es: ["Guardar tu teléfono en la mochila no basta para el TEF IRN."]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "TEF IRN jour J · Téléphone"
+      contrast: true
+      left:
+        title: "On pense"
+        subtitle: "rangé suffit"
+      right:
+        title: "La règle"
+        subtitle: "éteint obligatoire"
+      rows:
+      - label: "Téléphone"
+        left: "Dans le sac, silencieux"
+        right: "Éteint avant l'épreuve"
+        highlight: true
+- id: build
+  voice: "Le jour de l'examen, ton téléphone doit être éteint, pas seulement rangé. Un surveillant qui le voit dans ton sac encore allumé peut te rappeler à l'ordre. Ce rappel arrive même si tu n'as pas triché."
+  subs:
+    ar: ["يوم الامتحان، يجب إطفاء هاتفك، لا يكفي وضعه في الحقيبة فقط.", "المراقب الذي يراه في حقيبتك وهو لا يزال مضاءً قد ينبهك.", "يحدث هذا التنبيه حتى لو لم تحاول الغش."]
+    es: ["El día del examen, tu teléfono debe estar apagado, no solo guardado.", "Un vigilante que lo ve en tu mochila aún encendido puede llamarte la atención.", "Ese aviso llega incluso si no intentaste hacer trampa."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Éteins-le, ne te contente pas de le ranger."
+  subs:
+    ar: ["أطفئه، لا تكتفِ بوضعه في الحقيبة."]
+    es: ["Apágalo, no te limites a guardarlo."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et c'est pour ça que…"
+  subs:
+    ar: ["ولهذا السبب…"]
+    es: ["Y por eso…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "Le téléphone doit être éteint pendant les épreuves écrites, pas seulement rangé dans le sac, sous peine de rappel à l'ordre du surveillant, même sans intention de fraude"
+  source_guide: comment-se-deroule-examen-tef-irn
+- text: "Aucun document de référence, dictionnaire ou support externe n'est autorisé pendant l'examen TEF IRN"
+  source_guide: comment-se-deroule-examen-tef-irn

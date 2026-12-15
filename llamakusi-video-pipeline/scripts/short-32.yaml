@@ -1,0 +1,77 @@
+id: short-32
+format: short
+status: approved
+pillar: B
+product: examen_civique
+hook_formula: stakes
+accent: blue
+title: "Examen civique carte de séjour : niveau A2 obligatoire aussi"
+loop_sentence: "Et c'est pour ça que ton niveau A2 et ton examen civique sont deux attestations indépendantes pour la CSP."
+thumbnail:
+  text: "CSP : *2 preuves*, pas une"
+publish:
+  related: long-03
+  keyword: examen civique carte de séjour
+  answer: "Depuis le 1er janvier 2026, une première carte de séjour pluriannuelle exige à la fois le niveau A2 et la réussite de l'examen civique, deux preuves indépendantes."
+  description: "Pour une première CSP, le niveau A2 et l'examen civique sont deux preuves indépendantes depuis 2026. Réussir l'une sans l'autre ne suffit jamais, mais un dossier incomplet n'est pas un refus."
+  tags:
+  - examen civique carte de séjour
+  - csp examen civique
+  - niveau a2 csp
+  - carte de séjour pluriannuelle 2026
+  - examen civique 2026
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Ton niveau A2 et ton examen civique sont deux attestations indépendantes pour la CSP."
+  subs:
+    ar: ["مستوى A2 الخاص بك وامتحانك المدني هما شهادتان مستقلتان من أجل بطاقة الإقامة المتعددة السنوات."]
+    es: ["Tu nivel A2 y tu examen cívico son dos certificaciones independientes para la CSP."]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "CSP · Dossier"
+      contrast: true
+      left:
+        title: "Incomplet"
+        subtitle: "pièce manquante"
+      right:
+        title: "Refus"
+        subtitle: "décision écrite"
+      rows:
+      - label: "Niveau A2 seul"
+        left: "Dossier en attente"
+        right: "Pas un refus"
+        highlight: true
+- id: build
+  voice: "Depuis le premier janvier deux mille vingt-six, une première CSP exige deux preuves. Le niveau A2 et l'examen civique, ensemble. Réussir l'un sans l'autre ne suffit jamais. Sans les deux attestations, ton dossier reste incomplet. Mais ce n'est pas un refus de la préfecture."
+  subs:
+    ar: ["منذ الأول من يناير 2026، تتطلب بطاقة الإقامة المتعددة السنوات الأولى إثباتين.", "مستوى A2 والامتحان المدني، معًا.", "النجاح في أحدهما دون الآخر لا يكفي أبدًا.", "من دون الشهادتين، يبقى ملفك ناقصًا.", "لكن هذا ليس رفضًا من المحافظة."]
+    es: ["Desde el 1 de enero de 2026, una primera CSP exige dos pruebas.", "El nivel A2 y el examen cívico, juntos.", "Aprobar uno sin el otro nunca basta.", "Sin las dos certificaciones, tu expediente queda incompleto.", "Pero eso no es un rechazo de la prefectura."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Les deux attestations, réunies, avant le dépôt."
+  subs:
+    ar: ["الشهادتان معًا، قبل الإيداع."]
+    es: ["Las dos certificaciones, juntas, antes de presentar el expediente."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et c'est pour ça que…"
+  subs:
+    ar: ["ولهذا السبب…"]
+    es: ["Y por eso…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "Depuis le 1er janvier 2026, une première demande de carte de séjour pluriannuelle exige à la fois la réussite de l'examen civique et une attestation de niveau A2, deux preuves indépendantes qui ne se remplacent jamais"
+  source_guide: csp-refusee-examen-civique-niveau-a2
+- text: "Un dossier de CSP incomplet est mis en attente de pièces, alors qu'un refus formel est une décision écrite et motivée de la préfecture, qui ouvre des délais de recours"
+  source_guide: csp-refusee-examen-civique-niveau-a2
