@@ -16,6 +16,7 @@
   python cli.py publish-auth youtube         # une fois : autorisation OAuth YouTube
   python cli.py captions short-03            # envoie les pistes .srt d'une vidéo déjà publiée (reprise après quota)
   python cli.py auto [--dry]                 # cycle SANS intervention : pull, approve (lint), build, publication YouTube programmée, push
+  python cli.py tiktok short-03 --at "JJ/MM HH:MM" [--dry]  # programme le Short sur TikTok (API Buffer) ; --schema : schéma Buffer
   python cli.py comment [--post] [ids…]      # 1er commentaire des vidéos publiques : état sans option, --post pour l'envoyer
   python cli.py list                         # état de tous les scripts
   python cli.py quiz co <uuid-question>        # Short Quiz (pilier G) depuis une question CO/CE de la base
@@ -41,6 +42,7 @@ from pipeline import (align, assemble, assets, audio, background, config, cost, 
 from pipeline import chapters as chapters_mod
 from pipeline import thumbnail as thumbnail_mod
 from pipeline import publish as publish_mod
+from pipeline import tiktok as tiktok_mod
 
 STAGES = ["tts", "asr", "align", "timeline", "render"]
 
@@ -600,6 +602,29 @@ def cmd_captions(args) -> int:
     return 1 if any("non envoy" in x or "non généré" in x for x in lines) else 0
 
 
+def cmd_tiktok(args) -> int:
+    """Programme un Short sur TikTok via l'API Buffer (étape de test, hors `auto`). `--schema` : schéma réel de createPost."""
+    try:
+        if args.schema:
+            print("\n".join(tiktok_mod.schema_tree()))
+            return 0
+        if not args.id:
+            raise tiktok_mod.PublishError("id de Short obligatoire (python cli.py tiktok short-03 --at \"JJ/MM HH:MM\")")
+        script = schema.find_script(config.SCRIPTS_DIR, args.id)
+        bdir = config.build_dir(script)
+        if script.format != "short":
+            raise tiktok_mod.PublishError("TikTok : Shorts seulement")
+        if not (bdir / "out.mp4").exists():
+            raise tiktok_mod.PublishError(f"build/{script.id}/out.mp4 absent : python cli.py build {script.id}")
+        if args.at is None or args.at <= datetime.now(args.at.tzinfo):
+            raise tiktok_mod.PublishError("--at obligatoire et dans le futur (« JJ/MM HH:MM », heure de Paris)")
+        print(f"  tiktok : {tiktok_mod.send(script, bdir, args.at, args.dry, args.force)}")
+    except (tiktok_mod.PublishError, OSError) as e:
+        print(f"✗ {e}")
+        return 1
+    return 0
+
+
 def cmd_comment(args) -> int:
     """1er commentaire des vidéos publiques : sans option, état en lecture seule ; `--post` envoie (une fois par vidéo)."""
     try:
@@ -807,6 +832,14 @@ def main() -> int:
     p.add_argument("--dry", action="store_true", help="affiche les textes par plateforme, aucun appel réseau")
     p.add_argument("--force", action="store_true", help="republie même si déjà envoyé (crée un doublon)")
     p.set_defaults(fn=cmd_publish)
+
+    p = sub.add_parser("tiktok", help="programme un Short sur TikTok via l'API Buffer (test) ; --schema : schéma de l'API")
+    p.add_argument("id", nargs="?")
+    p.add_argument("--at", type=_parse_at, help="mise en ligne programmée, « JJ/MM HH:MM » heure de Paris")
+    p.add_argument("--dry", action="store_true", help="affiche le corps de la requête, aucun appel réseau")
+    p.add_argument("--force", action="store_true", help="reprogramme même si déjà envoyé (crée un doublon)")
+    p.add_argument("--schema", action="store_true", help="affiche le schéma réel de createPost (introspection Buffer)")
+    p.set_defaults(fn=cmd_tiktok)
 
     p = sub.add_parser("captions", help="envoie les pistes .srt d'une vidéo déjà publiée (API YouTube)")
     p.add_argument("id")
