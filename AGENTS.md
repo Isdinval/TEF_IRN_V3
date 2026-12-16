@@ -272,6 +272,11 @@ OPENAI_API_KEY
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 STRIPE_SECRET_KEY
 STRIPE_WEBHOOK_SECRET
+NEXT_PUBLIC_SITE_URL            (URL publique, ex. https://llamakusi.com — retours Stripe, liens email)
+STRIPE_PRICE_ESSENTIEL_MONTHLY / STRIPE_PRICE_ESSENTIEL_4MONTHS
+STRIPE_PRICE_PREMIUM_MONTHLY / STRIPE_PRICE_PREMIUM_4MONTHS
+STRIPE_PRICE_SUPER_PREMIUM_MONTHLY / STRIPE_PRICE_SUPER_PREMIUM_4MONTHS
+                                (IDs `price_…` Stripe, différents en test et en production — voir src/lib/stripe-plans.ts)
 NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN (erreur levée en dev si absente)
 NEXT_PUBLIC_POSTHOG_HOST          (erreur levée en dev si absente)
 SUPABASE_SERVICE_ROLE_KEY       (server-only, jobs cron/admin — voir src/lib/supabase-admin.ts)
