@@ -145,3 +145,44 @@
   short-35     non publique : ignorée
   short-36     non publique : ignorée
   short-37     non publique : ignorée
+===== 16/12/2026  8:36:39,42 
+  long-01      déjà commenté
+  long-03      déjà commenté
+  long-04      déjà commenté
+  trailer-01   déjà commenté
+  short-01     déjà commenté
+  short-02     déjà commenté
+  short-03     déjà commenté
+  short-04     déjà commenté
+  short-05     déjà commenté
+  short-06     déjà commenté
+  short-07     déjà commenté
+  short-08     déjà commenté
+  short-09     déjà commenté
+  short-10     déjà commenté
+  short-11     déjà commenté
+  short-12     déjà commenté
+  short-13     déjà commenté
+  short-14     déjà commenté
+  short-15     déjà commenté
+  short-20     déjà commenté
+  short-21     déjà commenté
+  short-22     déjà commenté
+  long-06      déjà commenté
+  short-25     déjà commenté
+  short-26     déjà commenté
+  short-27     déjà commenté
+  short-28     non publique : ignorée
+Traceback (most recent call last):
+  File "D:\TEF_IRN_V3\TEF_IRN_V3\llamakusi-video-pipeline\cli.py", line 969, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "D:\TEF_IRN_V3\TEF_IRN_V3\llamakusi-video-pipeline\cli.py", line 962, in main
+    return args.fn(args)
+           ^^^^^^^^^^^^^
+  File "D:\TEF_IRN_V3\TEF_IRN_V3\llamakusi-video-pipeline\cli.py", line 709, in cmd_comment
+    print(f"  {line}")
+  File "D:\ANACONDA\envs\llamakusi_pipeline_youtube\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2713' in position 15: character maps to <undefined>
