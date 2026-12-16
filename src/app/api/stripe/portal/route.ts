@@ -1,44 +1,43 @@
 import { NextResponse } from "next/server";
-import Stripe from "stripe";
 import { createClient } from "@/lib/supabase-server";
 import { captureServerEvent } from "@/lib/posthog-server";
+import { getStripe } from "@/lib/stripe";
+import { siteUrl } from "@/lib/site";
 
-const stripe = process.env.STRIPE_SECRET_KEY
-  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" as any })
-  : null;
-
-export async function POST(req: Request) {
+export async function POST() {
   try {
+    const stripe = getStripe();
     if (!stripe) return NextResponse.json({ error: "Stripe not configured" }, { status: 500 });
 
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
-
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    // In a real scenario, we would fetch the customer ID from our database
-    // For now, we search by email or create if not exists
-    const customers = await stripe.customers.list({ email: user.email!, limit: 1 });
-    let customerId = customers.data[0]?.id;
+    // Le client Stripe est créé au checkout et mémorisé dans profiles : on ne
+    // le cherche plus par email (risque de tomber sur un autre compte).
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("stripe_customer_id")
+      .eq("id", user.id)
+      .single();
 
-    if (!customerId) {
-      const customer = await stripe.customers.create({
-        email: user.email,
-        metadata: { userId: user.id },
-      });
-      customerId = customer.id;
+    if (!profile?.stripe_customer_id) {
+      return NextResponse.json(
+        { error: "Aucun paiement n'est associé à ce compte. Contactez le support." },
+        { status: 404 }
+      );
     }
 
     const session = await stripe.billingPortal.sessions.create({
-      customer: customerId,
-      return_url: `${process.env.NEXT_PUBLIC_SITE_URL}/settings`,
+      customer: profile.stripe_customer_id,
+      return_url: `${siteUrl}/tef-irn/settings?section=subscription`,
     });
 
     await captureServerEvent(user.id, "billing_portal_opened");
 
     return NextResponse.json({ url: session.url });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Stripe Portal Error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: "Impossible d'ouvrir le portail de facturation" }, { status: 500 });
   }
 }
