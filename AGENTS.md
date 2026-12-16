@@ -272,6 +272,7 @@ OPENAI_API_KEY
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 STRIPE_SECRET_KEY
 STRIPE_WEBHOOK_SECRET
+NEXT_PUBLIC_STRIPE_CHECKOUT        ("on" pour activer les boutons de paiement de la page Tarifs ; absent = inscription seule)
 NEXT_PUBLIC_SITE_URL            (URL publique, ex. https://llamakusi.com — retours Stripe, liens email)
 STRIPE_PRICE_ESSENTIEL_MONTHLY / STRIPE_PRICE_ESSENTIEL_4MONTHS
 STRIPE_PRICE_PREMIUM_MONTHLY / STRIPE_PRICE_PREMIUM_4MONTHS

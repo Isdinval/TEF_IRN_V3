@@ -8,6 +8,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { plans, formatPrice } from "@/lib/pricing-plans";
 
+// Interrupteur de mise en service du paiement : tant que NEXT_PUBLIC_STRIPE_CHECKOUT
+// n'est pas "on", les boutons payants mènent à l'inscription comme avant.
+const CHECKOUT_ENABLED = process.env.NEXT_PUBLIC_STRIPE_CHECKOUT === "on";
+
 const TIER_BY_PLAN: Record<string, string> = {
   Essentiel: "essentiel",
   Premium: "premium",
@@ -166,7 +170,7 @@ export function Pricing() {
                     </div>
                   </div>
 
-                  {isFree ? (
+                  {isFree || !CHECKOUT_ENABLED ? (
                     <Link href="/tef-irn/login?mode=signup">
                       <Button className={btnClass}>{btnLabel}</Button>
                     </Link>
