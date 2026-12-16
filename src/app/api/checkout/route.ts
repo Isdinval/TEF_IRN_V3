@@ -31,7 +31,7 @@ export async function POST(req: Request) {
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("subscription_tier, subscription_ends_at, stripe_customer_id")
+      .select("subscription_tier, subscription_ends_at, billing_cycle, stripe_customer_id")
       .eq("id", user.id)
       .single();
 
@@ -42,8 +42,20 @@ export async function POST(req: Request) {
       profile.subscription_tier !== "gratuit" &&
       (!endsAt || endsAt > new Date());
     if (hasActiveAccess) {
+      // Forfait 4 mois : pas de portail, on attend l'échéance. Mensuel : le portail gère changement et réactivation.
+      if (profile?.billing_cycle === "4months" && endsAt) {
+        return NextResponse.json(
+          {
+            error: `Votre forfait est actif jusqu'au ${endsAt.toLocaleDateString("fr-FR")}. Vous pourrez en reprendre un à son échéance.`,
+          },
+          { status: 409 }
+        );
+      }
       return NextResponse.json(
-        { error: "Vous avez déjà une offre active. Pour en changer, contactez le support." },
+        {
+          error: "Vous avez déjà un abonnement actif. Changez d'offre ou réactivez-le depuis votre espace abonnement.",
+          manage: true,
+        },
         { status: 409 }
       );
     }

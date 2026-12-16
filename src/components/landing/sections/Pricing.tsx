@@ -23,11 +23,13 @@ export function Pricing() {
   const [billingCycle, setBillingCycle] = useState<"monthly" | "forfait4mois">("monthly");
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [canManage, setCanManage] = useState(false);
 
   // Lance le paiement Stripe ; visiteur non connecté (401) -> inscription,
   // puis retour sur cette page pour choisir l'offre.
   const startCheckout = async (planName: string) => {
     setCheckoutError(null);
+    setCanManage(false);
     setLoadingPlan(planName);
     try {
       const res = await fetch("/api/checkout", {
@@ -48,6 +50,7 @@ export function Pricing() {
         return;
       }
       setCheckoutError(data.error ?? "Impossible de lancer le paiement. Réessayez.");
+      setCanManage(!!data.manage);
     } catch {
       setCheckoutError("Impossible de lancer le paiement. Réessayez.");
     }
@@ -87,6 +90,20 @@ export function Pricing() {
              </button>
           </div>
         </div>
+
+        {checkoutError && (
+          <div role="alert" className="mb-6 text-center text-sm font-bold text-red-600">
+            {checkoutError}
+            {canManage && (
+              <>
+                {" "}
+                <Link href="/tef-irn/settings?section=subscription" className="underline">
+                  Gérer mon abonnement
+                </Link>
+              </>
+            )}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
            {plans.map((plan, i) => {
@@ -193,12 +210,6 @@ export function Pricing() {
              );
            })}
         </div>
-
-        {checkoutError && (
-          <p role="alert" className="mt-6 text-center text-sm font-bold text-red-600">
-            {checkoutError}
-          </p>
-        )}
 
         <motion.div
           initial={{ opacity: 0 }}
