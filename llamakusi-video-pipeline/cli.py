@@ -824,6 +824,9 @@ def cmd_preview(args) -> int:
 
 
 def main() -> int:
+    # Console Windows (cp1252, tâche planifiée/redirection) : évite UnicodeEncodeError sur ✓/✗
+    for st in (sys.stdout, sys.stderr):
+        st.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("fetch-assets").set_defaults(fn=cmd_fetch_assets)
