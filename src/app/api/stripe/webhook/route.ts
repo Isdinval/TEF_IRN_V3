@@ -120,6 +120,42 @@ async function handleCheckoutCompleted(
   if (count === 0) throw new Error(`profil ${userId} introuvable`);
 }
 
+// Remboursement total : fin d'accès immédiate. Un remboursement ne résilie pas
+// l'abonnement chez Stripe, donc on le résilie pour éviter un prochain prélèvement.
+// Un remboursement partiel (geste commercial) ne change rien.
+async function handleChargeRefunded(stripe: Stripe, admin: Admin, charge: Stripe.Charge) {
+  if (!charge.refunded) return;
+  const customerId = idOf(charge.customer);
+  if (!customerId) return;
+
+  const { data: profile, error } = await admin
+    .from("profiles")
+    .select("id, stripe_subscription_id")
+    .eq("stripe_customer_id", customerId)
+    .maybeSingle();
+  if (error) throw new Error(`profiles select: ${error.message}`);
+  if (!profile) {
+    console.error(`[stripe-webhook] remboursement ${charge.id} : aucun profil pour ${customerId}`);
+    return;
+  }
+
+  if (profile.stripe_subscription_id) {
+    try {
+      await stripe.subscriptions.cancel(profile.stripe_subscription_id);
+    } catch (err) {
+      // Déjà résilié côté Stripe : rien à faire.
+      if ((err as { code?: string }).code !== "resource_missing") throw err;
+    }
+  }
+  await updateProfile(admin, { userId: profile.id }, {
+    subscription_tier: "gratuit",
+    subscription_status: "refunded",
+    stripe_subscription_id: null,
+    billing_cycle: null,
+    subscription_ends_at: null,
+  });
+}
+
 async function handleEvent(stripe: Stripe, admin: Admin, event: Stripe.Event) {
   switch (event.type) {
     case "checkout.session.completed":
@@ -127,6 +163,8 @@ async function handleEvent(stripe: Stripe, admin: Admin, event: Stripe.Event) {
     case "customer.subscription.updated":
     case "customer.subscription.deleted":
       return syncSubscription(admin, event.data.object);
+    case "charge.refunded":
+      return handleChargeRefunded(stripe, admin, event.data.object);
     case "invoice.paid":
     case "invoice.payment_failed": {
       const subId = idOf(event.data.object.parent?.subscription_details?.subscription);
