@@ -2,13 +2,53 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Sparkles, ShieldCheck, Flame, ChevronRight } from "lucide-react";
+import { Check, Sparkles, ShieldCheck, Flame, ChevronRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { plans, formatPrice } from "@/lib/pricing-plans";
 
+const TIER_BY_PLAN: Record<string, string> = {
+  Essentiel: "essentiel",
+  Premium: "premium",
+  "Super Premium": "super_premium",
+};
+
 export function Pricing() {
+  const router = useRouter();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "forfait4mois">("monthly");
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  // Lance le paiement Stripe ; visiteur non connecté (401) -> inscription,
+  // puis retour sur cette page pour choisir l'offre.
+  const startCheckout = async (planName: string) => {
+    setCheckoutError(null);
+    setLoadingPlan(planName);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tier: TIER_BY_PLAN[planName],
+          cycle: billingCycle === "monthly" ? "monthly" : "4months",
+        }),
+      });
+      if (res.status === 401) {
+        router.push("/tef-irn/login?mode=signup&from=pricing");
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      setCheckoutError(data.error ?? "Impossible de lancer le paiement. Réessayez.");
+    } catch {
+      setCheckoutError("Impossible de lancer le paiement. Réessayez.");
+    }
+    setLoadingPlan(null);
+  };
 
   return (
     <section id="pricing" className="py-20 md:py-28 px-6 bg-indigo-50 dark:bg-indigo-950 relative overflow-hidden">
@@ -50,6 +90,14 @@ export function Pricing() {
              const isForfait = billingCycle === "forfait4mois";
              const displayPrice = isFree ? 0 : isForfait ? plan.price4Months : plan.priceMonthly;
              const monthlyEquivalent = isFree ? 0 : plan.price4Months / 4;
+             const btnClass = `group/btn w-full min-h-12 px-4 py-2.5 rounded-xl font-black text-sm whitespace-normal leading-snug transition-all duration-300 hover:scale-[1.03] active:scale-95 ${plan.highlight ? 'bg-white text-brand-blue hover:bg-slate-100 hover:shadow-xl' : 'bg-brand-blue text-white hover:bg-brand-blue/90 hover:shadow-xl hover:shadow-brand-blue/30'}`;
+             const btnLabel = (
+               <span className="flex items-center justify-center gap-2 text-center">
+                 {loadingPlan === plan.name ? <Loader2 size={16} className="animate-spin" /> : null}
+                 {plan.cta}
+                 <ChevronRight size={16} className="shrink-0 transition-transform duration-300 group-hover/btn:translate-x-1" />
+               </span>
+             );
 
              return (
                <motion.div
@@ -118,16 +166,19 @@ export function Pricing() {
                     </div>
                   </div>
 
-                  <Link href="/tef-irn/login?mode=signup">
-                     <Button
-                       className={`group/btn w-full min-h-12 px-4 py-2.5 rounded-xl font-black text-sm whitespace-normal leading-snug transition-all duration-300 hover:scale-[1.03] active:scale-95 ${plan.highlight ? 'bg-white text-brand-blue hover:bg-slate-100 hover:shadow-xl' : 'bg-brand-blue text-white hover:bg-brand-blue/90 hover:shadow-xl hover:shadow-brand-blue/30'}`}
-                     >
-                        <span className="flex items-center justify-center gap-2 text-center">
-                          {plan.cta}
-                          <ChevronRight size={16} className="shrink-0 transition-transform duration-300 group-hover/btn:translate-x-1" />
-                        </span>
-                     </Button>
-                  </Link>
+                  {isFree ? (
+                    <Link href="/tef-irn/login?mode=signup">
+                      <Button className={btnClass}>{btnLabel}</Button>
+                    </Link>
+                  ) : (
+                    <Button
+                      className={btnClass}
+                      onClick={() => startCheckout(plan.name)}
+                      disabled={loadingPlan !== null}
+                    >
+                      {btnLabel}
+                    </Button>
+                  )}
 
                   {!isFree && plan.guarantee && (
                      <div className={`mt-3 text-center text-[10px] font-bold leading-snug ${plan.highlight ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-400'}`}>
@@ -138,6 +189,12 @@ export function Pricing() {
              );
            })}
         </div>
+
+        {checkoutError && (
+          <p role="alert" className="mt-6 text-center text-sm font-bold text-red-600">
+            {checkoutError}
+          </p>
+        )}
 
         <motion.div
           initial={{ opacity: 0 }}

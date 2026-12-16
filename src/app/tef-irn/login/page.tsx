@@ -121,7 +121,9 @@ function AuthForm() {
         // localStorage (item 6c), sans rien changer au dashboard pour l'instant.
         const next = from?.startsWith("test_gratuit")
           ? `?next=${encodeURIComponent("/tef-irn/dashboard?claim_free_trial=1")}`
-          : "";
+          : from === "pricing"
+            ? `?next=${encodeURIComponent("/tef-irn/pricing")}`
+            : "";
         const { error } = await supabase.auth.signUp({
           email,
           password,
@@ -137,7 +139,7 @@ function AuthForm() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         captureEvent("login_success");
-        router.refresh(); router.push("/tef-irn/dashboard");
+        router.refresh(); router.push(searchParams.get("from") === "pricing" ? "/tef-irn/pricing" : "/tef-irn/dashboard");
       }
     } catch (error) {
       setFormMessage({ type: "error", text: getAuthErrorMessage(error) });
