@@ -53,6 +53,7 @@ Remboursement sous 14 jours : sans condition pour Essentiel ; pour Premium, si m
 CPF : pas encore éligible. LlamaKusi est en cours de certification Qualiopi ; l'éligibilité CPF n'est pas effective à ce jour.
 
 - **[Page Tarifs](https://llamakusi.com/tef-irn/pricing)** : prix à jour et conditions, la référence en cas de doute
+- **[Tarifs en Markdown](https://llamakusi.com/pricing.md)** : version lisible par les agents IA, générée depuis les mêmes données que la page Tarifs
 
 ## Plan du site
 

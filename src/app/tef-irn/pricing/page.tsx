@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     "Découvrez nos formules d'abonnement pour préparer le TEF IRN : accès aux exercices illimités, coach IA, simulateurs d'examen. Comparez nos offres et choisissez la vôtre.",
   alternates: {
     canonical: "/tef-irn/pricing",
+    types: { "text/markdown": "/pricing.md" },
   },
   openGraph: {
     title: "Tarifs et abonnements | LlamaKusi",
