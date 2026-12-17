@@ -64,9 +64,11 @@ async function syncSubscription(admin: Admin, sub: Stripe.Subscription) {
     userId ? { userId } : { customerId },
     {
       subscription_tier: plan.tier,
-      // "canceling" = résiliation programmée : accès conservé jusqu'à la fin de période.
+      // "canceling" = résiliation programmée (cancel_at_period_end ou cancel_at, selon la version d'API) : accès conservé jusqu'à la fin de période.
       subscription_status:
-        sub.cancel_at_period_end && sub.status === "active" ? "canceling" : sub.status,
+        (sub.cancel_at_period_end || sub.cancel_at != null) && sub.status === "active"
+          ? "canceling"
+          : sub.status,
       stripe_customer_id: customerId,
       stripe_subscription_id: sub.id,
       billing_cycle: "monthly",
