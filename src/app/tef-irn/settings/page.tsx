@@ -28,6 +28,7 @@ function SettingsContent() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const router = useRouter();
@@ -97,6 +98,11 @@ function SettingsContent() {
     router.push("/tef-irn/login");
   };
 
+  const showError = (msg: string) => {
+    setErrorMessage(msg);
+    setTimeout(() => setErrorMessage(""), 6000);
+  };
+
   const showToast = (msg: string) => {
     setMessage(msg);
     setTimeout(() => setMessage(""), 3000);
@@ -116,7 +122,7 @@ function SettingsContent() {
         learning_mode: profile.learning_mode,
       }).eq('id', user.id);
 
-      if (error) alert(error.message);
+      if (error) showError(error.message);
       else {
         showToast("Profil mis à jour !");
         await refreshLearningMode();
@@ -131,7 +137,7 @@ function SettingsContent() {
     setPreferences(newPrefs);
 
     const { error } = await supabase.from('user_preferences').update(updates).eq('user_id', preferences.user_id);
-    if (error) alert(error.message);
+    if (error) showError(error.message);
   };
 
   // Retour de paiement : le webhook peut arriver quelques secondes après la redirection.
@@ -164,7 +170,7 @@ function SettingsContent() {
       if (error) throw new Error(error);
       window.location.href = url;
     } catch (err: any) {
-      alert(err.message);
+      showError(err.message);
     } finally {
       setSaving(false);
     }
@@ -216,6 +222,12 @@ function SettingsContent() {
           {currentTier !== "gratuit"
             ? `Paiement confirmé : votre offre ${TIER_LABELS[normalizeTier(currentTier)]} est active.`
             : "Paiement reçu : votre offre s'active, cela prend quelques secondes."}
+        </div>
+      )}
+
+      {errorMessage && (
+        <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700">
+          {errorMessage}
         </div>
       )}
 
@@ -286,7 +298,7 @@ function SettingsContent() {
                 <div className="pt-4 mt-4 border-t border-zinc-100">
                   <Button
                     variant="ghost"
-                    className="w-full justify-start gap-4 h-14 rounded-3xl text-red-500 font-bold"
+                    className="w-full justify-start gap-4 h-14 rounded-3xl text-red-600 font-bold"
                     onClick={handleSignOut}
                   >
                     <LogOut size={20} /> Déconnexion
@@ -313,6 +325,7 @@ function SettingsContent() {
                   updateProfile={updateProfile}
                   saving={saving}
                   message={message}
+                  showError={showError}
                 />
               )}
               {activeSection === "subscription" && (
@@ -332,6 +345,7 @@ function SettingsContent() {
                 <SecuritySection
                   supabase={supabase}
                   showToast={showToast}
+                  showError={showError}
                 />
               )}
             </motion.div>
@@ -353,7 +367,7 @@ export default function SettingsPage() {
 
 // --- SUB-COMPONENTS ---
 
-function ProfileSection({ profile, setProfile, updateProfile, saving, message }: any) {
+function ProfileSection({ profile, setProfile, updateProfile, saving, message, showError }: any) {
   const [uploading, setUploading] = useState(false);
   const supabase = createClient();
 
@@ -383,7 +397,7 @@ function ProfileSection({ profile, setProfile, updateProfile, saving, message }:
 
       setProfile({ ...profile, avatar_url: publicUrl });
     } catch (error: any) {
-      alert(error.message);
+      showError(error.message);
     } finally {
       setUploading(false);
     }
@@ -586,7 +600,7 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
         <div className="absolute top-0 right-0 p-12 opacity-10 pointer-events-none">
           <Sparkles size={160} className="text-indigo-600" />
         </div>
-        <CardHeader className="p-10 md:p-14">
+        <CardHeader className="p-8 md:p-12">
           <div className="flex justify-between items-start">
             <div>
               <Badge className={cn(
@@ -604,7 +618,7 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
             </div>
           </div>
         </CardHeader>
-        <CardContent className="p-10 md:p-14 pt-0">
+        <CardContent className="p-8 md:p-12 pt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
             {features.map((f, i) => (
               <div key={i} className="flex items-center gap-4 font-bold text-zinc-900 text-lg">
@@ -616,7 +630,7 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
             ))}
           </div>
         </CardContent>
-        <CardFooter className="bg-white/80 backdrop-blur-md border-t border-indigo-100 p-10 md:p-12 flex flex-col md:flex-row justify-between items-center gap-10">
+        <CardFooter className="bg-white/80 backdrop-blur-md border-t border-indigo-100 p-8 md:p-12 flex flex-col md:flex-row justify-between items-center gap-10">
           <div className="text-center md:text-left">
             <div className="flex items-center gap-3 justify-center md:justify-start">
               <div className={cn("h-3 w-3 rounded-full", isGratuit ? "bg-zinc-300" : "bg-emerald-500 animate-pulse")} />
@@ -817,7 +831,7 @@ function NotificationsSection({ preferences, updatePreferences }: any) {
         <div className="pt-8 border-t border-zinc-100 flex justify-end">
           <Button
             variant="ghost"
-            className="text-red-500 font-black hover:bg-red-50 rounded-2xl h-14 px-8 text-lg"
+            className="text-red-600 font-bold hover:bg-red-50 rounded-2xl h-11 px-6 text-sm"
             onClick={() => updatePreferences({
               email_marketing: false, email_reminders: false, email_new_courses: false,
               email_results: false, email_promotions: false
@@ -831,7 +845,7 @@ function NotificationsSection({ preferences, updatePreferences }: any) {
   );
 }
 
-function SecuritySection({ supabase, showToast }: any) {
+function SecuritySection({ supabase, showToast, showError }: any) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -841,12 +855,12 @@ function SecuritySection({ supabase, showToast }: any) {
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      alert("Les mots de passe ne correspondent pas.");
+      showError("Les mots de passe ne correspondent pas.");
       return;
     }
     setSaving(true);
     const { error } = await supabase.auth.updateUser({ password: newPassword });
-    if (error) alert(error.message);
+    if (error) showError(error.message);
     else {
       showToast("Mot de passe mis à jour !");
       setNewPassword("");
@@ -857,7 +871,7 @@ function SecuritySection({ supabase, showToast }: any) {
 
   const handleSignOutAll = async () => {
     const { error } = await supabase.auth.signOut({ scope: 'others' });
-    if (error) alert(error.message);
+    if (error) showError(error.message);
     else showToast("Toutes les autres sessions ont été déconnectées.");
   };
 
@@ -868,7 +882,7 @@ function SecuritySection({ supabase, showToast }: any) {
       const data = await res.json();
 
       if (!res.ok) {
-        alert(data.error || "La suppression a échoué. Réessayez ou contactez le support.");
+        showError(data.error || "La suppression a échoué. Réessayez ou contactez le support.");
         setDeleteLoading(false);
         setDeleteConfirmOpen(false);
         return;
@@ -878,7 +892,7 @@ function SecuritySection({ supabase, showToast }: any) {
       window.location.assign('/');
     } catch (err) {
       console.error("Erreur lors de la suppression du compte:", err);
-      alert("La suppression a échoué. Réessayez ou contactez le support.");
+      showError("La suppression a échoué. Réessayez ou contactez le support.");
       setDeleteLoading(false);
       setDeleteConfirmOpen(false);
     }
@@ -942,7 +956,7 @@ function SecuritySection({ supabase, showToast }: any) {
         <CardContent className="p-8 md:p-12 pt-0">
           <div className="flex flex-col md:flex-row justify-between items-center gap-8 bg-zinc-50 p-10 rounded-3xl border border-zinc-100">
             <div className="flex items-center gap-6">
-              <div className="h-16 w-16 bg-white text-emerald-600 rounded-3xl flex items-center justify-center shadow-xl shadow-zinc-100">
+              <div className="h-16 w-16 bg-white text-emerald-600 rounded-3xl flex items-center justify-center shadow-sm">
                 <Smartphone size={32} />
               </div>
               <div>
@@ -955,7 +969,7 @@ function SecuritySection({ supabase, showToast }: any) {
             </div>
             <Button
               variant="outline"
-              className="rounded-3xl font-black border-red-100 text-red-500 hover:bg-red-50 h-14 px-8 text-lg"
+              className="rounded-2xl font-bold border-red-200 text-red-600 hover:bg-red-50 h-11 px-6 text-sm"
               onClick={handleSignOutAll}
             >
               Déconnecter les autres sessions
@@ -983,16 +997,14 @@ function SecuritySection({ supabase, showToast }: any) {
               </div>
               <p className="font-medium text-base text-zinc-500">La 2FA n&apos;est pas encore activée sur votre compte.</p>
             </div>
-            <Button variant="ghost" className="font-black text-indigo-400 bg-white shadow-xl shadow-zinc-100 rounded-3xl h-14 px-8 text-lg cursor-not-allowed" disabled>
-              Arrive très bientôt
-            </Button>
+            <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-bold text-zinc-600">Bientôt disponible</span>
           </div>
         </CardContent>
       </Card>
 
       {/* Danger Zone */}
-      <Card className="rounded-3xl border-red-100 bg-red-50/10 overflow-hidden mt-16">
-        <CardHeader className="p-10 md:p-14">
+      <Card className="rounded-3xl border-red-100 bg-red-50/10 overflow-hidden">
+        <CardHeader className="p-8 md:p-12">
           <div className="flex items-center gap-4 mb-4">
             <div className="h-12 w-12 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center shadow-sm">
               <AlertTriangle size={24} />
@@ -1001,7 +1013,7 @@ function SecuritySection({ supabase, showToast }: any) {
           </div>
           <CardDescription className="text-red-700 font-medium text-base leading-relaxed">Attention, ces actions sont définitives et entraîneront la perte de toute votre progression.</CardDescription>
         </CardHeader>
-        <CardFooter className="p-10 md:p-14 pt-0">
+        <CardFooter className="p-8 md:p-12 pt-0">
           <Button
             variant="ghost"
             className="bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 font-bold h-12 px-8 rounded-2xl w-full md:w-auto text-sm transition-all"
