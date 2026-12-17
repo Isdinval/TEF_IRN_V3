@@ -596,7 +596,7 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start lg:items-stretch">
       <Card className="gap-0 py-0 border-indigo-100 bg-indigo-50/20 overflow-hidden relative rounded-3xl border-2 shadow-sm">
         <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none">
           <Sparkles size={110} className="text-indigo-600" />
@@ -673,7 +673,9 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
         </CardFooter>
       </Card>
 
-      <TransactionHistory />
+      <div className="relative lg:min-h-[24rem]">
+        <TransactionHistory />
+      </div>
     </div>
   );
 }
@@ -703,7 +705,7 @@ function TransactionHistory() {
   }, []);
 
   return (
-    <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm bg-white">
+    <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm bg-white lg:absolute lg:inset-0">
       <CardHeader className="p-5 md:p-6 pb-3">
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="text-lg font-black uppercase tracking-tight">Historique des transactions</CardTitle>
@@ -715,7 +717,7 @@ function TransactionHistory() {
         </div>
         <CardDescription className="font-medium text-sm md:text-base text-zinc-500 mt-1">Téléchargez vos justificatifs de paiement.</CardDescription>
       </CardHeader>
-      <CardContent className="p-5 md:p-6 pt-0">
+      <CardContent className="flex min-h-0 flex-1 flex-col p-5 md:p-6 pt-0">
         {failed ? (
           <div className="rounded-2xl border-2 border-red-200 bg-red-50/50 p-4 text-sm font-bold text-red-700">
             Historique indisponible pour le moment. Rechargez la page pour réessayer.
@@ -730,11 +732,11 @@ function TransactionHistory() {
             <p className="text-sm md:text-base font-medium">Aucun paiement pour le moment. Vos factures apparaîtront ici.</p>
           </div>
         ) : (
-          <div>
+          <div className="flex min-h-0 flex-1 flex-col">
             <div className={`${HISTORY_COLS} hidden px-3 pb-2 text-xs font-black uppercase tracking-widest text-zinc-500 md:grid`}>
               <span>Désignation</span><span>Date</span><span>Type</span><span>Statut</span><span className="text-right">Montant</span><span className="sr-only">Facture</span>
             </div>
-            <ul className="max-h-[62vh] space-y-2 overflow-y-auto pr-1">
+            <ul className="max-h-[62vh] space-y-2 overflow-y-auto pr-1 lg:max-h-none lg:min-h-0 lg:flex-1">
               {invoices.map((inv) => {
                 const st = INVOICE_STATUS[inv.status] ?? { label: inv.status, cls: "bg-zinc-100 text-zinc-600" };
                 const link = inv.pdf || inv.url;
@@ -938,7 +940,7 @@ function SecuritySection({ supabase, showToast, showError }: any) {
                 required
               />
             </div>
-            <Button disabled={saving} className="bg-indigo-600 hover:bg-indigo-700 text-white font-black uppercase tracking-widest text-sm h-12 px-8 rounded-2xl shadow-lg shadow-indigo-200 transition-all">
+            <Button disabled={saving} className="bg-indigo-600 hover:bg-indigo-700 text-white font-black uppercase tracking-widest text-sm h-auto min-h-12 w-full py-2 px-4 rounded-2xl shadow-lg shadow-indigo-200 transition-all whitespace-normal text-center">
               {saving ? <Loader2 className="animate-spin mr-2" /> : "Mettre à jour mon mot de passe"}
             </Button>
           </form>
