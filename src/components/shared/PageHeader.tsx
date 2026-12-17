@@ -19,20 +19,22 @@ interface PageHeaderProps {
   children?: ReactNode;
   /** Élément à droite sur desktop, en dessous sur mobile (ex. badge « Session vocale »). */
   aside?: ReactNode;
+  /** Variante resserrée pour les pages qui doivent tenir sur un écran (ex. Paramètres). */
+  compact?: boolean;
 }
 
-export function PageHeader({ badge, title, highlight, description, children, aside }: PageHeaderProps) {
+export function PageHeader({ badge, title, highlight, description, children, aside, compact }: PageHeaderProps) {
   return (
-    <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+    <header className={`flex flex-col md:flex-row md:items-end md:justify-between ${compact ? "gap-3" : "gap-6"}`}>
       <div>
-        <Badge className="mb-4 rounded-full border-none bg-indigo-600 px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-lg shadow-indigo-100">
+        <Badge className={`${compact ? "mb-2" : "mb-4"} rounded-full border-none bg-indigo-600 px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-lg shadow-indigo-100`}>
           {badge}
         </Badge>
-        <h1 className="mb-4 text-4xl font-black uppercase tracking-tighter text-zinc-900 md:text-5xl">
+        <h1 className={`font-black uppercase tracking-tighter text-zinc-900 ${compact ? "mb-1 text-3xl md:text-4xl" : "mb-4 text-4xl md:text-5xl"}`}>
           {title}{highlight && <> <span className="text-indigo-600">{highlight}</span></>}
         </h1>
         {description && (
-          <p className="max-w-2xl text-base font-medium leading-relaxed text-zinc-500 md:text-lg">{description}</p>
+          <p className={`max-w-2xl font-medium leading-relaxed text-zinc-500 ${compact ? "text-sm md:text-base" : "text-base md:text-lg"}`}>{description}</p>
         )}
         {children}
       </div>

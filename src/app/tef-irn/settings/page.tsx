@@ -186,8 +186,8 @@ function SettingsContent() {
   ];
 
   return (
-    <div className="min-h-screen bg-zinc-50/50 pb-20">
-    <div className="mx-auto max-w-6xl p-4 md:p-8 space-y-6 selection:bg-indigo-100">
+    <div className="min-h-screen bg-zinc-50/50 pb-6">
+    <div className="mx-auto max-w-6xl p-4 md:px-8 md:py-5 space-y-4 selection:bg-indigo-100">
       {/* Breadcrumb Section */}
       <nav className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-zinc-500">
         <Link href="/tef-irn/dashboard" className="hover:text-indigo-600 transition-colors flex items-center gap-1">
@@ -202,6 +202,7 @@ function SettingsContent() {
       </nav>
 
       <PageHeader
+        compact
         badge={sidebarItems.find(i => i.id === activeSection)?.label ?? "Paramètres"}
         title="Paramètres"
         description="Gérez votre compte et vos préférences d'apprentissage."
@@ -231,7 +232,7 @@ function SettingsContent() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-[14rem_minmax(0,1fr)] gap-6 md:gap-8 relative">
+      <div className="grid grid-cols-1 md:grid-cols-[14rem_minmax(0,1fr)] gap-6 relative">
         {/* Sidebar Desktop */}
         <aside className="hidden md:block space-y-1 sticky top-10 h-fit">
           {sidebarItems.map((item) => (
@@ -405,141 +406,141 @@ function ProfileSection({ profile, setProfile, updateProfile, saving, message, s
 
   return (
     <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm overflow-hidden bg-white">
-      <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
+      <CardHeader className="p-5 md:p-6 pb-3">
         <CardTitle className="text-lg font-black uppercase tracking-tight">Informations Personnelles</CardTitle>
         <CardDescription className="font-medium text-sm md:text-base text-zinc-500 mt-1">Mettez à jour vos informations publiques et vos objectifs d&apos;apprentissage.</CardDescription>
       </CardHeader>
-      <CardContent className="p-6 md:p-8 pt-0 space-y-6">
-        <div className="flex flex-col md:flex-row gap-6 items-center md:items-start">
-          <div className="relative group">
-            <div className="h-24 w-24 rounded-2xl bg-indigo-50 flex items-center justify-center overflow-hidden border-4 border-white shadow-xl transition-transform duration-500 group-">
-              {profile?.avatar_url ? (
-                <img src={profile.avatar_url} alt="Avatar" className="h-full w-full object-cover" />
-              ) : (
-                <User size={40} className="text-indigo-200" />
-              )}
-              {uploading && (
-                <div className="absolute inset-0 bg-zinc-900/60 backdrop-blur-sm flex items-center justify-center text-white">
-                  <Loader2 className="animate-spin" />
-                </div>
-              )}
+      <CardContent className="p-5 md:p-6 pt-0">
+        <div className="grid gap-6 md:grid-cols-[11rem_minmax(0,1fr)]">
+          <div className="flex flex-col items-center gap-2 text-center">
+            <div className="relative group">
+              <div className="h-28 w-28 rounded-2xl bg-indigo-50 flex items-center justify-center overflow-hidden border-4 border-white shadow-lg">
+                {profile?.avatar_url ? (
+                  <img src={profile.avatar_url} alt="Avatar" className="h-full w-full object-cover" />
+                ) : (
+                  <User size={40} className="text-indigo-200" />
+                )}
+                {uploading && (
+                  <div className="absolute inset-0 bg-zinc-900/60 backdrop-blur-sm flex items-center justify-center text-white">
+                    <Loader2 className="animate-spin" />
+                  </div>
+                )}
+              </div>
+              <label className="absolute -bottom-2 -right-2 h-10 w-10 bg-indigo-600 text-white rounded-2xl flex items-center justify-center cursor-pointer hover:bg-indigo-700 transition-all shadow-lg group-hover:scale-110 duration-300">
+                <Camera size={18} />
+                <input type="file" className="hidden" accept="image/*" onChange={handleAvatarUpload} disabled={uploading} />
+              </label>
             </div>
-            <label className="absolute -bottom-2 -right-2 h-10 w-10 bg-indigo-600 text-white rounded-2xl flex items-center justify-center cursor-pointer hover:bg-indigo-700 transition-all shadow-xl group-hover:scale-110 duration-300">
-              <Camera size={20} />
-              <input type="file" className="hidden" accept="image/*" onChange={handleAvatarUpload} disabled={uploading} />
-            </label>
-          </div>
-          <div className="flex-1 space-y-1 text-center md:text-left pt-1">
-            <h3 className="text-lg font-black text-zinc-900">{profile?.full_name || "Utilisateur"}</h3>
-            <p className="text-zinc-500 font-bold text-base">{profile?.email}</p>
-            <div className="flex flex-wrap gap-2 justify-center md:justify-start mt-2">
+            <h3 className="mt-2 text-lg font-black text-zinc-900">{profile?.full_name || "Utilisateur"}</h3>
+            <p className="max-w-full break-all text-sm font-bold text-zinc-500">{profile?.email}</p>
+            <div className="flex flex-wrap gap-2 justify-center">
               <Badge className={cn(
-                "border-none px-4 py-1.5 font-black uppercase tracking-widest text-xs rounded-full",
+                "border-none px-3 py-1 font-black uppercase tracking-widest text-xs rounded-full",
                 profile?.subscription_tier && profile.subscription_tier !== 'gratuit' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'bg-zinc-100 text-zinc-500'
               )}>
                 {TIER_LABELS[normalizeTier(profile?.subscription_tier)]}
               </Badge>
               {profile?.current_level && (
-                <Badge className="bg-emerald-50 text-emerald-700 border-none px-4 py-1.5 font-black uppercase tracking-widest text-xs rounded-full">
+                <Badge className="bg-emerald-50 text-emerald-700 border-none px-3 py-1 font-black uppercase tracking-widest text-xs rounded-full">
                   Niveau {profile.current_level}
                 </Badge>
               )}
             </div>
           </div>
-        </div>
 
-        <form onSubmit={updateProfile} className="space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name" className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Nom complet</Label>
-              <Input
-                id="name"
-                className="h-11 rounded-2xl border-zinc-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all font-medium text-base px-4"
-                value={profile?.full_name || ""}
-                onChange={e => setProfile((p: any) => p ? {...p, full_name: e.target.value} : null)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="username" className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Nom d&apos;utilisateur</Label>
-              <div className="relative">
-                <span className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-lg">@</span>
+          <form onSubmit={updateProfile} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+              <div className="space-y-2">
+                <Label htmlFor="name" className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Nom complet</Label>
                 <Input
-                  id="username"
-                  className="h-11 rounded-2xl border-zinc-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all font-medium text-base pl-12 pr-4"
-                  value={profile?.username || ""}
-                  placeholder="nomutilisateur"
-                  onChange={e => setProfile((p: any) => p ? {...p, username: e.target.value} : null)}
+                  id="name"
+                  className="h-11 rounded-2xl border-zinc-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all font-medium text-base px-4"
+                  value={profile?.full_name || ""}
+                  onChange={e => setProfile((p: any) => p ? {...p, full_name: e.target.value} : null)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="username" className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Nom d&apos;utilisateur</Label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-base">@</span>
+                  <Input
+                    id="username"
+                    className="h-11 rounded-2xl border-zinc-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all font-medium text-base pl-10 pr-4"
+                    value={profile?.username || ""}
+                    placeholder="nomutilisateur"
+                    onChange={e => setProfile((p: any) => p ? {...p, username: e.target.value} : null)}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="level" className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Niveau actuel de français</Label>
+                <Select
+                  value={profile?.current_level || ""}
+                  onValueChange={(val: any) => setProfile((p: any) => p ? {...p, current_level: val} : null)}
+                >
+                  <SelectTrigger className="h-11 w-full rounded-2xl border-zinc-200 font-medium text-base px-4 focus:ring-4 focus:ring-indigo-50">
+                    <SelectValue placeholder="Votre niveau actuel" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white border rounded-3xl shadow-xl z-50 p-2">
+                    {['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(lvl => (
+                      <SelectItem key={lvl} value={lvl} className="font-bold rounded-2xl h-11">{lvl}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="goal" className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Objectif TEF IRN</Label>
+                <Select
+                  value={profile?.goal_level || ""}
+                  onValueChange={(val: any) => setProfile((p: any) => p ? {...p, goal_level: val} : null)}
+                >
+                  <SelectTrigger className="h-11 w-full rounded-2xl border-zinc-200 font-medium text-base px-4 focus:ring-4 focus:ring-indigo-50">
+                    <SelectValue placeholder="Choisir un objectif" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white border rounded-3xl shadow-xl z-50 p-2">
+                    <SelectItem value="A2" className="font-bold rounded-2xl h-11">Carte de séjour (A2)</SelectItem>
+                    <SelectItem value="B1" className="font-bold rounded-2xl h-11">Carte de résident (B1)</SelectItem>
+                    <SelectItem value="B2" className="font-bold rounded-2xl h-11">Nationalité française (B2)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 p-4 border border-zinc-200 rounded-2xl md:col-span-2">
+                <div className="space-y-1">
+                  <p className="text-xs font-black uppercase tracking-widest text-zinc-500">Mode d&apos;apprentissage</p>
+                  <p className="font-black text-base text-zinc-900">
+                    {profile?.learning_mode === "academique" ? "Parcours guidé" : "Entraînement libre"}
+                  </p>
+                  <p className="text-sm text-zinc-500 font-medium leading-snug">
+                    {profile?.learning_mode === "academique"
+                      ? "Vos leçons se débloquent dans l'ordre, une à la fois."
+                      : "Vous choisissez vous-même vos leçons, exercices et examens blancs."}
+                  </p>
+                </div>
+                <Switch
+                  checked={profile?.learning_mode === "academique"}
+                  onCheckedChange={(val) => setProfile((p: any) => p ? { ...p, learning_mode: val ? "academique" : "libre" } : null)}
+                  className="shrink-0"
                 />
               </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="level" className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Niveau actuel de français</Label>
-              <Select
-                value={profile?.current_level || ""}
-                onValueChange={(val: any) => setProfile((p: any) => p ? {...p, current_level: val} : null)}
-              >
-                <SelectTrigger className="h-11 rounded-2xl border-zinc-200 font-medium text-base px-4 focus:ring-4 focus:ring-indigo-50">
-                  <SelectValue placeholder="Votre niveau actuel" />
-                </SelectTrigger>
-                <SelectContent className="bg-white border rounded-3xl shadow-xl z-50 p-2">
-                  {['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(lvl => (
-                    <SelectItem key={lvl} value={lvl} className="font-bold rounded-2xl h-12">{lvl}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="goal" className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Objectif TEF IRN</Label>
-              <Select
-                value={profile?.goal_level || ""}
-                onValueChange={(val: any) => setProfile((p: any) => p ? {...p, goal_level: val} : null)}
-              >
-                <SelectTrigger className="h-11 rounded-2xl border-zinc-200 font-medium text-base px-4 focus:ring-4 focus:ring-indigo-50">
-                  <SelectValue placeholder="Choisir un objectif" />
-                </SelectTrigger>
-                <SelectContent className="bg-white border rounded-3xl shadow-xl z-50 p-2">
-                  <SelectItem value="A2" className="font-bold rounded-2xl h-12">Carte de séjour (A2)</SelectItem>
-                  <SelectItem value="B1" className="font-bold rounded-2xl h-12">Carte de résident (B1)</SelectItem>
-                  <SelectItem value="B2" className="font-bold rounded-2xl h-12">Nationalité française (B2)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
 
-            <div className="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl md:col-span-2">
-              <div className="space-y-1 pr-6">
-                <p className="text-xs font-black uppercase tracking-widest text-zinc-500">Mode d'apprentissage</p>
-                <p className="font-black text-base text-zinc-900">
-                  {profile?.learning_mode === "academique" ? "Parcours guidé" : "Entraînement libre"}
-                </p>
-                <p className="text-sm text-zinc-500 font-medium leading-snug">
-                  {profile?.learning_mode === "academique"
-                    ? "Vos leçons se débloquent dans l'ordre, une à la fois."
-                    : "Vous choisissez vous-même vos leçons, exercices et examens blancs."}
-                </p>
+            <div className="flex items-center justify-between">
+              <div className="text-sm text-emerald-600 font-black flex items-center gap-2">
+                <AnimatePresence>
+                  {message && (
+                    <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }}>
+                      <CheckCircle size={20} className="inline mr-2" /> {message}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-              <Switch
-                checked={profile?.learning_mode === "academique"}
-                onCheckedChange={(val) => setProfile((p: any) => p ? { ...p, learning_mode: val ? "academique" : "libre" } : null)}
-                className="shrink-0"
-              />
+              <Button type="submit" disabled={saving} className="bg-indigo-600 hover:bg-indigo-700 text-white font-black uppercase tracking-widest text-sm h-11 px-8 rounded-2xl shadow-lg shadow-indigo-200 transition-all active:scale-[0.97]">
+                {saving ? <Loader2 className="animate-spin mr-2" /> : "Sauvegarder"}
+              </Button>
             </div>
-          </div>
-
-          <div className="flex items-center justify-between pt-1">
-            <div className="text-sm text-emerald-600 font-black flex items-center gap-2">
-              <AnimatePresence>
-                {message && (
-                  <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }}>
-                    <CheckCircle size={20} className="inline mr-2" /> {message}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-            <Button type="submit" disabled={saving} className="bg-indigo-600 hover:bg-indigo-700 text-white font-black uppercase tracking-widest text-sm h-12 px-8 rounded-2xl shadow-lg shadow-indigo-200 transition-all active:scale-[0.97]">
-              {saving ? <Loader2 className="animate-spin mr-2" /> : "Sauvegarder"}
-            </Button>
-          </div>
-        </form>
+          </form>
+        </div>
       </CardContent>
     </Card>
   );
@@ -595,12 +596,12 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start">
       <Card className="gap-0 py-0 border-indigo-100 bg-indigo-50/20 overflow-hidden relative rounded-3xl border-2 shadow-sm">
         <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none">
           <Sparkles size={110} className="text-indigo-600" />
         </div>
-        <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
+        <CardHeader className="p-5 md:p-6 pb-3">
           <div className="flex justify-between items-start">
             <div>
               <Badge className={cn(
@@ -609,7 +610,7 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
               )}>
                 {TIER_LABELS[tier]}
               </Badge>
-              <CardTitle className="text-2xl md:text-3xl font-black uppercase tracking-tight text-zinc-900 leading-tight">
+              <CardTitle className="text-xl md:text-2xl font-black uppercase tracking-tight text-zinc-900 leading-tight">
                 {copy.title}
               </CardTitle>
               <CardDescription className="text-indigo-900/60 font-medium mt-2 text-base leading-relaxed max-w-xl">
@@ -618,8 +619,8 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
             </div>
           </div>
         </CardHeader>
-        <CardContent className="p-6 md:p-8 pt-0">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <CardContent className="p-5 md:p-6 pt-0">
+          <div className="grid grid-cols-1 gap-2">
             {features.map((f, i) => (
               <div key={i} className="flex items-center gap-3 font-bold text-zinc-900 text-base">
                 <div className="h-7 w-7 bg-indigo-600 text-white rounded-full flex items-center justify-center shrink-0 shadow-lg shadow-indigo-100">
@@ -630,9 +631,9 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
             ))}
           </div>
         </CardContent>
-        <CardFooter className="bg-white/80 backdrop-blur-md border-t border-indigo-100 p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="text-center md:text-left">
-            <div className="flex items-center gap-3 justify-center md:justify-start">
+        <CardFooter className="bg-white/80 backdrop-blur-md border-t border-indigo-100 p-5 md:p-6 flex flex-col gap-3">
+          <div>
+            <div className="flex items-center gap-3">
               <div className={cn("h-3 w-3 rounded-full", isGratuit ? "bg-zinc-300" : "bg-emerald-500 animate-pulse")} />
               <p className="text-base font-black text-zinc-900 uppercase tracking-widest">
                 {isGratuit ? "Palier : Gratuit" : <>Statut: <span className="text-emerald-600">ACTIF</span></>}
@@ -642,7 +643,7 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
               <p className="mt-2 text-sm font-bold text-zinc-600">{billingInfo}</p>
             )}
           </div>
-          <div className="flex flex-wrap gap-3 justify-center w-full md:w-auto">
+          <div className="flex flex-wrap gap-3 items-center">
             {!isGratuit && (
               <Button
                 variant="outline"
@@ -655,7 +656,7 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
               </Button>
             )}
             {!isGratuit && (
-              <p className="w-full text-center md:text-right text-sm font-medium text-zinc-500">
+              <p className="w-full text-sm font-medium text-zinc-500">
                 Vous serez redirigé vers Stripe. Pour revenir ici, cliquez sur le nom LlamaKusi en haut à gauche.
               </p>
             )}
@@ -701,7 +702,7 @@ function TransactionHistory() {
 
   return (
     <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm bg-white">
-      <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
+      <CardHeader className="p-5 md:p-6 pb-3">
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="text-lg font-black uppercase tracking-tight">Historique des transactions</CardTitle>
           {invoices && invoices.length > 0 && (
@@ -710,46 +711,43 @@ function TransactionHistory() {
             </span>
           )}
         </div>
-        <CardDescription className="font-medium text-sm md:text-base text-zinc-500 mt-1">Consultez et téléchargez vos justificatifs de paiement.</CardDescription>
+        <CardDescription className="font-medium text-sm md:text-base text-zinc-500 mt-1">Téléchargez vos justificatifs de paiement.</CardDescription>
       </CardHeader>
-      <CardContent className="p-6 md:p-8 pt-0">
+      <CardContent className="p-5 md:p-6 pt-0">
         {failed ? (
-          <div className="rounded-3xl border-2 border-red-200 bg-red-50/50 p-6 text-sm font-bold text-red-700">
+          <div className="rounded-2xl border-2 border-red-200 bg-red-50/50 p-4 text-sm font-bold text-red-700">
             Historique indisponible pour le moment. Rechargez la page pour réessayer.
           </div>
         ) : invoices === null ? (
-          <div className="flex justify-center py-20"><Loader2 className="animate-spin text-zinc-300" size={32} /></div>
+          <div className="flex justify-center py-10"><Loader2 className="animate-spin text-zinc-300" size={32} /></div>
         ) : invoices.length === 0 ? (
-          <div className="flex flex-col items-center rounded-3xl border border-dashed border-zinc-200 py-16 text-zinc-500">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-              <Receipt size={28} />
+          <div className="flex flex-col items-center rounded-2xl border border-dashed border-zinc-200 py-10 text-zinc-500">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+              <Receipt size={22} />
             </div>
             <p className="text-sm md:text-base font-medium">Aucun paiement pour le moment. Vos factures apparaîtront ici.</p>
           </div>
         ) : (
-          <ul className="space-y-2">
+          <ul className="max-h-96 space-y-2 overflow-y-auto pr-1">
             {invoices.map((inv) => {
               const st = INVOICE_STATUS[inv.status] ?? { label: inv.status, cls: "bg-zinc-100 text-zinc-600" };
               const link = inv.pdf || inv.url;
               return (
                 <li
                   key={inv.id}
-                  className="flex flex-wrap items-center gap-4 rounded-2xl border border-zinc-100 bg-white p-4 transition-colors hover:border-indigo-200 hover:bg-indigo-50/40"
+                  className="flex items-center gap-3 rounded-2xl border border-zinc-100 bg-white p-3 transition-colors hover:border-indigo-200 hover:bg-indigo-50/40"
                 >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-                    <Receipt size={22} />
-                  </div>
-                  <div className="min-w-0 flex-1 basis-48">
-                    <p className="font-bold text-zinc-900">{inv.label}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-bold text-zinc-900">{inv.label}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       <span className="text-sm font-medium text-zinc-500">
-                        {new Date(inv.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+                        {new Date(inv.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}
                       </span>
                       <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-bold text-zinc-600">{inv.kind}</span>
                       <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", st.cls)}>{st.label}</span>
                     </div>
                   </div>
-                  <span className="text-xl font-black text-zinc-900">
+                  <span className="font-black text-zinc-900">
                     {(inv.amount / 100).toLocaleString("fr-FR", { style: "currency", currency: inv.currency.toUpperCase() })}
                   </span>
                   {link && (
@@ -757,9 +755,10 @@ function TransactionHistory() {
                       href={link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-11 items-center rounded-2xl border border-indigo-200 px-4 text-sm font-bold text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
+                      aria-label="Télécharger la facture"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-indigo-200 text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
                     >
-                      <Download size={18} className="mr-2" /> Facture
+                      <Download size={18} />
                     </a>
                   )}
                 </li>
@@ -787,12 +786,12 @@ function NotificationsSection({ preferences, updatePreferences }: any) {
 
   return (
     <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm overflow-hidden bg-white">
-      <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
+      <CardHeader className="p-5 md:p-6 pb-3">
         <CardTitle className="text-lg font-black uppercase tracking-tight">Préférences de Notification</CardTitle>
         <CardDescription className="font-medium text-sm md:text-base text-zinc-500 mt-1">Personnalisez votre expérience pour rester concentré sur vos objectifs.</CardDescription>
       </CardHeader>
-      <CardContent className="p-6 md:p-8 pt-0 space-y-6">
-        <div className="space-y-4">
+      <CardContent className="p-5 md:p-6 pt-0 space-y-4">
+        <div className="space-y-3">
           <div className="flex flex-col md:flex-row items-center justify-between p-4 bg-zinc-50 rounded-2xl border border-zinc-100 gap-4">
             <div className="text-center md:text-left">
               <p className="font-black text-base text-zinc-900">Fréquence du résumé</p>
@@ -813,9 +812,9 @@ function NotificationsSection({ preferences, updatePreferences }: any) {
             </Select>
           </div>
 
-          <div className="grid grid-cols-1 gap-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {notificationOptions.map((opt) => (
-              <div key={opt.key} className="flex items-center justify-between p-4 hover:bg-zinc-50 transition-all rounded-2xl group">
+              <div key={opt.key} className="flex items-center justify-between p-4 border border-zinc-100 hover:bg-zinc-50 transition-all rounded-2xl group">
                 <div className="space-y-1 pr-6">
                   <p className="font-black text-base text-zinc-900 group-hover:text-indigo-600 transition-colors">{opt.label}</p>
                   <p className="text-sm md:text-base text-zinc-500 font-medium leading-snug">{opt.desc}</p>
@@ -829,7 +828,7 @@ function NotificationsSection({ preferences, updatePreferences }: any) {
           </div>
         </div>
 
-        <div className="pt-4 border-t border-zinc-100 flex justify-end">
+        <div className="pt-3 border-t border-zinc-100 flex justify-end">
           <Button
             variant="ghost"
             className="text-red-600 font-bold hover:bg-red-50 rounded-2xl h-11 px-6 text-sm"
@@ -900,10 +899,10 @@ function SecuritySection({ supabase, showToast, showError }: any) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="grid gap-4 md:grid-cols-2 items-start">
       {/* Change Password */}
       <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm bg-white">
-        <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
+        <CardHeader className="p-5 md:p-6 pb-3">
           <div className="flex items-center gap-4 mb-2">
             <div className="h-11 w-11 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
               <Key size={22} />
@@ -912,7 +911,7 @@ function SecuritySection({ supabase, showToast, showError }: any) {
           </div>
           <CardDescription className="font-medium text-sm md:text-base text-zinc-500">Mettez régulièrement à jour votre mot de passe pour protéger votre accès.</CardDescription>
         </CardHeader>
-        <CardContent className="p-6 md:p-8 pt-0">
+        <CardContent className="p-5 md:p-6 pt-0">
           <form onSubmit={handlePasswordChange} className="space-y-4 max-w-lg">
             <div className="space-y-2">
               <Label className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Nouveau mot de passe</Label>
@@ -945,7 +944,7 @@ function SecuritySection({ supabase, showToast, showError }: any) {
 
       {/* Active Sessions */}
       <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm bg-white">
-        <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
+        <CardHeader className="p-5 md:p-6 pb-3">
           <div className="flex items-center gap-4 mb-2">
             <div className="h-11 w-11 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shadow-inner">
               <Smartphone size={22} />
@@ -954,9 +953,9 @@ function SecuritySection({ supabase, showToast, showError }: any) {
           </div>
           <CardDescription className="font-medium text-sm md:text-base text-zinc-500">Gérez vos connexions actives sur vos différents appareils.</CardDescription>
         </CardHeader>
-        <CardContent className="p-6 md:p-8 pt-0">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-zinc-50 p-5 rounded-2xl border border-zinc-100">
-            <div className="flex items-center gap-6">
+        <CardContent className="p-5 md:p-6 pt-0">
+          <div className="flex flex-col gap-4 bg-zinc-50 p-4 rounded-2xl border border-zinc-100">
+            <div className="flex items-center gap-4">
               <div className="h-12 w-12 bg-white text-emerald-600 rounded-2xl flex items-center justify-center shadow-sm">
                 <Smartphone size={24} />
               </div>
@@ -970,7 +969,7 @@ function SecuritySection({ supabase, showToast, showError }: any) {
             </div>
             <Button
               variant="outline"
-              className="rounded-2xl font-bold border-red-200 text-red-600 hover:bg-red-50 h-11 px-6 text-sm"
+              className="rounded-2xl font-bold border-red-200 text-red-600 hover:bg-red-50 h-11 px-6 text-sm w-full"
               onClick={handleSignOutAll}
             >
               Déconnecter les autres sessions
@@ -981,7 +980,7 @@ function SecuritySection({ supabase, showToast, showError }: any) {
 
       {/* 2FA */}
       <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm bg-white overflow-hidden">
-        <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
+        <CardHeader className="p-5 md:p-6 pb-3">
           <div className="flex items-center gap-4 mb-2">
             <div className="h-11 w-11 bg-zinc-50 text-zinc-500 rounded-2xl flex items-center justify-center shadow-inner">
               <Shield size={22} />
@@ -990,9 +989,9 @@ function SecuritySection({ supabase, showToast, showError }: any) {
           </div>
           <CardDescription className="font-medium text-sm md:text-base text-zinc-500">Ajoutez une couche de protection ultime pour sécuriser votre compte.</CardDescription>
         </CardHeader>
-        <CardContent className="p-6 md:p-8 pt-0">
-          <div className="flex flex-col md:flex-row items-center justify-between p-5 border-2 border-dashed border-zinc-100 rounded-2xl bg-zinc-50/30 gap-4">
-            <div className="flex items-center gap-4 text-center md:text-left">
+        <CardContent className="p-5 md:p-6 pt-0">
+          <div className="flex flex-col items-start gap-3 p-4 border-2 border-dashed border-zinc-100 rounded-2xl bg-zinc-50/30">
+            <div className="flex items-center gap-3">
               <div className="h-12 w-12 bg-white text-zinc-500 rounded-full flex items-center justify-center shadow-sm">
                 <Shield size={24} />
               </div>
@@ -1005,7 +1004,7 @@ function SecuritySection({ supabase, showToast, showError }: any) {
 
       {/* Danger Zone */}
       <Card className="gap-0 py-0 rounded-3xl border-red-100 bg-red-50/10 overflow-hidden">
-        <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
+        <CardHeader className="p-5 md:p-6 pb-3">
           <div className="flex items-center gap-3 mb-2">
             <div className="h-12 w-12 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center shadow-sm">
               <AlertTriangle size={24} />
@@ -1014,7 +1013,7 @@ function SecuritySection({ supabase, showToast, showError }: any) {
           </div>
           <CardDescription className="text-red-700 font-medium text-base leading-relaxed">Attention, ces actions sont définitives et entraîneront la perte de toute votre progression.</CardDescription>
         </CardHeader>
-        <CardFooter className="p-6 md:p-8 pt-0">
+        <CardFooter className="p-5 md:p-6 pt-0">
           <Button
             variant="ghost"
             className="bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 font-bold h-12 px-8 rounded-2xl w-full md:w-auto text-sm transition-all"
