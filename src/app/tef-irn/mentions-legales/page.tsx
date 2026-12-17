@@ -8,33 +8,21 @@ export default function MentionsLegalesPage() {
       icon={Scale}
       badge="Informations légales"
       title="Mentions légales"
-      lastUpdated="21 juillet 2026"
+      lastUpdated="17 décembre 2026"
     >
       <div>
         <h2>1. Éditeur du site</h2>
-        <div className="not-prose rounded-2xl border-2 border-dashed border-amber-400/60 bg-amber-50 dark:bg-amber-500/10 p-6 mb-4 text-sm">
-          <p className="font-bold text-amber-800 dark:text-amber-400 mb-2">
-            ⚠️ Champ à compléter avant mise en ligne
-          </p>
-          <p className="text-amber-900/80 dark:text-amber-300/80">
-            La loi française (art. 6-III de la LCEN) impose de faire figurer ici
-            l'identité exacte de l'éditeur : raison sociale ou nom du responsable
-            (personne physique ou société), forme juridique, capital social le cas
-            échéant, adresse du siège social, numéro SIREN/SIRET et de RCS,
-            numéro de TVA intracommunautaire si applicable, et nom du directeur de la
-            publication.
-          </p>
-        </div>
         <p>
-          Nom / raison sociale : <strong>[À compléter]</strong>
+          Le site LlamaKusi est édité par :<br />
+          <strong>Olivier RAYMOND</strong>, entrepreneur individuel (micro-entrepreneur)
           <br />
-          Forme juridique : <strong>[À compléter]</strong>
+          Siège : 6 avenue du Jas, 13180 Gignac-la-Nerthe, France
           <br />
-          Siège social : <strong>[À compléter]</strong>
+          SIREN : 918 705 492 &middot; SIRET : 918 705 492 00026
           <br />
-          SIREN / SIRET : <strong>[À compléter]</strong>
+          TVA non applicable, art. 293 B du CGI
           <br />
-          Directeur de la publication : <strong>[À compléter]</strong>
+          Directeur de la publication : Olivier RAYMOND
           <br />
           Contact : <a href="mailto:contact@llamakusi.com">contact@llamakusi.com</a>
         </p>
