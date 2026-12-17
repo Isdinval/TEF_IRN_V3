@@ -187,7 +187,7 @@ function SettingsContent() {
 
   return (
     <div className="min-h-screen bg-zinc-50/50 pb-20">
-    <div className="mx-auto max-w-5xl p-4 md:p-10 lg:p-12 space-y-8 selection:bg-indigo-100">
+    <div className="mx-auto max-w-6xl p-4 md:p-8 space-y-6 selection:bg-indigo-100">
       {/* Breadcrumb Section */}
       <nav className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-zinc-500">
         <Link href="/tef-irn/dashboard" className="hover:text-indigo-600 transition-colors flex items-center gap-1">
@@ -231,15 +231,15 @@ function SettingsContent() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-12 relative">
+      <div className="grid grid-cols-1 md:grid-cols-[14rem_minmax(0,1fr)] gap-6 md:gap-8 relative">
         {/* Sidebar Desktop */}
-        <aside className="hidden md:block space-y-2 sticky top-10 h-fit">
+        <aside className="hidden md:block space-y-1 sticky top-10 h-fit">
           {sidebarItems.map((item) => (
             <Button
               key={item.id}
               variant="ghost"
               className={cn(
-                "w-full justify-start gap-4 h-14 rounded-3xl font-bold transition-all duration-300",
+                "w-full justify-start gap-3 h-11 rounded-2xl font-bold transition-all duration-300",
                 activeSection === item.id
                   ? "bg-indigo-600 text-white shadow-lg shadow-indigo-100 hover:bg-indigo-700 hover:text-white"
                   : "text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900"
@@ -250,10 +250,10 @@ function SettingsContent() {
               {item.label}
             </Button>
           ))}
-          <div className="pt-6 mt-6 border-t border-zinc-100">
+          <div className="pt-3 mt-3 border-t border-zinc-100">
             <Button
               variant="ghost"
-              className="w-full justify-start gap-4 h-14 rounded-3xl text-red-600 hover:text-red-700 hover:bg-red-50 font-bold transition-all"
+              className="w-full justify-start gap-3 h-11 rounded-2xl text-red-600 hover:text-red-700 hover:bg-red-50 font-bold transition-all"
               onClick={handleSignOut}
             >
               <LogOut size={20} /> Déconnexion
@@ -283,7 +283,7 @@ function SettingsContent() {
                     key={item.id}
                     variant="ghost"
                     className={cn(
-                      "w-full justify-start gap-4 h-14 rounded-3xl font-bold transition-all",
+                      "w-full justify-start gap-3 h-11 rounded-2xl font-bold transition-all",
                       activeSection === item.id ? "bg-indigo-50 text-indigo-600" : "text-zinc-500"
                     )}
                     onClick={() => {
@@ -298,7 +298,7 @@ function SettingsContent() {
                 <div className="pt-4 mt-4 border-t border-zinc-100">
                   <Button
                     variant="ghost"
-                    className="w-full justify-start gap-4 h-14 rounded-3xl text-red-600 font-bold"
+                    className="w-full justify-start gap-3 h-11 rounded-2xl text-red-600 font-bold"
                     onClick={handleSignOut}
                   >
                     <LogOut size={20} /> Déconnexion
@@ -309,7 +309,7 @@ function SettingsContent() {
           )}
         </AnimatePresence>
 
-        <main className="md:col-span-3">
+        <main className="min-w-0">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeSection}
@@ -404,19 +404,19 @@ function ProfileSection({ profile, setProfile, updateProfile, saving, message, s
   };
 
   return (
-    <Card className="rounded-3xl border-zinc-100 shadow-sm overflow-hidden bg-white">
-      <CardHeader className="p-8 md:p-12">
+    <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm overflow-hidden bg-white">
+      <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
         <CardTitle className="text-lg font-black uppercase tracking-tight">Informations Personnelles</CardTitle>
-        <CardDescription className="font-medium text-lg text-zinc-500 mt-1">Mettez à jour vos informations publiques et vos objectifs d&apos;apprentissage.</CardDescription>
+        <CardDescription className="font-medium text-sm md:text-base text-zinc-500 mt-1">Mettez à jour vos informations publiques et vos objectifs d&apos;apprentissage.</CardDescription>
       </CardHeader>
-      <CardContent className="p-8 md:p-12 pt-0 space-y-12">
-        <div className="flex flex-col md:flex-row gap-10 items-center md:items-start">
+      <CardContent className="p-6 md:p-8 pt-0 space-y-6">
+        <div className="flex flex-col md:flex-row gap-6 items-center md:items-start">
           <div className="relative group">
-            <div className="h-40 w-40 rounded-3xl bg-indigo-50 flex items-center justify-center overflow-hidden border-4 border-white shadow-xl transition-transform duration-500 group-">
+            <div className="h-24 w-24 rounded-2xl bg-indigo-50 flex items-center justify-center overflow-hidden border-4 border-white shadow-xl transition-transform duration-500 group-">
               {profile?.avatar_url ? (
                 <img src={profile.avatar_url} alt="Avatar" className="h-full w-full object-cover" />
               ) : (
-                <User size={64} className="text-indigo-200" />
+                <User size={40} className="text-indigo-200" />
               )}
               {uploading && (
                 <div className="absolute inset-0 bg-zinc-900/60 backdrop-blur-sm flex items-center justify-center text-white">
@@ -424,15 +424,15 @@ function ProfileSection({ profile, setProfile, updateProfile, saving, message, s
                 </div>
               )}
             </div>
-            <label className="absolute -bottom-2 -right-2 h-12 w-12 bg-indigo-600 text-white rounded-2xl flex items-center justify-center cursor-pointer hover:bg-indigo-700 transition-all shadow-xl group-hover:scale-110 duration-300">
+            <label className="absolute -bottom-2 -right-2 h-10 w-10 bg-indigo-600 text-white rounded-2xl flex items-center justify-center cursor-pointer hover:bg-indigo-700 transition-all shadow-xl group-hover:scale-110 duration-300">
               <Camera size={20} />
               <input type="file" className="hidden" accept="image/*" onChange={handleAvatarUpload} disabled={uploading} />
             </label>
           </div>
-          <div className="flex-1 space-y-2 text-center md:text-left pt-4">
+          <div className="flex-1 space-y-1 text-center md:text-left pt-1">
             <h3 className="text-lg font-black text-zinc-900">{profile?.full_name || "Utilisateur"}</h3>
-            <p className="text-zinc-500 font-bold text-lg">{profile?.email}</p>
-            <div className="flex flex-wrap gap-2 justify-center md:justify-start mt-4">
+            <p className="text-zinc-500 font-bold text-base">{profile?.email}</p>
+            <div className="flex flex-wrap gap-2 justify-center md:justify-start mt-2">
               <Badge className={cn(
                 "border-none px-4 py-1.5 font-black uppercase tracking-widest text-xs rounded-full",
                 profile?.subscription_tier && profile.subscription_tier !== 'gratuit' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'bg-zinc-100 text-zinc-500'
@@ -448,37 +448,37 @@ function ProfileSection({ profile, setProfile, updateProfile, saving, message, s
           </div>
         </div>
 
-        <form onSubmit={updateProfile} className="space-y-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-            <div className="space-y-3">
+        <form onSubmit={updateProfile} className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+            <div className="space-y-2">
               <Label htmlFor="name" className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Nom complet</Label>
               <Input
                 id="name"
-                className="h-12 rounded-2xl border-zinc-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all font-medium text-base px-4"
+                className="h-11 rounded-2xl border-zinc-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all font-medium text-base px-4"
                 value={profile?.full_name || ""}
                 onChange={e => setProfile((p: any) => p ? {...p, full_name: e.target.value} : null)}
               />
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <Label htmlFor="username" className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Nom d&apos;utilisateur</Label>
               <div className="relative">
                 <span className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-lg">@</span>
                 <Input
                   id="username"
-                  className="h-12 rounded-2xl border-zinc-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all font-medium text-base pl-12 pr-4"
+                  className="h-11 rounded-2xl border-zinc-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all font-medium text-base pl-12 pr-4"
                   value={profile?.username || ""}
                   placeholder="nomutilisateur"
                   onChange={e => setProfile((p: any) => p ? {...p, username: e.target.value} : null)}
                 />
               </div>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <Label htmlFor="level" className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Niveau actuel de français</Label>
               <Select
                 value={profile?.current_level || ""}
                 onValueChange={(val: any) => setProfile((p: any) => p ? {...p, current_level: val} : null)}
               >
-                <SelectTrigger className="h-12 rounded-2xl border-zinc-200 font-medium text-base px-4 focus:ring-4 focus:ring-indigo-50">
+                <SelectTrigger className="h-11 rounded-2xl border-zinc-200 font-medium text-base px-4 focus:ring-4 focus:ring-indigo-50">
                   <SelectValue placeholder="Votre niveau actuel" />
                 </SelectTrigger>
                 <SelectContent className="bg-white border rounded-3xl shadow-xl z-50 p-2">
@@ -488,13 +488,13 @@ function ProfileSection({ profile, setProfile, updateProfile, saving, message, s
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <Label htmlFor="goal" className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Objectif TEF IRN</Label>
               <Select
                 value={profile?.goal_level || ""}
                 onValueChange={(val: any) => setProfile((p: any) => p ? {...p, goal_level: val} : null)}
               >
-                <SelectTrigger className="h-12 rounded-2xl border-zinc-200 font-medium text-base px-4 focus:ring-4 focus:ring-indigo-50">
+                <SelectTrigger className="h-11 rounded-2xl border-zinc-200 font-medium text-base px-4 focus:ring-4 focus:ring-indigo-50">
                   <SelectValue placeholder="Choisir un objectif" />
                 </SelectTrigger>
                 <SelectContent className="bg-white border rounded-3xl shadow-xl z-50 p-2">
@@ -505,10 +505,10 @@ function ProfileSection({ profile, setProfile, updateProfile, saving, message, s
               </Select>
             </div>
 
-            <div className="flex items-center justify-between p-6 border border-zinc-200 rounded-3xl">
+            <div className="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl md:col-span-2">
               <div className="space-y-1 pr-6">
                 <p className="text-xs font-black uppercase tracking-widest text-zinc-500">Mode d'apprentissage</p>
-                <p className="font-black text-lg text-zinc-900">
+                <p className="font-black text-base text-zinc-900">
                   {profile?.learning_mode === "academique" ? "Parcours guidé" : "Entraînement libre"}
                 </p>
                 <p className="text-sm text-zinc-500 font-medium leading-snug">
@@ -520,12 +520,12 @@ function ProfileSection({ profile, setProfile, updateProfile, saving, message, s
               <Switch
                 checked={profile?.learning_mode === "academique"}
                 onCheckedChange={(val) => setProfile((p: any) => p ? { ...p, learning_mode: val ? "academique" : "libre" } : null)}
-                className="scale-125 shrink-0"
+                className="shrink-0"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-6">
+          <div className="flex items-center justify-between pt-1">
             <div className="text-sm text-emerald-600 font-black flex items-center gap-2">
               <AnimatePresence>
                 {message && (
@@ -595,16 +595,16 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
   };
 
   return (
-    <div className="space-y-8">
-      <Card className="border-indigo-100 bg-indigo-50/20 overflow-hidden relative rounded-3xl border-2 shadow-sm">
-        <div className="absolute top-0 right-0 p-12 opacity-10 pointer-events-none">
-          <Sparkles size={160} className="text-indigo-600" />
+    <div className="space-y-6">
+      <Card className="gap-0 py-0 border-indigo-100 bg-indigo-50/20 overflow-hidden relative rounded-3xl border-2 shadow-sm">
+        <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none">
+          <Sparkles size={110} className="text-indigo-600" />
         </div>
-        <CardHeader className="p-8 md:p-12">
+        <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
           <div className="flex justify-between items-start">
             <div>
               <Badge className={cn(
-                "px-5 py-2 font-black uppercase tracking-[0.3em] text-xs rounded-full mb-6",
+                "px-5 py-2 font-black uppercase tracking-[0.3em] text-xs rounded-full mb-3",
                 isGratuit ? 'bg-zinc-200 text-zinc-600' : 'bg-indigo-600 text-white shadow-xl shadow-indigo-100'
               )}>
                 {TIER_LABELS[tier]}
@@ -612,29 +612,29 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
               <CardTitle className="text-2xl md:text-3xl font-black uppercase tracking-tight text-zinc-900 leading-tight">
                 {copy.title}
               </CardTitle>
-              <CardDescription className="text-indigo-900/60 font-medium mt-4 text-base leading-relaxed max-w-xl">
+              <CardDescription className="text-indigo-900/60 font-medium mt-2 text-base leading-relaxed max-w-xl">
                 {copy.description}
               </CardDescription>
             </div>
           </div>
         </CardHeader>
-        <CardContent className="p-8 md:p-12 pt-0">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+        <CardContent className="p-6 md:p-8 pt-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {features.map((f, i) => (
-              <div key={i} className="flex items-center gap-4 font-bold text-zinc-900 text-lg">
-                <div className="h-8 w-8 bg-indigo-600 text-white rounded-full flex items-center justify-center shrink-0 shadow-lg shadow-indigo-100">
-                  <CheckCircle size={18} />
+              <div key={i} className="flex items-center gap-3 font-bold text-zinc-900 text-base">
+                <div className="h-7 w-7 bg-indigo-600 text-white rounded-full flex items-center justify-center shrink-0 shadow-lg shadow-indigo-100">
+                  <CheckCircle size={16} />
                 </div>
                 {f}
               </div>
             ))}
           </div>
         </CardContent>
-        <CardFooter className="bg-white/80 backdrop-blur-md border-t border-indigo-100 p-8 md:p-12 flex flex-col md:flex-row justify-between items-center gap-10">
+        <CardFooter className="bg-white/80 backdrop-blur-md border-t border-indigo-100 p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="text-center md:text-left">
             <div className="flex items-center gap-3 justify-center md:justify-start">
               <div className={cn("h-3 w-3 rounded-full", isGratuit ? "bg-zinc-300" : "bg-emerald-500 animate-pulse")} />
-              <p className="text-lg font-black text-zinc-900 uppercase tracking-widest">
+              <p className="text-base font-black text-zinc-900 uppercase tracking-widest">
                 {isGratuit ? "Palier : Gratuit" : <>Statut: <span className="text-emerald-600">ACTIF</span></>}
               </p>
             </div>
@@ -642,11 +642,11 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
               <p className="mt-2 text-sm font-bold text-zinc-600">{billingInfo}</p>
             )}
           </div>
-          <div className="flex flex-wrap gap-4 justify-center w-full md:w-auto">
+          <div className="flex flex-wrap gap-3 justify-center w-full md:w-auto">
             {!isGratuit && (
               <Button
                 variant="outline"
-                className="h-12 px-8 rounded-2xl font-bold border-zinc-200 hover:bg-zinc-50 transition-all text-sm shadow-sm"
+                className="h-11 px-6 rounded-2xl font-bold border-zinc-200 hover:bg-zinc-50 transition-all text-sm shadow-sm"
                 onClick={openPortal}
                 disabled={saving}
               >
@@ -661,7 +661,7 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
             )}
             {!isTopTier && cycle !== "4months" && (
               <Button
-                className="h-12 px-8 rounded-2xl font-black uppercase tracking-widest bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-200 transition-all active:scale-95 text-sm"
+                className="h-11 px-6 rounded-2xl font-black uppercase tracking-widest bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-200 transition-all active:scale-95 text-sm"
                 // Abonné mensuel : le changement d'offre se fait dans le portail Stripe.
                 onClick={cycle === "monthly" ? openPortal : () => router.push('/tef-irn/pricing')}
               >
@@ -700,8 +700,8 @@ function TransactionHistory() {
   }, []);
 
   return (
-    <Card className="rounded-3xl border-zinc-100 shadow-sm bg-white">
-      <CardHeader className="p-8 md:p-12">
+    <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm bg-white">
+      <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="text-lg font-black uppercase tracking-tight">Historique des transactions</CardTitle>
           {invoices && invoices.length > 0 && (
@@ -710,9 +710,9 @@ function TransactionHistory() {
             </span>
           )}
         </div>
-        <CardDescription className="font-medium text-lg text-zinc-500 mt-1">Consultez et téléchargez vos justificatifs de paiement.</CardDescription>
+        <CardDescription className="font-medium text-sm md:text-base text-zinc-500 mt-1">Consultez et téléchargez vos justificatifs de paiement.</CardDescription>
       </CardHeader>
-      <CardContent className="p-8 md:p-12 pt-0">
+      <CardContent className="p-6 md:p-8 pt-0">
         {failed ? (
           <div className="rounded-3xl border-2 border-red-200 bg-red-50/50 p-6 text-sm font-bold text-red-700">
             Historique indisponible pour le moment. Rechargez la page pour réessayer.
@@ -727,7 +727,7 @@ function TransactionHistory() {
             <p className="text-sm md:text-base font-medium">Aucun paiement pour le moment. Vos factures apparaîtront ici.</p>
           </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-2">
             {invoices.map((inv) => {
               const st = INVOICE_STATUS[inv.status] ?? { label: inv.status, cls: "bg-zinc-100 text-zinc-600" };
               const link = inv.pdf || inv.url;
@@ -772,26 +772,28 @@ function TransactionHistory() {
   );
 }
 
+const FREQUENCY_LABELS: Record<string, string> = { immediate: "Instantané", daily: "Quotidien", weekly: "Hebdomadaire" };
+
 function NotificationsSection({ preferences, updatePreferences }: any) {
   if (!preferences) return null;
 
   const notificationOptions = [
-    { key: "email_reminders", label: "Rappels d&apos;entraînement", desc: "Soyez motivé à pratiquer si vous n&apos;avez pas ouvert l&apos;app depuis 48h." },
+    { key: "email_reminders", label: "Rappels d'entraînement", desc: "Soyez motivé à pratiquer si vous n'avez pas ouvert l'app depuis 48h." },
     { key: "email_new_courses", label: "Nouveaux contenus", desc: "Restez à jour avec les dernières leçons et examens ajoutés." },
-    { key: "email_results", label: "Résultats d&apos;examens", desc: "Recevez vos bilans de compétences détaillés directement dans votre boîte mail." },
+    { key: "email_results", label: "Résultats d'examens", desc: "Recevez vos bilans de compétences détaillés directement dans votre boîte mail." },
     { key: "email_marketing", label: "Coaching & Astuces", desc: "Des conseils exclusifs chaque semaine pour améliorer votre français." },
     { key: "email_promotions", label: "Promotions & Offres", desc: "Ne manquez aucune opportunité de bénéficier de tarifs préférentiels." },
   ];
 
   return (
-    <Card className="rounded-3xl border-zinc-100 shadow-sm overflow-hidden bg-white">
-      <CardHeader className="p-8 md:p-12">
+    <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm overflow-hidden bg-white">
+      <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
         <CardTitle className="text-lg font-black uppercase tracking-tight">Préférences de Notification</CardTitle>
-        <CardDescription className="font-medium text-lg text-zinc-500 mt-1">Personnalisez votre expérience pour rester concentré sur vos objectifs.</CardDescription>
+        <CardDescription className="font-medium text-sm md:text-base text-zinc-500 mt-1">Personnalisez votre expérience pour rester concentré sur vos objectifs.</CardDescription>
       </CardHeader>
-      <CardContent className="p-8 md:p-12 pt-0 space-y-12">
-        <div className="space-y-8">
-          <div className="flex flex-col md:flex-row items-center justify-between p-8 bg-zinc-50 rounded-3xl border border-zinc-100 gap-6">
+      <CardContent className="p-6 md:p-8 pt-0 space-y-6">
+        <div className="space-y-4">
+          <div className="flex flex-col md:flex-row items-center justify-between p-4 bg-zinc-50 rounded-2xl border border-zinc-100 gap-4">
             <div className="text-center md:text-left">
               <p className="font-black text-base text-zinc-900">Fréquence du résumé</p>
               <p className="text-zinc-500 font-bold mt-1">À quel rythme souhaitez-vous être contacté ?</p>
@@ -800,8 +802,8 @@ function NotificationsSection({ preferences, updatePreferences }: any) {
               value={preferences.frequency}
               onValueChange={(val) => updatePreferences({ frequency: val })}
             >
-              <SelectTrigger className="w-56 h-12 rounded-2xl border-zinc-200 font-bold text-base bg-white px-4 focus:ring-4 focus:ring-indigo-50 shadow-sm">
-                <SelectValue />
+              <SelectTrigger className="w-56 h-11 rounded-2xl border-zinc-200 font-bold text-base bg-white px-4 focus:ring-4 focus:ring-indigo-50 shadow-sm">
+                <SelectValue>{FREQUENCY_LABELS[preferences.frequency as string] ?? preferences.frequency}</SelectValue>
               </SelectTrigger>
               <SelectContent className="bg-white border rounded-3xl shadow-xl p-2">
                 <SelectItem value="immediate" className="font-bold h-12 rounded-2xl">Instantané</SelectItem>
@@ -811,24 +813,23 @@ function NotificationsSection({ preferences, updatePreferences }: any) {
             </Select>
           </div>
 
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 gap-1">
             {notificationOptions.map((opt) => (
-              <div key={opt.key} className="flex items-center justify-between p-8 hover:bg-zinc-50 transition-all rounded-3xl group">
-                <div className="space-y-1 pr-10">
+              <div key={opt.key} className="flex items-center justify-between p-4 hover:bg-zinc-50 transition-all rounded-2xl group">
+                <div className="space-y-1 pr-6">
                   <p className="font-black text-base text-zinc-900 group-hover:text-indigo-600 transition-colors">{opt.label}</p>
-                  <p className="text-lg text-zinc-500 font-medium leading-snug">{opt.desc}</p>
+                  <p className="text-sm md:text-base text-zinc-500 font-medium leading-snug">{opt.desc}</p>
                 </div>
                 <Switch
                   checked={preferences[opt.key as keyof UserPreferences] as boolean}
                   onCheckedChange={(val) => updatePreferences({ [opt.key]: val })}
-                  className="scale-125"
                 />
               </div>
             ))}
           </div>
         </div>
 
-        <div className="pt-8 border-t border-zinc-100 flex justify-end">
+        <div className="pt-4 border-t border-zinc-100 flex justify-end">
           <Button
             variant="ghost"
             className="text-red-600 font-bold hover:bg-red-50 rounded-2xl h-11 px-6 text-sm"
@@ -899,36 +900,36 @@ function SecuritySection({ supabase, showToast, showError }: any) {
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       {/* Change Password */}
-      <Card className="rounded-3xl border-zinc-100 shadow-sm bg-white">
-        <CardHeader className="p-8 md:p-12">
+      <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm bg-white">
+        <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
           <div className="flex items-center gap-4 mb-2">
-            <div className="h-14 w-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
-              <Key size={28} />
+            <div className="h-11 w-11 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
+              <Key size={22} />
             </div>
             <CardTitle className="text-lg font-black uppercase tracking-tight">Sécurité du compte</CardTitle>
           </div>
-          <CardDescription className="font-medium text-lg text-zinc-500">Mettez régulièrement à jour votre mot de passe pour protéger votre accès.</CardDescription>
+          <CardDescription className="font-medium text-sm md:text-base text-zinc-500">Mettez régulièrement à jour votre mot de passe pour protéger votre accès.</CardDescription>
         </CardHeader>
-        <CardContent className="p-8 md:p-12 pt-0">
-          <form onSubmit={handlePasswordChange} className="space-y-8 max-w-lg">
-            <div className="space-y-3">
+        <CardContent className="p-6 md:p-8 pt-0">
+          <form onSubmit={handlePasswordChange} className="space-y-4 max-w-lg">
+            <div className="space-y-2">
               <Label className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Nouveau mot de passe</Label>
               <Input
                 type="password"
-                className="h-12 rounded-2xl border-zinc-200 font-medium text-base px-4 focus:ring-4 focus:ring-indigo-50 transition-all"
+                className="h-11 rounded-2xl border-zinc-200 font-medium text-base px-4 focus:ring-4 focus:ring-indigo-50 transition-all"
                 value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
                 placeholder="••••••••••••"
                 required
               />
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <Label className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-1">Confirmer le mot de passe</Label>
               <Input
                 type="password"
-                className="h-12 rounded-2xl border-zinc-200 font-medium text-base px-4 focus:ring-4 focus:ring-indigo-50 transition-all"
+                className="h-11 rounded-2xl border-zinc-200 font-medium text-base px-4 focus:ring-4 focus:ring-indigo-50 transition-all"
                 value={confirmPassword}
                 onChange={e => setConfirmPassword(e.target.value)}
                 placeholder="••••••••••••"
@@ -943,21 +944,21 @@ function SecuritySection({ supabase, showToast, showError }: any) {
       </Card>
 
       {/* Active Sessions */}
-      <Card className="rounded-3xl border-zinc-100 shadow-sm bg-white">
-        <CardHeader className="p-8 md:p-12">
+      <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm bg-white">
+        <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
           <div className="flex items-center gap-4 mb-2">
-            <div className="h-14 w-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shadow-inner">
-              <Smartphone size={28} />
+            <div className="h-11 w-11 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shadow-inner">
+              <Smartphone size={22} />
             </div>
             <CardTitle className="text-lg font-black uppercase tracking-tight">Sessions actives</CardTitle>
           </div>
-          <CardDescription className="font-medium text-lg text-zinc-500">Gérez vos connexions actives sur vos différents appareils.</CardDescription>
+          <CardDescription className="font-medium text-sm md:text-base text-zinc-500">Gérez vos connexions actives sur vos différents appareils.</CardDescription>
         </CardHeader>
-        <CardContent className="p-8 md:p-12 pt-0">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-8 bg-zinc-50 p-10 rounded-3xl border border-zinc-100">
+        <CardContent className="p-6 md:p-8 pt-0">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-zinc-50 p-5 rounded-2xl border border-zinc-100">
             <div className="flex items-center gap-6">
-              <div className="h-16 w-16 bg-white text-emerald-600 rounded-3xl flex items-center justify-center shadow-sm">
-                <Smartphone size={32} />
+              <div className="h-12 w-12 bg-white text-emerald-600 rounded-2xl flex items-center justify-center shadow-sm">
+                <Smartphone size={24} />
               </div>
               <div>
                 <p className="font-black text-base text-zinc-900">Appareil actuel</p>
@@ -979,19 +980,19 @@ function SecuritySection({ supabase, showToast, showError }: any) {
       </Card>
 
       {/* 2FA */}
-      <Card className="rounded-3xl border-zinc-100 shadow-sm bg-white overflow-hidden">
-        <CardHeader className="p-8 md:p-12">
+      <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm bg-white overflow-hidden">
+        <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
           <div className="flex items-center gap-4 mb-2">
-            <div className="h-14 w-14 bg-zinc-50 text-zinc-500 rounded-2xl flex items-center justify-center shadow-inner">
-              <Shield size={28} />
+            <div className="h-11 w-11 bg-zinc-50 text-zinc-500 rounded-2xl flex items-center justify-center shadow-inner">
+              <Shield size={22} />
             </div>
             <CardTitle className="text-lg font-black uppercase tracking-tight">Authentification à deux facteurs</CardTitle>
           </div>
-          <CardDescription className="font-medium text-lg text-zinc-500">Ajoutez une couche de protection ultime pour sécuriser votre compte.</CardDescription>
+          <CardDescription className="font-medium text-sm md:text-base text-zinc-500">Ajoutez une couche de protection ultime pour sécuriser votre compte.</CardDescription>
         </CardHeader>
-        <CardContent className="p-8 md:p-12 pt-0">
-          <div className="flex flex-col md:flex-row items-center justify-between p-10 border-4 border-dashed border-zinc-50 rounded-3xl bg-zinc-50/30 gap-8">
-            <div className="flex items-center gap-6 text-center md:text-left">
+        <CardContent className="p-6 md:p-8 pt-0">
+          <div className="flex flex-col md:flex-row items-center justify-between p-5 border-2 border-dashed border-zinc-100 rounded-2xl bg-zinc-50/30 gap-4">
+            <div className="flex items-center gap-4 text-center md:text-left">
               <div className="h-12 w-12 bg-white text-zinc-500 rounded-full flex items-center justify-center shadow-sm">
                 <Shield size={24} />
               </div>
@@ -1003,9 +1004,9 @@ function SecuritySection({ supabase, showToast, showError }: any) {
       </Card>
 
       {/* Danger Zone */}
-      <Card className="rounded-3xl border-red-100 bg-red-50/10 overflow-hidden">
-        <CardHeader className="p-8 md:p-12">
-          <div className="flex items-center gap-4 mb-4">
+      <Card className="gap-0 py-0 rounded-3xl border-red-100 bg-red-50/10 overflow-hidden">
+        <CardHeader className="p-6 md:p-8 pb-4 md:pb-5">
+          <div className="flex items-center gap-3 mb-2">
             <div className="h-12 w-12 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center shadow-sm">
               <AlertTriangle size={24} />
             </div>
@@ -1013,7 +1014,7 @@ function SecuritySection({ supabase, showToast, showError }: any) {
           </div>
           <CardDescription className="text-red-700 font-medium text-base leading-relaxed">Attention, ces actions sont définitives et entraîneront la perte de toute votre progression.</CardDescription>
         </CardHeader>
-        <CardFooter className="p-8 md:p-12 pt-0">
+        <CardFooter className="p-6 md:p-8 pt-0">
           <Button
             variant="ghost"
             className="bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 font-bold h-12 px-8 rounded-2xl w-full md:w-auto text-sm transition-all"
