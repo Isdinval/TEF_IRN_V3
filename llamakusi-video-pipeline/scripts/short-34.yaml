@@ -23,6 +23,7 @@ publish:
   hashtags:
   - ExamenCivique
   - Naturalisation
+  first_comment: "Carte de résident, première demande : timbre fiscal à 250 € ou à 350 € ? Écris ton montant en commentaire."
 cta_overlay: Lien en bio
 blocks:
 - id: hook

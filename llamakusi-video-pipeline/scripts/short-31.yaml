@@ -24,6 +24,7 @@ publish:
   hashtags:
   - TEFIRN
   - Naturalisation
+  first_comment: "Jour J du TEF IRN : ton téléphone est dans ton sac, allumé en silencieux. Rappel à l'ordre du surveillant, oui ou non ? Écris oui ou non."
 cta_overlay: Lien en bio
 blocks:
 - id: hook

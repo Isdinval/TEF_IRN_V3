@@ -23,7 +23,7 @@ publish:
   hashtags:
   - TEFIRN
   - Naturalisation
-  first_comment: "Toi, ta préfecture est plutôt rapide ou plutôt lente ? Ça changerait ton choix entre les deux ?"
+  first_comment: "Dossier de naturalisation : 18 à 30 mois d'attente en préfecture. Quelle attestation peut expirer avant : le TEF IRN ou le DELF B2 ? Écris ton choix."
 cta_overlay: Lien en bio
 blocks:
 - id: hook

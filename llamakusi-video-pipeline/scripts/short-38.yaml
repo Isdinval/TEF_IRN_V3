@@ -23,7 +23,7 @@ publish:
   hashtags:
   - ExamenCivique
   - Naturalisation
-  first_comment: "Toi, tu visais quel niveau avant de lire cette vidéo, B1 ou B2 ?"
+  first_comment: "Naturalisation : avant 2026, le B1 suffisait. Aujourd'hui, quel niveau pour une première demande : B1, B2 ou C1 ? Écris ta réponse."
 cta_overlay: Lien en bio
 blocks:
 - id: hook

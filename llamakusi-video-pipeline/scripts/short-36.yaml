@@ -26,6 +26,7 @@ publish:
   - TEFIRN
   - ComprehensionEcrite
   - ApprendreLeFrancais
+  first_comment: "Complète : « mettre une petite somme de côté ___ faire face à un imprévu ». Quel mot manque ? Écris-le en commentaire."
 quiz:
   kind: ce
   question_id: a9038ffe-e4c8-4339-a2e0-4d8d5c579a34

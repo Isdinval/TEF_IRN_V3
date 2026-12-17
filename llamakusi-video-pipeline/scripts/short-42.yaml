@@ -26,7 +26,7 @@ publish:
   - TEFIRN
   - ComprehensionOrale
   - ApprendreLeFrancais
-  first_comment: "Toi, tu aurais deviné la bonne réponse avant d'écouter l'extrait en entier ?"
+  first_comment: "Réunion de l'association : de quoi parle-t-on à la prochaine réunion ? Écris ta réponse en quelques mots si tu l'as comprise dès la première écoute."
 quiz:
   kind: co
   question_id: 09843219-d48d-46cf-8158-faab645ae9de

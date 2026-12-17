@@ -24,7 +24,7 @@ publish:
   hashtags:
   - TEFIRN
   - Naturalisation
-  first_comment: "Toi, tu dirais « tu » ou « vous » à un examinateur que tu ne connais pas ?"
+  first_comment: "Face à l'examinateur TEF IRN : A « Tu peux m'aider » ou B « Pourriez-vous m'aider ». Laquelle te fait passer pour un débutant ? Écris A ou B."
 cta_overlay: Lien en bio
 blocks:
 - id: hook

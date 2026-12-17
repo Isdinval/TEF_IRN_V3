@@ -23,6 +23,7 @@ publish:
   hashtags:
   - ExamenCivique
   - Naturalisation
+  first_comment: "CSP en 2026 : examen civique réussi, mais pas d'attestation de niveau A2. Dossier complet, oui ou non ? Écris oui ou non."
 cta_overlay: Lien en bio
 blocks:
 - id: hook

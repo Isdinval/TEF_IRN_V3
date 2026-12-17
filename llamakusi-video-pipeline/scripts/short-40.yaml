@@ -23,7 +23,7 @@ publish:
   hashtags:
   - TEFIRN
   - ApprendreLeFrancais
-  first_comment: "Toi, tu dis plutôt « faire un rendez-vous » ou « prendre rendez-vous » ?"
+  first_comment: "Passer, prendre ou avoir : ___ rendez-vous, ___ un examen, ___ de la fièvre. Tu trouves les trois verbes dans l'ordre ? Écris-les."
 cta_overlay: Lien en bio
 blocks:
 - id: hook

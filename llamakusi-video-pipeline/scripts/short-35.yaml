@@ -26,6 +26,7 @@ publish:
   - TEFIRN
   - ComprehensionOrale
   - ApprendreLeFrancais
+  first_comment: "Panne du système en ligne : où acheter ses billets ? Réponds en un mot si tu as compris l'annonce dès la première écoute."
 quiz:
   kind: co
   question_id: da4f56bb-a19a-43ee-9922-f037f34b539d

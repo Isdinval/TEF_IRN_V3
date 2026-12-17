@@ -26,7 +26,7 @@ publish:
   - TEFIRN
   - ComprehensionEcrite
   - ApprendreLeFrancais
-  first_comment: "Toi, tu aurais mis quel mot avant de voir les 4 choix ?"
+  first_comment: "Complète : « Je travaille le matin, donc je peux ___ seulement l'après-midi. » Quel mot manque ? Écris-le en commentaire."
 quiz:
   kind: ce
   question_id: 606c72f1-3186-4b07-9b6e-f6616a72ac4f

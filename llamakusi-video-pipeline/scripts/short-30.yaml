@@ -23,6 +23,7 @@ publish:
   hashtags:
   - ExamenCivique
   - Naturalisation
+  first_comment: "Examen civique : combien d'attestations différentes faut-il pour la CSP, la carte de résident et la naturalisation (1, 2 ou 3) ? Écris ton chiffre en commentaire."
 cta_overlay: Lien en bio
 blocks:
 - id: hook

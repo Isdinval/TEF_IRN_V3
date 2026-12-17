@@ -23,7 +23,7 @@ publish:
   hashtags:
   - ExamenCivique
   - Naturalisation
-  first_comment: "Toi, tu pensais que l'examen changeait de format selon la démarche ? Quelle a été ta surprise ?"
+  first_comment: "Examen civique : combien de bonnes réponses faut-il sur 40 pour réussir ? Écris ton chiffre en commentaire."
 cta_overlay: Lien en bio
 blocks:
 - id: hook

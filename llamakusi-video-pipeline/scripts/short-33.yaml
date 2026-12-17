@@ -23,6 +23,7 @@ publish:
   hashtags:
   - ExamenCivique
   - Naturalisation
+  first_comment: "OFII : tu as fait les 4 jours de formation civique. Tu es reçu à l'examen civique, vrai ou faux ? Écris vrai ou faux."
 cta_overlay: Lien en bio
 blocks:
 - id: hook
