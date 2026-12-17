@@ -122,6 +122,28 @@ function SettingsContent() {
     if (error) alert(error.message);
   };
 
+  // Retour de paiement : le webhook peut arriver quelques secondes après la redirection.
+  const checkoutSuccess = searchParams.get("checkout") === "success";
+  const currentTier = profile?.subscription_tier;
+  useEffect(() => {
+    if (!checkoutSuccess || !profile || currentTier !== "gratuit") return;
+    let tries = 0;
+    const timer = setInterval(async () => {
+      tries += 1;
+      const { data } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", profile.id)
+        .single();
+      if (data && data.subscription_tier !== "gratuit") {
+        setProfile((p) => (p ? { ...p, ...data } : p));
+      }
+      if (tries >= 8) clearInterval(timer);
+    }, 2000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkoutSuccess, currentTier]);
+
   const openStripePortal = async () => {
     setSaving(true);
     try {
@@ -176,6 +198,14 @@ function SettingsContent() {
           </Button>
         }
       />
+
+      {checkoutSuccess && profile && (
+        <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-800">
+          {currentTier !== "gratuit"
+            ? `Paiement confirmé : votre offre ${TIER_LABELS[normalizeTier(currentTier)]} est active.`
+            : "Paiement reçu : votre offre s'active, cela prend quelques secondes."}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-12 relative">
         {/* Sidebar Desktop */}

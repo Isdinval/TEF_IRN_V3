@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Sparkles, ShieldCheck, Flame, ChevronRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,12 @@ export function Pricing() {
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [canManage, setCanManage] = useState(false);
+  const [canceled, setCanceled] = useState(false);
+
+  // Retour de Stripe sans paiement (bouton retour) : message rassurant.
+  useEffect(() => {
+    setCanceled(new URLSearchParams(window.location.search).get("checkout") === "canceled");
+  }, []);
 
   // Lance le paiement Stripe ; visiteur non connecté (401) -> inscription,
   // puis retour sur cette page pour choisir l'offre.
@@ -90,6 +96,12 @@ export function Pricing() {
              </button>
           </div>
         </div>
+
+        {canceled && !checkoutError && (
+          <div role="status" className="mb-6 text-center text-sm font-bold text-slate-600">
+            Paiement annulé : vous n&apos;avez pas été débité.
+          </div>
+        )}
 
         {checkoutError && (
           <div role="alert" className="mb-6 text-center text-sm font-bold text-red-600">
