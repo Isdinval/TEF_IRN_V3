@@ -183,6 +183,7 @@ Police : celle du thème (`font-sans`, définie une seule fois dans le layout). 
 ```
 
 - Largeur max : `max-w-5xl` (pages catalogue et parcours). `max-w-3xl` pour une page de lecture (leçon).
+- **Exception `/tef-irn/settings`** : pleine largeur (`mx-auto w-full p-4 md:px-8 md:py-5`), sans `max-w`, pour que chaque onglet tienne sur un écran de bureau. `PageHeader` y est utilisé avec l'option `compact` (titre, marges et description réduits ; ne pas l'utiliser ailleurs sans raison). L'historique des paiements y est un tableau d'une ligne par paiement (colonnes fixes, défilement interne sous l'offre). Les erreurs y passent par une bannière rouge `role="alert"` (`showError`), jamais par `alert()`.
 - Espacement vertical entre blocs : `gap-8` (ou `mb-8`). Dans une carte : `gap-3` à `gap-4`.
 - Échelle d'espacement Tailwind par multiples de 4 px (`2`, `3`, `4`, `6`, `8`, `12`). Pas de valeurs arbitraires (`mt-[13px]`).
 

@@ -186,7 +186,9 @@ git reset --hard FETCH_HEAD   # jamais git pull, pour éviter les conflits
 ### Stripe
 - Les appels à l'API Stripe se font **uniquement côté serveur** (Route Handlers ou Server Actions)
 - `STRIPE_SECRET_KEY` n'est jamais exposée côté client
-- Le webhook est sur `/api/stripe/webhook`
+- Le webhook est sur `/api/stripe/webhook` : **seule source de vérité** du palier (`subscription_tier`, `subscription_status`, `billing_cycle`, `subscription_ends_at`). Le client n'envoie jamais un ID de prix, seulement `{ tier, cycle }`.
+- Les colonnes d'abonnement de `profiles` ne s'écrivent qu'avec le rôle `service_role` (un trigger annule toute autre modification).
+- Flux, règles métier, tests et mise en production : `docs/ops/stripe-paiements.md`
 
 ### OpenAI
 - Les appels OpenAI se font **exclusivement dans les Route Handlers** (`src/app/api/openai/`)
@@ -283,7 +285,7 @@ NEXT_PUBLIC_POSTHOG_HOST          (erreur levée en dev si absente)
 SUPABASE_SERVICE_ROLE_KEY       (server-only, jobs cron/admin — voir src/lib/supabase-admin.ts)
 RESEND_API_KEY                  (rappels email SRS, voir /api/cron/srs-reminders)
 RESEND_FROM_EMAIL
-CRON_SECRET                     (vérifie l'appel Vercel Cron sur /api/cron/srs-reminders)
+CRON_SECRET                     (vérifie l'appel Vercel Cron sur /api/cron/srs-reminders et /api/cron/expire-forfaits)
 ```
 
 ---
