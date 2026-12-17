@@ -526,6 +526,21 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
   const isTopTier = tier === 'super_premium';
   const features = TIER_FEATURES[tier];
 
+  const cycle = profile?.billing_cycle;
+  const status = profile?.subscription_status;
+  const endDate = profile?.subscription_ends_at
+    ? new Date(profile.subscription_ends_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
+    : null;
+  const billingInfo = isGratuit || !endDate
+    ? null
+    : cycle === "4months"
+      ? `Forfait 4 mois : accès jusqu'au ${endDate}, sans renouvellement.`
+      : status === "canceling"
+        ? `Résiliation programmée : accès jusqu'au ${endDate}.`
+        : status === "past_due"
+          ? "Paiement en échec : mettez à jour votre carte via « Gérer mes factures »."
+          : `Prochain renouvellement le ${endDate}.`;
+
   const TIER_COPY: Record<string, { title: string; description: string }> = {
     gratuit: {
       title: "Débloquez tout le potentiel de LlamaKusi",
@@ -597,6 +612,9 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
                 {isGratuit ? "Palier : Gratuit" : <>Statut: <span className="text-emerald-600">ACTIF</span></>}
               </p>
             </div>
+            {billingInfo && (
+              <p className="mt-2 text-sm font-bold text-zinc-600">{billingInfo}</p>
+            )}
           </div>
           <div className="flex flex-wrap gap-4 justify-center w-full md:w-auto">
             {!isGratuit && (
@@ -610,10 +628,11 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
                 Gérer mes factures
               </Button>
             )}
-            {!isTopTier && (
+            {!isTopTier && cycle !== "4months" && (
               <Button
                 className="h-12 px-8 rounded-2xl font-black uppercase tracking-widest bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-200 transition-all active:scale-95 text-sm"
-                onClick={() => router.push('/tef-irn/pricing')}
+                // Abonné mensuel : le changement d'offre se fait dans le portail Stripe.
+                onClick={cycle === "monthly" ? openPortal : () => router.push('/tef-irn/pricing')}
               >
                 {CTA_LABEL[tier]}
               </Button>
