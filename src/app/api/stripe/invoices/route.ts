@@ -25,16 +25,33 @@ export async function GET() {
 
     const invoices = list.data
       .filter((inv) => inv.status && inv.status !== "draft" && inv.status !== "void")
-      .map((inv) => ({
-        id: inv.id,
-        date: inv.created * 1000,
-        amount: inv.amount_paid || inv.amount_due,
-        currency: inv.currency,
-        status: inv.status,
-        label: inv.lines.data[0]?.description ?? "Paiement LlamaKusi",
-        url: inv.hosted_invoice_url ?? null,
-        pdf: inv.invoice_pdf ?? null,
-      }));
+      .map((inv) => {
+        // Ligne principale = la plus élevée (évite les lignes de crédit au prorata).
+        const main = [...inv.lines.data].sort((a, b) => b.amount - a.amount)[0];
+        const raw = main?.description ?? "";
+        const kind = /^Temps (restant|non utilisé)/.test(raw)
+          ? "Changement d'offre"
+          : /\/ mois\)/.test(raw)
+            ? "Mensuel"
+            : "Forfait 4 mois";
+        const label =
+          raw
+            .replace(/^\d+ × /, "")
+            .replace(/^Temps (restant|non utilisé) sur /, "")
+            .replace(/ après le .*$/, "")
+            .replace(/ \(à .*\)$/, "") || "Paiement LlamaKusi";
+        return {
+          id: inv.id,
+          date: inv.created * 1000,
+          amount: inv.amount_paid || inv.amount_due,
+          currency: inv.currency,
+          status: inv.status,
+          label,
+          kind,
+          url: inv.hosted_invoice_url ?? null,
+          pdf: inv.invoice_pdf ?? null,
+        };
+      });
 
     return NextResponse.json({ invoices });
   } catch (error) {

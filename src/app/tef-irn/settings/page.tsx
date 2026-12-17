@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, User, CreditCard, Bell, Shield, LogOut, Sparkles, CheckCircle, Camera, Trash2, Key, Smartphone, AlertTriangle, Menu, X, ChevronRight, Home } from "lucide-react";
+import { Loader2, User, CreditCard, Bell, Shield, LogOut, Sparkles, CheckCircle, Camera, Trash2, Key, Smartphone, AlertTriangle, Menu, X, ChevronRight, Home, Receipt, Download } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Profile, UserPreferences } from "@/types/database";
@@ -641,7 +641,7 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
               </Button>
             )}
             {!isGratuit && (
-              <p className="w-full text-center md:text-right text-xs font-medium text-zinc-500">
+              <p className="w-full text-center md:text-right text-sm font-medium text-zinc-500">
                 Vous serez redirigé vers Stripe. Pour revenir ici, cliquez sur le nom LlamaKusi en haut à gauche.
               </p>
             )}
@@ -665,10 +665,14 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
 
 type InvoiceRow = {
   id: string; date: number; amount: number; currency: string;
-  status: string; label: string; url: string | null; pdf: string | null;
+  status: string; label: string; kind: string; url: string | null; pdf: string | null;
 };
 
-const INVOICE_STATUS: Record<string, string> = { paid: "Payée", open: "En attente", uncollectible: "Échec" };
+const INVOICE_STATUS: Record<string, { label: string; cls: string }> = {
+  paid: { label: "Payée", cls: "bg-emerald-50 text-emerald-700" },
+  open: { label: "En attente", cls: "bg-amber-50 text-amber-700" },
+  uncollectible: { label: "Échec", cls: "bg-red-50 text-red-600" },
+};
 
 function TransactionHistory() {
   const [invoices, setInvoices] = useState<InvoiceRow[] | null>(null);
@@ -682,51 +686,71 @@ function TransactionHistory() {
   }, []);
 
   return (
-    <Card className="rounded-3xl border-zinc-100 bg-white">
-      <CardHeader className="p-10">
-        <CardTitle className="text-lg font-black uppercase tracking-tight">Historique des transactions</CardTitle>
-        <CardDescription className="font-medium text-lg">Consultez et téléchargez vos justificatifs de paiement.</CardDescription>
+    <Card className="rounded-3xl border-zinc-100 shadow-sm bg-white">
+      <CardHeader className="p-8 md:p-12">
+        <div className="flex flex-wrap items-center gap-3">
+          <CardTitle className="text-lg font-black uppercase tracking-tight">Historique des transactions</CardTitle>
+          {invoices && invoices.length > 0 && (
+            <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-bold text-white">
+              {invoices.length} paiement{invoices.length > 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
+        <CardDescription className="font-medium text-lg text-zinc-500 mt-1">Consultez et téléchargez vos justificatifs de paiement.</CardDescription>
       </CardHeader>
-      <CardContent className="p-10 pt-0">
+      <CardContent className="p-8 md:p-12 pt-0">
         {failed ? (
-          <p className="py-10 text-center font-bold text-zinc-500">Historique indisponible pour le moment.</p>
+          <div className="rounded-3xl border-2 border-red-200 bg-red-50/50 p-6 text-sm font-bold text-red-700">
+            Historique indisponible pour le moment. Rechargez la page pour réessayer.
+          </div>
         ) : invoices === null ? (
-          <div className="flex justify-center py-10"><Loader2 className="animate-spin text-indigo-600" /></div>
+          <div className="flex justify-center py-20"><Loader2 className="animate-spin text-zinc-300" size={32} /></div>
         ) : invoices.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-zinc-500">
-            <div className="h-20 w-20 bg-zinc-50 rounded-3xl flex items-center justify-center mb-6">
-              <CreditCard size={40} className="opacity-20" />
+          <div className="flex flex-col items-center rounded-3xl border border-dashed border-zinc-200 py-16 text-zinc-500">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+              <Receipt size={28} />
             </div>
-            <p className="font-black text-lg">Aucun historique de facturation trouvé.</p>
+            <p className="text-sm md:text-base font-medium">Aucun paiement pour le moment. Vos factures apparaîtront ici.</p>
           </div>
         ) : (
-          <ul className="divide-y divide-zinc-100">
-            {invoices.map((inv) => (
-              <li key={inv.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
-                <div>
-                  <p className="font-bold text-zinc-900">{inv.label}</p>
-                  <p className="text-sm text-zinc-500">
-                    {new Date(inv.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
-                    {" · "}{INVOICE_STATUS[inv.status] ?? inv.status}
-                  </p>
-                </div>
-                <div className="flex items-center gap-4">
-                  <span className="font-black text-zinc-900">
+          <ul className="space-y-3">
+            {invoices.map((inv) => {
+              const st = INVOICE_STATUS[inv.status] ?? { label: inv.status, cls: "bg-zinc-100 text-zinc-600" };
+              const link = inv.pdf || inv.url;
+              return (
+                <li
+                  key={inv.id}
+                  className="flex flex-wrap items-center gap-4 rounded-2xl border border-zinc-100 bg-white p-4 transition-colors hover:border-indigo-200 hover:bg-indigo-50/40"
+                >
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+                    <Receipt size={22} />
+                  </div>
+                  <div className="min-w-0 flex-1 basis-48">
+                    <p className="font-bold text-zinc-900">{inv.label}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-medium text-zinc-500">
+                        {new Date(inv.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+                      </span>
+                      <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-bold text-zinc-600">{inv.kind}</span>
+                      <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", st.cls)}>{st.label}</span>
+                    </div>
+                  </div>
+                  <span className="text-xl font-black text-zinc-900">
                     {(inv.amount / 100).toLocaleString("fr-FR", { style: "currency", currency: inv.currency.toUpperCase() })}
                   </span>
-                  {(inv.pdf || inv.url) && (
+                  {link && (
                     <a
-                      href={(inv.pdf || inv.url) as string}
+                      href={link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-bold text-indigo-600 hover:underline"
+                      className="inline-flex h-11 items-center rounded-2xl border border-indigo-200 px-4 text-sm font-bold text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
                     >
-                      Facture
+                      <Download size={18} className="mr-2" /> Facture
                     </a>
                   )}
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
       </CardContent>
