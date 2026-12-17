@@ -107,7 +107,7 @@ Points d'attention :
 | Tests | `python -m pytest -q` |
 
 Champs `publish:` utiles dans un script : `keyword`, `answer`, `description`, `guide`, `tags`, `hashtags`, `playlist` (`start|tef|civique|regles|prefecture`, sinon selon le pilier),
-`related` (Short → id du long à lier ; à défaut de Long dans le lot — cas par défaut depuis le lot 2026-S51 — un Long déjà publié dans `scripts/OLD/`, sinon un autre Short), `first_comment` (1er commentaire : une question liée au contenu de la vidéo, unique par script, 200 caractères max, sans lien ; posté par `comment`).
+`related` (Short → id du long à lier ; à défaut de Long dans le lot — cas par défaut depuis le lot 2026-S51 — un Long déjà publié dans `scripts/OLD/`, sinon un autre Short), `first_comment` (1er commentaire : accroche précise tirée de la vidéo + question fermée (A/B, oui/non, un chiffre, un mot) + consigne de réponse, unique par script, 200 caractères max, sans lien ni emoji, jamais « Toi, tu… » ; posté par `comment`, voir DOCUMENTATION.md).
 
 ## Options de `build`
 
