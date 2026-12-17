@@ -80,6 +80,18 @@ function SettingsContent() {
     loadData();
   }, []);
 
+  // Retour depuis le portail Stripe (ou autre onglet) : relit le profil pour afficher l'état à jour.
+  useEffect(() => {
+    const refresh = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+      if (data) setProfile({ ...data, email: user.email } as Profile);
+    };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, []);
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     router.push("/tef-irn/login");
@@ -628,6 +640,11 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
                 Gérer mes factures
               </Button>
             )}
+            {!isGratuit && (
+              <p className="w-full text-center md:text-right text-xs font-medium text-zinc-500">
+                Vous serez redirigé vers Stripe. Pour revenir ici, cliquez sur le nom LlamaKusi en haut à gauche.
+              </p>
+            )}
             {!isTopTier && cycle !== "4months" && (
               <Button
                 className="h-12 px-8 rounded-2xl font-black uppercase tracking-widest bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-200 transition-all active:scale-95 text-sm"
@@ -641,19 +658,79 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
         </CardFooter>
       </Card>
 
-      <Card className="rounded-3xl border-zinc-100 bg-white">
-        <CardHeader className="p-10">
-          <CardTitle className="text-lg font-black uppercase tracking-tight">Historique des transactions</CardTitle>
-          <CardDescription className="font-medium text-lg">Consultez et téléchargez vos justificatifs de paiement.</CardDescription>
-        </CardHeader>
-        <CardContent className="p-10 pt-0 flex flex-col items-center justify-center py-20 text-zinc-500">
-          <div className="h-20 w-20 bg-zinc-50 rounded-3xl flex items-center justify-center mb-6">
-            <CreditCard size={40} className="opacity-20" />
-          </div>
-          <p className="font-black text-lg">Aucun historique de facturation trouvé.</p>
-        </CardContent>
-      </Card>
+      <TransactionHistory />
     </div>
+  );
+}
+
+type InvoiceRow = {
+  id: string; date: number; amount: number; currency: string;
+  status: string; label: string; url: string | null; pdf: string | null;
+};
+
+const INVOICE_STATUS: Record<string, string> = { paid: "Payée", open: "En attente", uncollectible: "Échec" };
+
+function TransactionHistory() {
+  const [invoices, setInvoices] = useState<InvoiceRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/stripe/invoices")
+      .then((r) => r.json())
+      .then((d) => (d.error ? setFailed(true) : setInvoices(d.invoices)))
+      .catch(() => setFailed(true));
+  }, []);
+
+  return (
+    <Card className="rounded-3xl border-zinc-100 bg-white">
+      <CardHeader className="p-10">
+        <CardTitle className="text-lg font-black uppercase tracking-tight">Historique des transactions</CardTitle>
+        <CardDescription className="font-medium text-lg">Consultez et téléchargez vos justificatifs de paiement.</CardDescription>
+      </CardHeader>
+      <CardContent className="p-10 pt-0">
+        {failed ? (
+          <p className="py-10 text-center font-bold text-zinc-500">Historique indisponible pour le moment.</p>
+        ) : invoices === null ? (
+          <div className="flex justify-center py-10"><Loader2 className="animate-spin text-indigo-600" /></div>
+        ) : invoices.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 text-zinc-500">
+            <div className="h-20 w-20 bg-zinc-50 rounded-3xl flex items-center justify-center mb-6">
+              <CreditCard size={40} className="opacity-20" />
+            </div>
+            <p className="font-black text-lg">Aucun historique de facturation trouvé.</p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-zinc-100">
+            {invoices.map((inv) => (
+              <li key={inv.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
+                <div>
+                  <p className="font-bold text-zinc-900">{inv.label}</p>
+                  <p className="text-sm text-zinc-500">
+                    {new Date(inv.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+                    {" · "}{INVOICE_STATUS[inv.status] ?? inv.status}
+                  </p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="font-black text-zinc-900">
+                    {(inv.amount / 100).toLocaleString("fr-FR", { style: "currency", currency: inv.currency.toUpperCase() })}
+                  </span>
+                  {(inv.pdf || inv.url) && (
+                    <a
+                      href={(inv.pdf || inv.url) as string}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-bold text-indigo-600 hover:underline"
+                    >
+                      Facture
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
