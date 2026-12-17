@@ -187,7 +187,7 @@ function SettingsContent() {
 
   return (
     <div className="min-h-screen bg-zinc-50/50 pb-6">
-    <div className="mx-auto max-w-6xl p-4 md:px-8 md:py-5 space-y-4 selection:bg-indigo-100">
+    <div className="mx-auto w-full p-4 md:px-8 md:py-5 space-y-4 selection:bg-indigo-100">
       {/* Breadcrumb Section */}
       <nav className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-zinc-500">
         <Link href="/tef-irn/dashboard" className="hover:text-indigo-600 transition-colors flex items-center gap-1">
@@ -596,7 +596,7 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start">
       <Card className="gap-0 py-0 border-indigo-100 bg-indigo-50/20 overflow-hidden relative rounded-3xl border-2 shadow-sm">
         <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none">
           <Sparkles size={110} className="text-indigo-600" />
@@ -620,7 +620,7 @@ function SubscriptionSection({ profile, openPortal, saving }: any) {
           </div>
         </CardHeader>
         <CardContent className="p-5 md:p-6 pt-0">
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-4 gap-y-2">
             {features.map((f, i) => (
               <div key={i} className="flex items-center gap-3 font-bold text-zinc-900 text-base">
                 <div className="h-7 w-7 bg-indigo-600 text-white rounded-full flex items-center justify-center shrink-0 shadow-lg shadow-indigo-100">
@@ -689,6 +689,8 @@ const INVOICE_STATUS: Record<string, { label: string; cls: string }> = {
   uncollectible: { label: "Échec", cls: "bg-red-50 text-red-600" },
 };
 
+const HISTORY_COLS = "md:grid-cols-[minmax(0,1fr)_6.5rem_9.5rem_5.5rem_6rem_2.25rem]";
+
 function TransactionHistory() {
   const [invoices, setInvoices] = useState<InvoiceRow[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -728,43 +730,44 @@ function TransactionHistory() {
             <p className="text-sm md:text-base font-medium">Aucun paiement pour le moment. Vos factures apparaîtront ici.</p>
           </div>
         ) : (
-          <ul className="max-h-96 space-y-2 overflow-y-auto pr-1">
-            {invoices.map((inv) => {
-              const st = INVOICE_STATUS[inv.status] ?? { label: inv.status, cls: "bg-zinc-100 text-zinc-600" };
-              const link = inv.pdf || inv.url;
-              return (
-                <li
-                  key={inv.id}
-                  className="flex items-center gap-3 rounded-2xl border border-zinc-100 bg-white p-3 transition-colors hover:border-indigo-200 hover:bg-indigo-50/40"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-bold text-zinc-900">{inv.label}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <span className="text-sm font-medium text-zinc-500">
-                        {new Date(inv.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}
-                      </span>
-                      <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-bold text-zinc-600">{inv.kind}</span>
-                      <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", st.cls)}>{st.label}</span>
-                    </div>
-                  </div>
-                  <span className="font-black text-zinc-900">
-                    {(inv.amount / 100).toLocaleString("fr-FR", { style: "currency", currency: inv.currency.toUpperCase() })}
-                  </span>
-                  {link && (
-                    <a
-                      href={link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Télécharger la facture"
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-indigo-200 text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
-                    >
-                      <Download size={18} />
-                    </a>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <div>
+            <div className={`${HISTORY_COLS} hidden px-3 pb-2 text-xs font-black uppercase tracking-widest text-zinc-500 md:grid`}>
+              <span>Désignation</span><span>Date</span><span>Type</span><span>Statut</span><span className="text-right">Montant</span><span className="sr-only">Facture</span>
+            </div>
+            <ul className="max-h-[62vh] space-y-2 overflow-y-auto pr-1">
+              {invoices.map((inv) => {
+                const st = INVOICE_STATUS[inv.status] ?? { label: inv.status, cls: "bg-zinc-100 text-zinc-600" };
+                const link = inv.pdf || inv.url;
+                return (
+                  <li
+                    key={inv.id}
+                    className={`${HISTORY_COLS} grid items-center gap-x-3 gap-y-1 rounded-2xl border border-zinc-100 bg-white px-3 py-2 transition-colors hover:border-indigo-200 hover:bg-indigo-50/40`}
+                  >
+                    <span className="font-bold text-zinc-900">{inv.label}</span>
+                    <span className="text-sm font-medium text-zinc-500">
+                      {new Date(inv.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })}
+                    </span>
+                    <span><span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-bold text-zinc-600">{inv.kind}</span></span>
+                    <span><span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", st.cls)}>{st.label}</span></span>
+                    <span className="font-black text-zinc-900 md:text-right">
+                      {(inv.amount / 100).toLocaleString("fr-FR", { style: "currency", currency: inv.currency.toUpperCase() })}
+                    </span>
+                    {link ? (
+                      <a
+                        href={link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Télécharger la facture"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-indigo-200 text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700 md:h-9 md:w-9"
+                      >
+                        <Download size={16} />
+                      </a>
+                    ) : <span />}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         )}
       </CardContent>
     </Card>
@@ -812,7 +815,7 @@ function NotificationsSection({ preferences, updatePreferences }: any) {
             </Select>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {notificationOptions.map((opt) => (
               <div key={opt.key} className="flex items-center justify-between p-4 border border-zinc-100 hover:bg-zinc-50 transition-all rounded-2xl group">
                 <div className="space-y-1 pr-6">
@@ -899,7 +902,7 @@ function SecuritySection({ supabase, showToast, showError }: any) {
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 items-start">
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 items-start">
       {/* Change Password */}
       <Card className="gap-0 py-0 rounded-3xl border-zinc-100 shadow-sm bg-white">
         <CardHeader className="p-5 md:p-6 pb-3">
@@ -1016,7 +1019,7 @@ function SecuritySection({ supabase, showToast, showError }: any) {
         <CardFooter className="p-5 md:p-6 pt-0">
           <Button
             variant="ghost"
-            className="bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 font-bold h-12 px-8 rounded-2xl w-full md:w-auto text-sm transition-all"
+            className="bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 font-bold h-auto min-h-11 py-2 px-4 rounded-2xl w-full whitespace-normal text-center text-sm transition-all"
             onClick={() => setDeleteConfirmOpen(true)}
           >
             Supprimer mon compte LlamaKusi définitivement
