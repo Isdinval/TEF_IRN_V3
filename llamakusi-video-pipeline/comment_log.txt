@@ -297,3 +297,117 @@ UnicodeEncodeError: 'charmap' codec can't encode character '\u2713' in position 
   short-35     non publique : ignorée
   short-36     non publique : ignorée
   short-37     non publique : ignorée
+===== 17/12/2026  9:59:26,57 
+  long-01      déjà commenté
+  long-03      déjà commenté
+  long-04      déjà commenté
+  trailer-01   déjà commenté
+  short-01     déjà commenté
+  short-02     déjà commenté
+  short-03     déjà commenté
+  short-04     déjà commenté
+  short-05     déjà commenté
+  short-06     déjà commenté
+  short-07     déjà commenté
+  short-08     déjà commenté
+  short-09     déjà commenté
+  short-10     déjà commenté
+  short-11     déjà commenté
+  short-12     déjà commenté
+  short-13     déjà commenté
+  short-14     déjà commenté
+  short-15     déjà commenté
+  short-20     déjà commenté
+  short-21     déjà commenté
+  short-22     déjà commenté
+  long-06      déjà commenté
+  short-25     déjà commenté
+  short-26     déjà commenté
+  short-27     déjà commenté
+  short-28     déjà commenté
+  short-29     déjà commenté
+  short-30     ✓ posté
+  short-31     non publique : ignorée
+  short-32     non publique : ignorée
+  short-33     non publique : ignorée
+  short-34     non publique : ignorée
+  short-35     non publique : ignorée
+  short-36     non publique : ignorée
+  short-37     non publique : ignorée
+===== 17/12/2026 12:45:01,84 
+  long-01      déjà commenté
+  long-03      déjà commenté
+  long-04      déjà commenté
+  trailer-01   déjà commenté
+  short-01     déjà commenté
+  short-02     déjà commenté
+  short-03     déjà commenté
+  short-04     déjà commenté
+  short-05     déjà commenté
+  short-06     déjà commenté
+  short-07     déjà commenté
+  short-08     déjà commenté
+  short-09     déjà commenté
+  short-10     déjà commenté
+  short-11     déjà commenté
+  short-12     déjà commenté
+  short-13     déjà commenté
+  short-14     déjà commenté
+  short-15     déjà commenté
+  short-20     déjà commenté
+  short-21     déjà commenté
+  short-22     déjà commenté
+  long-06      déjà commenté
+  short-25     déjà commenté
+  short-26     déjà commenté
+  short-27     déjà commenté
+  short-28     déjà commenté
+  short-29     déjà commenté
+  short-30     déjà commenté
+  short-31     non publique : ignorée
+  short-32     non publique : ignorée
+  short-33     non publique : ignorée
+  short-34     non publique : ignorée
+  short-35     non publique : ignorée
+  short-36     non publique : ignorée
+  short-37     non publique : ignorée
+===== 17/12/2026 19:45:01,83 
+  long-01      déjà commenté
+  long-03      déjà commenté
+  long-04      déjà commenté
+  trailer-01   déjà commenté
+  short-01     déjà commenté
+  short-02     déjà commenté
+  short-03     déjà commenté
+  short-04     déjà commenté
+  short-05     déjà commenté
+  short-06     déjà commenté
+  short-07     déjà commenté
+  short-08     déjà commenté
+  short-09     déjà commenté
+  short-10     déjà commenté
+  short-11     déjà commenté
+  short-12     déjà commenté
+  short-13     déjà commenté
+  short-14     ✗ GET https://www.googleapis.com/youtube/v3/commentThreads → HTTP 400 : {
+  "error": {
+    "code": 400,
+    "message": "The API server failed to successfully process the request. While this can be a transient error, it usually indicates that the request's input is invalid. Check the structure of the \u003ccode\u003ecommentThread\u003c/code\u003e resource in the request 
+  short-15     déjà commenté
+  short-20     déjà commenté
+  short-21     déjà commenté
+  short-22     déjà commenté
+  long-06      déjà commenté
+  short-25     déjà commenté
+  short-26     déjà commenté
+  short-27     déjà commenté
+  short-28     déjà commenté
+  short-29     déjà commenté
+  short-30     déjà commenté
+  short-31     ✓ posté
+  short-32     non publique : ignorée
+  short-33     non publique : ignorée
+  short-34     non publique : ignorée
+  short-35     non publique : ignorée
+  short-36     non publique : ignorée
+  short-37     non publique : ignorée
