@@ -35,7 +35,7 @@ Il faut une musique. Détails dans [`retro/README.md`](retro/README.md).
 
 ## Mode automatique (sans intervention)
 
-`python cli.py auto` enchaîne tout le lot : `git pull`, approbation des scripts `draft` qui passent `lint --publish`, build, publication YouTube **programmée** sur les créneaux habituels (à partir de demain), archivage dans `scripts/OLD/`, commit et push. Un script en erreur est sauté et signalé, les autres continuent ; il est réessayé au cycle suivant. Au plus 4 publications par run (`--limit`) et arrêt dès que le quota API est atteint : le lot s'écoule sur 2 jours. `python cli.py auto --dry` montre le plan sans rien faire. Prévu pour une tâche planifiée Windows **quotidienne à 10h** (après la remise à zéro du quota) (détails dans `DOCUMENTATION.md`, section `auto`) ; `comment` tourne à part, après chaque mise en ligne. Reste manuel : la « Vidéo associée » dans Studio (l'API ne le permet pas).
+`python cli.py auto` enchaîne tout le lot : `git pull`, approbation des scripts `draft` qui passent `lint --publish`, build, publication YouTube **programmée** sur les créneaux habituels (à partir de demain), archivage dans `scripts/OLD/`, commit et push. Un script en erreur est sauté et signalé, les autres continuent ; il est réessayé au cycle suivant. Au plus 4 publications par run (`--limit`) et arrêt dès que le quota API est atteint : le lot s'écoule sur 2 jours. `python cli.py auto --dry` montre le plan sans rien faire. Prévu pour une tâche planifiée Windows **quotidienne à 10h** (après la remise à zéro du quota) (détails dans `DOCUMENTATION.md`, section `auto`) ; `comment` tourne à part (tâche unique toutes les 15 min, pilotée par le registre Supabase : voir `DOCUMENTATION.md`, section `comment`). Reste manuel : la « Vidéo associée » dans Studio (l'API ne le permet pas).
 
 ## Aide-mémoire : routine de la semaine
 
@@ -70,8 +70,9 @@ python cli.py studio --all --start JJ/MM    # build/<id>/studio.txt (titre, desc
 git add youtube_ids.yaml ; git commit -m "ids YouTube lot SWW" ; git push
 
 # 7. Une fois les vidéos PUBLIQUES (impossible de commenter une vidéo privée ou programmée)
-python cli.py comment                       # état en lecture seule : public ? déjà commenté ? texte prévu
-python cli.py comment --post --limit 3      # poste le 1er commentaire (publish.first_comment), à contrôler sur YouTube ; puis sans --limit
+python cli.py comment                       # état lu dans le registre Supabase (aucun appel YouTube) : en attente ? échu ? texte prévu
+python cli.py comment --post --limit 3      # poste les vidéos échues (créneau passé, publiques, pas encore commentées), à contrôler sur YouTube ; puis sans --limit
+python cli.py comment --sync                # une fois à la mise en service : aligne le registre sur YouTube
 ```
 
 À la main dans YouTube Studio (l'API ne le permet pas) : régler la **« Vidéo associée »** de chaque Short (indiquée dans `studio.txt`), puis, une fois la vidéo publique, `python cli.py comment --post` (1er commentaire). L'épingler reste manuel et facultatif : l'API YouTube ne le permet pas.
@@ -100,7 +101,7 @@ Points d'attention :
 | Textes Studio | `python cli.py studio <id…>` ou `--all` |
 | Miniatures | `python cli.py thumbnail <id…>` ou `--all` (`--retro` : fond ville pixel art) |
 | Sous-titres | `python cli.py subs <id> [--langs ar,es] [--dry] [--force]` (défaut ar,es, pris dans `blocks[].subs`) · `python cli.py captions <id>` : renvoie les sous-titres d'une vidéo déjà publiée |
-| 1er commentaire | `python cli.py comment [ids…]` : état en lecture seule · `--post [--limit N]` : poste `publish.first_comment` sur les vidéos publiques sans commentaire de la chaîne (50 unités de quota chacun) |
+| 1er commentaire | `python cli.py comment [ids…]` : état lu dans le registre Supabase (aucun appel YouTube) · `--post [--limit N]` : poste `publish.first_comment` sur les vidéos échues · `--sync` : aligne le registre sur YouTube (mise en service). Tâche planifiée unique `comment_auto.bat`, toutes les 15 min de 11h à 21h : un passage sans vidéo échue ne coûte aucune unité de quota |
 | Dossier d'envoi manuel | `python cli.py pack <id>` |
 | Publication directe | `python cli.py publish <id> --platforms youtube --at "JJ/MM HH:MM" --dry` puis `--confirm-public` : YouTube est **programmé** (privé + `publishAt`, heure de Paris, `--at` obligatoire), avec miniature, playlist du pilier, « promotion rémunérée : non » et « IA : non » ; `--force` = doublon ; `publish-auth youtube` à relancer une fois pour le droit playlists |
 | Vraies questions civiques | `python cli.py fetch-question <mot> [--limit 10]` |

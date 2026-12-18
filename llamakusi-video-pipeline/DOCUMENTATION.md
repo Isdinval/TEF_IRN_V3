@@ -232,21 +232,29 @@ Cocher ensuite « Exécuter la tâche dès que possible si un démarrage planifi
 
 **Limites** : la « Vidéo associée » reste à régler à la main dans Studio. Les commentaires sont postés par la tâche `comment` (voir ci-dessous), pas par `auto`. La tâche planifiée Claude qui écrit le lot du lundi pousse son commit sur `main` ; si elle n'y arrive pas, le lot reste un patch à appliquer à la main (`git am`) et `auto` n'a rien à publier.
 
-### `comment` — 1er commentaire des vidéos publiques
+### `comment` — 1er commentaire (registre Supabase)
 
 ```
-python cli.py comment                       # état de toutes les vidéos de youtube_ids.yaml (lecture seule)
-python cli.py comment short-03 short-04     # seulement ces scripts
-python cli.py comment --post --limit 3      # poste (3 au maximum), à contrôler sur YouTube, puis sans --limit
+python cli.py comment                       # état des vidéos non terminées, lu dans le registre (aucun appel YouTube)
+python cli.py comment short-03 short-04     # seulement ces scripts (même terminés)
+python cli.py comment --post [--limit 3]    # poste les vidéos ÉCHUES (créneau passé + 10 min, publiques, pas encore commentées)
+python cli.py comment --sync                # aligne le registre sur YouTube : mise en service, puis à la demande
+python cli.py comment --post --quiet        # tâche planifiée : n'écrit rien quand il n'y a rien à faire
 ```
 
 **Pourquoi** : un premier commentaire de la chaîne lance l'engagement. Il est écrit avec le script (`publish.first_comment`), donc **différent pour chaque vidéo** et lié au fait central de son contenu. Formule : **accroche précise** (le piège, le chiffre ou la règle de la vidéo) + **question fermée** facile à répondre en une ligne (A ou B, oui ou non, un chiffre, un mot) + **consigne de réponse** (« Écris ton chiffre en commentaire »). 200 caractères maximum, un seul « ? », sans lien (souvent filtré), sans emoji, sans promesse de réponse, jamais d'ouverture générique du type « Toi, tu… ? ». Exemple : « Carte de résident, première demande : timbre fiscal à 250 € ou à 350 € ? Écris ton montant en commentaire. »
 
-**Fonctionnement** : id YouTube lu dans `youtube_ids.yaml` (script absent = « id inconnu ») ; une seule requête `videos.list` ne garde que les vidéos **publiques** (privées et programmées ignorées) ; pour chaque vidéo, `commentThreads.list` cherche un commentaire de premier niveau de la chaîne : s'il existe, la vidéo est ignorée (« déjà commenté », sans comparer les textes), sinon `commentThreads.insert` poste `first_comment`, avec 2,5 s de pause entre deux envois. Commentaires désactivés, texte absent ou erreur API sont signalés sans bloquer les autres vidéos ; le code retour est 1 s'il y a une erreur.
+**Registre** : tables Supabase `youtube_videos` (une ligne par vidéo : `youtube_id`, `url`, `publish_at` = créneau réel envoyé à YouTube, `public_at` = constatée publique, `comment_status` pending → posting → posted | skipped | failed, `comment_id`, tentatives, reprise, dernière erreur) et `youtube_captions` (une ligne par vidéo et par langue : pending | done | failed). Migration `supabase/migrations/20261218091839_youtube_videos_registry.sql` ; RLS sans policy, accès service_role seul (clé `SUPABASE_SERVICE_ROLE_KEY` déjà utilisée par la pipeline). La ligne est créée à l'envoi YouTube (`publish`/`auto`, avec l'heure programmée réelle, donc 12h30, 19h30, 11h00 le week-end ou un `--at` manuel : la tâche n'a pas besoin de la connaître). Republier un script (nouvel id YouTube) remet son commentaire et ses sous-titres à zéro.
+
+**Fonctionnement** : `comment --post` lit dans le registre les lignes `pending` dont `publish_at` + 10 min est passé (et les `posting` abandonnées depuis plus de 10 min). **Aucune ligne échue = aucun appel YouTube.** Sinon : un seul `videos.list` pour tout le lot (1 unité) ne garde que les vidéos publiques ; une vidéo pas encore publique reste en attente sans compter d'échec. Chaque vidéo publique est **réservée** par une écriture conditionnelle (`pending` → `posting`, verrou optimiste sur `updated_at` : deux passages simultanés ne postent jamais deux fois), puis `commentThreads.insert` poste `first_comment` (2,5 s de pause entre deux envois) et la ligne passe à `posted` avec l'id du commentaire. Une ligne restée en `posting` (arrêt brutal) est vérifiée sur YouTube (`commentThreads.list`) avant tout nouvel envoi. Erreurs : `commentsDisabled` → `skipped` (définitif) ; `quotaExceeded` ou `ineligibleAccount` → le passage s'arrête, la ligne redevient `pending`, aucune tentative comptée ; autre erreur → reprise après 15 min, 1 h, 4 h, puis `failed` après 3 tentatives (code retour 1, plus de reprise automatique ; `comment --post <id>` force un nouvel essai). Texte absent → reporté de 6 h. Registre injoignable : rien n'est posté.
+
+**Mise en service** (une fois, après la migration) : `python cli.py comment --sync` ajoute au registre les ids de `youtube_ids.yaml`, récupère `publish_at` / `public_at` (1 `videos.list` par tranche de 50 vidéos) et marque `posted` les vidéos publiques où la chaîne a déjà un commentaire (1 unité par vidéo, une seule fois). Contrôler ensuite : `python cli.py comment`.
+
+**Tâche planifiée Windows** : une seule, `comment_auto.bat`, répétée **toutes les 15 minutes de 11h00 à 21h00**, « ne pas démarrer une nouvelle instance » si elle tourne encore. À vide, un passage coûte une requête Supabase et aucune unité YouTube ; le commentaire part 10 à 25 minutes après l'heure de mise en ligne. Un PC éteint à l'heure dite n'est pas un problème : le passage suivant rattrape tout ce qui est échu. Le `.bat` force l'UTF-8 (`chcp 65001`, `PYTHONUTF8=1`) et `--quiet` n'écrit dans `comment_log.txt` que les passages qui ont quelque chose à rapporter.
 
 **Garde-fous** : sans `--post`, aucune écriture. `lint` (avec `--publish`) refuse un `first_comment` identique à celui d'un autre script ou contenant un lien, et signale un texte absent, de plus de 200 caractères ou sans `?`.
 
-**Quota** (10 000 unités par jour, partagées avec les sous-titres) : l'état coûte environ 1 unité par vidéo, chaque commentaire posté 50. Poster 28 commentaires ≈ 1 400 unités ; utiliser `--limit` pour étaler.
+**Quota** (10 000 unités par jour, partagées avec l'envoi des vidéos et les sous-titres) : un passage sans rien d'échu coûte 0 ; sinon 1 unité (`videos.list`) + 50 par commentaire posté. Avant le registre, chaque passage relisait toutes les vidéos publiques (~1 unité chacune, deux fois par jour) et pouvait même échouer sur une vidéo déjà commentée.
 
 **Limites** : l'API YouTube ne permet **pas d'épingler** un commentaire : c'est un geste manuel dans Studio (⋮ > Épingler), facultatif, et non suivi par le pipeline. Le commentaire est signé par la chaîne autorisée lors de `publish-auth youtube` (erreur 403 `ineligibleAccount` : compte non fusionné avec la chaîne ; autre 403 : relancer `publish-auth youtube`, droit `youtube.force-ssl`).
 
@@ -280,7 +288,7 @@ langue) ; (3) dans Claude : « Utilise le skill llamakusi-sous-titres sur <id> [
 enseignés restent en français, suivis de leur traduction.
 
 Envoi automatique : `publish` envoie les pistes (`captions.insert`, ~400 unités de quota par piste ; langues déjà présentes ignorées) ; si le quota
-est atteint, `python cli.py captions <id>` reprend le lendemain (fonctionne aussi pour une vidéo déjà publiée, id lu dans `published.json` ou `youtube_ids.yaml`).
+est atteint, `python cli.py captions <id>` reprend le lendemain (fonctionne aussi pour une vidéo déjà publiée, id lu dans `published.json` ou `youtube_ids.yaml`). Les pistes envoyées sont suivies dans `youtube_captions` : une vidéo déjà suivie n'est plus interrogée (`captions.list`, 50 unités) et seules les langues pas encore `done` sont envoyées ; une vidéo qui vient d'être envoyée n'a rien à vérifier. Une vidéo publiée avant le registre est interrogée une seule fois, puis suivie.
 
 Envoi manuel : YouTube Studio → *Sous-titres* → *Ajouter une langue* → *Importer un fichier* → **avec minutage**. Codes YouTube : `ar`, `en`, `es`,
 `zh-Hans` (chinois simplifié). Un `.srt` français est aussi produit : YouTube indexe les pistes de sous-titres (bon pour le SEO).

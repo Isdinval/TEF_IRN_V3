@@ -11,15 +11,17 @@ import re
 import secrets
 import time
 import webbrowser
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
+from zoneinfo import ZoneInfo
 
 import requests
 import yaml
 
 from . import config, schema, subtitles
+from . import video_registry as registry
 from .schema import VideoScript
 from .thumbnail import STYLE_NAMES, thumbnail_path, tiktok_cover_path, variant_count
 
@@ -376,10 +378,27 @@ def _add_to_playlist(script: VideoScript, video_id: str, h: dict[str, str]) -> N
           json={"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": video_id}}})
 
 
-def _send_captions(script: VideoScript, bdir: Path, video_id: str, h: dict[str, str]) -> list[str]:
+def _track(fn, *a, **kw) -> None:
+    """Note l'état dans le registre sans jamais faire échouer un envoi (la vidéo est déjà en ligne) : `comment --sync` rattrape."""
+    try:
+        fn(*a, **kw)
+    except registry.RegistryError:
+        pass
+
+
+def _resp_id(resp) -> str | None:
+    try:
+        return (resp.json() or {}).get("id")
+    except ValueError:
+        return None
+
+
+def _send_captions(script: VideoScript, bdir: Path, video_id: str, h: dict[str, str], fresh: bool = False) -> list[str]:
     """Envoie les pistes .srt (fr + langues de la config) via `captions.insert` ; les langues déjà présentes sont ignorées.
     Régénère les .srt depuis les traductions du skill llamakusi-sous-titres (les langues sans traduction sont
-    signalées, pas envoyées). Renvoie des avertissements, jamais d'exception : la vidéo est déjà en ligne. Quota API : environ 400 unités par piste (voir `captions <id>` pour reprendre)."""
+    signalées, pas envoyées). Renvoie des avertissements, jamais d'exception : la vidéo est déjà en ligne. Quota API : environ 400 unités par piste (voir `captions <id>` pour reprendre).
+    Registre Supabase : une vidéo déjà suivie n'est plus interrogée (`captions.list`, 50 unités) ; `fresh` = vidéo
+    envoyée à l'instant, aucune piste à chercher."""
     langs, missing = sub_langs(script), []
     if (bdir / "words.json").exists():
         try:
@@ -391,11 +410,26 @@ def _send_captions(script: VideoScript, bdir: Path, video_id: str, h: dict[str, 
         langs = [x for x in langs if (bdir / f"subs.{x}.srt").exists()]
     if not langs:
         return []
-    try:
-        have = {i.get("snippet", {}).get("language") for i in
-                _http("GET", f"{YT_API}/captions?part=snippet&videoId={video_id}", headers=h).json().get("items", [])}
-    except PublishError as e:
-        return [f"sous-titres non envoyés ({e})"]
+    tracked: dict[str, dict] = {}
+    if not fresh:
+        try:
+            registry.register(script.id, video_id, script.title)
+            tracked = registry.caption_rows(script.id)
+        except registry.RegistryError:
+            tracked = {}
+    if fresh:
+        have: set = set()
+    elif tracked:                                            # déjà suivie : le registre sait ce qui est parti
+        have = {lang for lang, r in tracked.items() if r["status"] == "done"}
+    else:
+        try:
+            have = {i.get("snippet", {}).get("language") for i in
+                    _http("GET", f"{YT_API}/captions?part=snippet&videoId={video_id}", headers=h).json().get("items", [])}
+        except PublishError as e:
+            return [f"sous-titres non envoyés ({e})"]
+        for lang in langs:
+            if lang in have:
+                _track(registry.mark_caption, script.id, lang, "done")
     notes = ([f"traductions manquantes ({', '.join(missing)}) : dans Claude « Utilise le skill llamakusi-sous-titres sur {script.id} », "
               f"puis python cli.py captions {script.id}"] if missing else [])
     for lang in langs:
@@ -405,13 +439,16 @@ def _send_captions(script: VideoScript, bdir: Path, video_id: str, h: dict[str, 
             r = _http("POST", f"{YT_UPLOAD}/captions?uploadType=resumable&part=snippet",
                       headers={**h, "X-Upload-Content-Type": "application/octet-stream"},
                       json={"snippet": {"videoId": video_id, "language": lang, "name": SUB_TRACK_NAMES.get(lang, lang), "isDraft": False}})
-            _http("PUT", r.headers["Location"], headers={**h, "Content-Type": "application/octet-stream"},
-                  data=(bdir / f"subs.{lang}.srt").read_bytes())
+            sent = _http("PUT", r.headers["Location"], headers={**h, "Content-Type": "application/octet-stream"},
+                         data=(bdir / f"subs.{lang}.srt").read_bytes())
+            _track(registry.mark_caption, script.id, lang, "done", _resp_id(sent))
         except PublishError as e:
             notes.append(f"sous-titres {lang} non envoyés ({e})")
             if "quota" in str(e).lower():                    # inutile d'insister : reprendre demain
                 notes.append(f"quota API atteint : relancer demain `python cli.py captions {script.id}`")
                 break
+            _track(registry.mark_caption, script.id, lang, "failed", error=str(e),
+                   attempts=tracked.get(lang, {}).get("attempts", 0) + 1)
     return notes
 
 
@@ -463,38 +500,156 @@ def _has_channel_comment(video_id: str, channel_id: str, h: dict[str, str], max_
     return False
 
 
-def youtube_comments(script_ids: list[str] | None, post: bool, limit: int | None = None) -> list[str]:
-    """1er commentaire des vidéos publiques (ids de `youtube_ids.yaml`). Sans `post` : état seul (aucune écriture).
-    Une vidéo où la chaîne a déjà un commentaire de premier niveau est ignorée. Une ligne de résultat par script."""
-    ids = _youtube_ids()
-    wanted = script_ids or list(ids)
-    known = [i for i in wanted if i in ids]
-    lines = [f"{i:<12} id YouTube inconnu (youtube_ids.yaml)" for i in wanted if i not in ids]
+_PARIS = ZoneInfo("Europe/Paris")
+
+
+def _first_comment(script_id: str) -> str | None:
+    try:
+        return schema.find_script(config.SCRIPTS_DIR, script_id).publish.first_comment
+    except FileNotFoundError:
+        return None
+
+
+def _comment_state(r: dict, at: datetime) -> str:
+    """État d'une ligne du registre, en une phrase (aucun appel réseau)."""
+    st = r["comment_status"]
+    if st == "posted":
+        c = registry.parse(r.get("commented_at"))
+        return "déjà commenté" + (f" ({c.astimezone(_PARIS):%d/%m %H:%M})" if c else "")
+    if st == "skipped":
+        return "commentaires désactivés : ignorée"
+    if st == "failed":
+        return f"✗ échec après {r.get('comment_attempts', 0)} essais : {r.get('last_error') or '?'}"
+    p = registry.parse(r.get("publish_at"))
+    if p and at < p + registry.GRACE:
+        return f"en attente : publication prévue {p.astimezone(_PARIS):%d/%m %H:%M}"
+    return "à poster"
+
+
+def _comments(script_ids: list[str] | None, post: bool, limit: int | None) -> list[str]:
+    at = registry.now()
+    if not post:                                             # état seul : registre uniquement, aucun appel YouTube
+        rows = registry.list_videos(script_ids) if script_ids else registry.list_videos(statuses=["pending", "posting", "failed"])
+        lines = [f"{s:<12} inconnu du registre (python cli.py comment --sync)" for s in script_ids or []
+                 if s not in {r["script_id"] for r in rows}]
+        for r in rows:
+            state = _comment_state(r, at)
+            if state == "à poster":
+                state += f" : {_first_comment(r['script_id']) or 'texte absent (publish.first_comment)'}"
+            lines.append(f"{r['script_id']:<12} {state}")
+        return lines
+    due = registry.due_comments(at, script_ids)
+    lines = []
+    if script_ids:                                           # ids demandés : une ligne chacun, même sans rien à faire
+        rows, due_ids = {r["script_id"]: r for r in registry.list_videos(script_ids)}, {r["script_id"] for r in due}
+        lines = [f"{s:<12} " + (_comment_state(rows[s], at) if s in rows else "inconnu du registre (python cli.py comment --sync)")
+                 for s in script_ids if s not in due_ids]
+    if not due:
+        return lines
     h = _youtube_headers()
-    public, me, sent = _public_ids([ids[i] for i in known], h), _channel_id(h), 0
-    for sid in known:
-        video_id, text = ids[sid], schema.find_script(config.SCRIPTS_DIR, sid).publish.first_comment
-        if video_id not in public:
-            state = "non publique : ignorée"
-        elif not text:
-            state = "texte absent (publish.first_comment)"
-        else:
-            try:
-                if _has_channel_comment(video_id, me, h):
-                    state = "déjà commenté"
-                elif not post:
-                    state = f"à poster : {text}"
-                elif limit is not None and sent >= limit:
-                    state = "à poster (limite atteinte)"
-                else:
-                    _http("POST", f"{YT_API}/commentThreads?part=snippet", headers=h, json={"snippet": {
-                        "videoId": video_id, "topLevelComment": {"snippet": {"textOriginal": text}}}})
-                    sent, state = sent + 1, "✓ posté"
-                    time.sleep(2.5)
-            except PublishError as e:
-                state = "✗ commentaires désactivés" if "commentsDisabled" in str(e) else f"✗ {e}"
-        lines.append(f"{sid:<12} {state}")
+    public, me, sent = _public_ids([r["youtube_id"] for r in due], h), None, 0     # 1 appel pour tous les échus
+    for r in due:
+        sid, vid = r["script_id"], r["youtube_id"]
+        if vid not in public:
+            lines.append(f"{sid:<12} pas encore publique : reste en attente")
+            continue
+        text = _first_comment(sid)
+        if not text:
+            registry.defer(sid, "texte absent (publish.first_comment)", timedelta(hours=6))
+            lines.append(f"{sid:<12} texte absent (publish.first_comment)")
+            continue
+        if limit is not None and sent >= limit:
+            lines.append(f"{sid:<12} à poster (limite atteinte)")
+            continue
+        try:
+            if r["comment_status"] == "posting":             # interruption au passage précédent : vérifier avant de reposter
+                me = me or _channel_id(h)
+                if _has_channel_comment(vid, me, h):
+                    registry.mark_posted(sid, None, r.get("comment_attempts", 0), detected=True)
+                    lines.append(f"{sid:<12} déjà commenté (repris après interruption)")
+                    continue
+            if not registry.claim_comment(r, at):
+                lines.append(f"{sid:<12} déjà pris par un autre passage")
+                continue
+            res = _http("POST", f"{YT_API}/commentThreads?part=snippet", headers=h, json={"snippet": {
+                "videoId": vid, "topLevelComment": {"snippet": {"textOriginal": text}}}})
+            registry.mark_posted(sid, _resp_id(res), r.get("comment_attempts", 0) + 1)
+            sent += 1
+            lines.append(f"{sid:<12} ✓ posté")
+            time.sleep(2.5)
+        except PublishError as e:
+            msg = str(e)
+            if "commentsDisabled" in msg:
+                registry.mark_skipped(sid, msg)
+                lines.append(f"{sid:<12} ✗ commentaires désactivés")
+            elif "quota" in msg.lower() or "ineligibleAccount" in msg:      # inutile d'insister : la tentative ne compte pas
+                registry.release(sid)
+                lines.append(f"{sid:<12} ✗ {msg} : reprise au prochain passage")
+                break
+            else:
+                lines.append(f"{sid:<12} ✗ {msg} ({registry.mark_error(r, msg)})")
     return lines
+
+
+def youtube_comments(script_ids: list[str] | None = None, post: bool = False, limit: int | None = None) -> list[str]:
+    """1er commentaire des vidéos ÉCHUES du registre Supabase (créneau passé, vidéo publique, pas encore commenté).
+    Sans `post` : état seul, aucun appel YouTube. Rien d'échu = aucun appel YouTube. Ids explicites : aussi les échecs.
+    Registre injoignable : rien n'est posté (échec sûr). Une ligne de résultat par vidéo concernée."""
+    try:
+        return _comments(script_ids, post, limit)
+    except registry.RegistryError as e:
+        raise PublishError(f"registre Supabase : {e}") from e
+
+
+def youtube_sync() -> list[str]:
+    """Aligne le registre sur YouTube : ajoute les ids de `youtube_ids.yaml` (amorçage), rafraîchit créneaux et vidéos
+    publiques, détecte les commentaires déjà présents. Quota : 1 unité par tranche de 50 vidéos + 1 par vidéo publique
+    non marquée commentée. À lancer une fois à la mise en service, puis à la demande."""
+    try:
+        return _sync()
+    except registry.RegistryError as e:
+        raise PublishError(f"registre Supabase : {e}") from e
+
+
+def _sync() -> list[str]:
+    h, at, lines, me = _youtube_headers(), registry.now(), [], None
+    known = {r["script_id"]: r for r in registry.list_videos()}
+    for sid, vid in _youtube_ids().items():
+        if known.get(sid, {}).get("youtube_id") != vid:
+            try:
+                title = schema.find_script(config.SCRIPTS_DIR, sid).title
+            except FileNotFoundError:
+                title = None
+            registry.register(sid, vid, title)
+            lines.append(f"{sid:<12} ajouté au registre")
+    rows = {r["youtube_id"]: r for r in registry.list_videos() if r.get("youtube_id")}
+    ids = list(rows)
+    for i in range(0, len(ids), 50):
+        items = _http("GET", f"{YT_API}/videos?part=snippet,status&id={','.join(ids[i:i + 50])}", headers=h).json().get("items", [])
+        for it in items:
+            r, st, sn = rows[it["id"]], it.get("status", {}), it.get("snippet", {})
+            sid, public, fields = r["script_id"], st.get("privacyStatus") == "public", {}
+            if st.get("publishAt"):                          # programmée : l'heure de YouTube fait foi
+                if registry.parse(st["publishAt"]) != registry.parse(r.get("publish_at")):
+                    fields["publish_at"] = st["publishAt"]
+            elif public and not r.get("publish_at") and sn.get("publishedAt"):
+                fields["publish_at"] = sn["publishedAt"]
+            if public and not r.get("public_at"):
+                fields["public_at"] = sn.get("publishedAt") or registry.iso(at)
+            if fields:
+                registry.update(sid, **fields)
+                lines.append(f"{sid:<12} mis à jour : {', '.join(fields)}")
+            if public and r["comment_status"] == "pending":
+                try:
+                    me = me or _channel_id(h)
+                    if _has_channel_comment(it["id"], me, h):
+                        registry.mark_posted(sid, None, r.get("comment_attempts", 0), detected=True)
+                        lines.append(f"{sid:<12} déjà commenté (détecté)")
+                except PublishError as e:
+                    if "commentsDisabled" in str(e):
+                        registry.mark_skipped(sid, str(e))
+                    lines.append(f"{sid:<12} ✗ {e}")
+    return lines or ["registre à jour"]
 
 
 def _send_youtube(script: VideoScript, bdir: Path, video: Path, t: dict) -> str:
@@ -509,6 +664,10 @@ def _send_youtube(script: VideoScript, bdir: Path, video: Path, t: dict) -> str:
         info = _http("PUT", r.headers["Location"], headers={**h, "Content-Type": "video/mp4"}, data=f).json()
     link, notes = f"https://youtu.be/{info['id']}", []
     _record_youtube_id(script, info["id"])
+    try:                                                     # registre Supabase : id + créneau réel, dès l'envoi
+        registry.register(script.id, info["id"], t["title"], registry.parse(t.get("publish_at")))
+    except registry.RegistryError as e:
+        notes.append(f"registre Supabase non mis à jour ({e}) : python cli.py comment --sync")
     if not info.get("status", {}).get("publishAt"):
         notes.append("programmation NON prise en compte (vidéo privée) : projet API non audité ? Programmer à la main dans Studio")
     thumb = next((p for p in (bdir / "thumbnail.png", bdir / "thumbnail.jpg") if p.exists()), None)
@@ -525,7 +684,7 @@ def _send_youtube(script: VideoScript, bdir: Path, video: Path, t: dict) -> str:
         _add_to_playlist(script, info["id"], h)
     except PublishError as e:
         notes.append(f"playlist non renseignée ({e}) ; si HTTP 403 : relancer `publish-auth youtube` (nouveau droit)")
-    notes += _send_captions(script, bdir, info["id"], h)
+    notes += _send_captions(script, bdir, info["id"], h, fresh=True)
     return link + "".join(f"  ⚠ {n}" for n in notes)
 
 

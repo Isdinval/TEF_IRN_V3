@@ -27,3 +27,13 @@ def _reset_layout_profile():
     config.use_profile("short")
     yield
     config.use_profile("short")
+
+
+@pytest.fixture(autouse=True)
+def fake_db(monkeypatch):
+    """Registre Supabase : jamais de réseau en test, un faux en mémoire à la place (renvoyé pour inspection)."""
+    from pipeline import video_registry
+    from tests.fake_supabase import FakeSupabase
+    db = FakeSupabase()
+    monkeypatch.setattr(video_registry, "_rest", db)
+    return db

@@ -17,7 +17,8 @@
   python cli.py captions short-03            # envoie les pistes .srt d'une vidéo déjà publiée (reprise après quota)
   python cli.py auto [--dry]                 # cycle SANS intervention : pull, approve (lint), build, publication YouTube programmée, push
   python cli.py tiktok short-03 --at "JJ/MM HH:MM" [--dry]  # programme le Short sur TikTok (API Buffer) ; --schema : schéma Buffer
-  python cli.py comment [--post] [ids…]      # 1er commentaire des vidéos publiques : état sans option, --post pour l'envoyer
+  python cli.py comment [--post] [ids…]      # 1er commentaire (registre Supabase) : état sans option, --post poste les vidéos échues
+  python cli.py comment --sync               # aligne le registre sur YouTube (mise en service, puis à la demande)
   python cli.py list                         # état de tous les scripts
   python cli.py quiz co <uuid-question>        # Short Quiz (pilier G) depuis une question CO/CE de la base
   python cli.py new short-06 --pillar D      # crée un squelette de script à remplir
@@ -699,15 +700,20 @@ def cmd_tiktok(args) -> int:
 
 
 def cmd_comment(args) -> int:
-    """1er commentaire des vidéos publiques : sans option, état en lecture seule ; `--post` envoie (une fois par vidéo)."""
+    """1er commentaire (registre Supabase) : sans option, état sans appel YouTube ; `--post` poste les vidéos échues ;
+    `--sync` aligne le registre sur YouTube. `--quiet` (tâche planifiée) : n'écrit rien quand il n'y a rien à faire."""
     try:
-        lines = publish_mod.youtube_comments(args.ids or None, args.post, args.limit)
+        lines = publish_mod.youtube_sync() if args.sync else publish_mod.youtube_comments(args.ids or None, args.post, args.limit)
+        err = None
     except publish_mod.PublishError as e:
-        print(f"✗ {e}")
-        return 1
-    for line in lines:
+        lines, err = [f"✗ {e}"], 1
+    if args.quiet and not lines:
+        return 0
+    if args.quiet:
+        print(f"===== {datetime.now(ZoneInfo('Europe/Paris')):%d/%m/%Y %H:%M:%S}")
+    for line in lines or ["rien d'échu (aucun appel YouTube)"]:
         print(f"  {line}")
-    return 1 if any("✗" in x for x in lines) else 0
+    return err or (1 if any("✗" in x for x in lines) else 0)
 
 
 def cmd_pack(args) -> int:
@@ -926,10 +932,12 @@ def main() -> int:
     p.add_argument("id")
     p.set_defaults(fn=cmd_captions)
 
-    p = sub.add_parser("comment", help="1er commentaire des vidéos publiques (état sans option ; --post pour l'envoyer)")
+    p = sub.add_parser("comment", help="1er commentaire (registre Supabase : état sans option ; --post pour poster les vidéos échues ; --sync)")
     p.add_argument("ids", nargs="*", help="ids de scripts (défaut : tout youtube_ids.yaml)")
     p.add_argument("--post", action="store_true", help="poste les commentaires manquants (50 unités de quota chacun)")
     p.add_argument("--limit", type=int, help="nombre maximum de commentaires postés")
+    p.add_argument("--sync", action="store_true", help="aligne le registre sur YouTube (ids de youtube_ids.yaml, créneaux, commentaires déjà présents)")
+    p.add_argument("--quiet", action="store_true", help="tâche planifiée : n'écrit que s'il y a quelque chose à rapporter")
     p.set_defaults(fn=cmd_comment)
 
     p = sub.add_parser("pack", help="prépare l'envoi MANUEL dans YouTube Studio (titre, description, chapitres, fichiers)")
