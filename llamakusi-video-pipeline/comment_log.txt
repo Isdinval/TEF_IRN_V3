@@ -411,3 +411,6 @@ UnicodeEncodeError: 'charmap' codec can't encode character '\u2713' in position 
   short-35     non publique : ignorée
   short-36     non publique : ignorée
   short-37     non publique : ignorée
+===== 19/12/2026 12:00:52
+  short-32     ✓ posté
+  short-33     ✓ posté
