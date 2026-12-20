@@ -25,15 +25,17 @@ def _base_url() -> str:
 
 
 def _headers() -> dict:
-    """Clé : SUPABASE_SERVICE_ROLE_KEY (comme l'app Next), sinon SUPABASE_ANON_KEY.
+    """Clé : SUPABASE_SECRET_KEY (comme l'app Next), sinon l'ancien nom SUPABASE_SERVICE_ROLE_KEY,
+    sinon SUPABASE_PUBLISHABLE_KEY / SUPABASE_ANON_KEY (legacy).
 
-    ⚠ La service role contourne la RLS : la protection « questions relues uniquement » repose
-    donc sur le filtre `reviewed=eq.true` de fetch_questions() (ne jamais le retirer).
+    ⚠ La clé secrète/service role contourne la RLS : la protection « questions relues uniquement »
+    repose donc sur le filtre `reviewed=eq.true` de fetch_questions() (ne jamais le retirer).
     Les nouvelles clés `sb_secret_…` ne sont pas des JWT : header `apikey` seul.
     """
-    key = config.env("SUPABASE_SERVICE_ROLE_KEY") or config.env("SUPABASE_ANON_KEY")
+    key = (config.env("SUPABASE_SECRET_KEY") or config.env("SUPABASE_SERVICE_ROLE_KEY")
+           or config.env("SUPABASE_PUBLISHABLE_KEY") or config.env("SUPABASE_ANON_KEY"))
     if not key:
-        raise RuntimeError("clé Supabase manquante : SUPABASE_SERVICE_ROLE_KEY dans .env "
+        raise RuntimeError("clé Supabase manquante : SUPABASE_SECRET_KEY dans .env "
                            "(ou dans ../.env.local de l'app)")
     headers = {"apikey": key}
     if key.count(".") == 2:            # JWT (clés historiques anon / service_role)

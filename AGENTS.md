@@ -268,8 +268,8 @@ Depuis le 2026-09-22 : `hasFullExam` (voir `src/lib/entitlements.ts`) verrouille
 
 ```
 NEXT_PUBLIC_SUPABASE_URL
-NEXT_PUBLIC_SUPABASE_ANON_KEY
-SUPABASE_SERVICE_ROLE_KEY
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+SUPABASE_SECRET_KEY
 OPENAI_API_KEY
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 STRIPE_SECRET_KEY
@@ -282,7 +282,7 @@ STRIPE_PRICE_SUPER_PREMIUM_MONTHLY / STRIPE_PRICE_SUPER_PREMIUM_4MONTHS
                                 (IDs `price_…` Stripe, différents en test et en production — voir src/lib/stripe-plans.ts)
 NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN (erreur levée en dev si absente)
 NEXT_PUBLIC_POSTHOG_HOST          (erreur levée en dev si absente)
-SUPABASE_SERVICE_ROLE_KEY       (server-only, jobs cron/admin — voir src/lib/supabase-admin.ts)
+SUPABASE_SECRET_KEY             (server-only, jobs cron/admin — voir src/lib/supabase-admin.ts)
 RESEND_API_KEY                  (rappels email SRS, voir /api/cron/srs-reminders)
 RESEND_FROM_EMAIL
 CRON_SECRET                     (vérifie l'appel Vercel Cron sur /api/cron/srs-reminders et /api/cron/expire-forfaits)
