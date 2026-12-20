@@ -288,6 +288,8 @@ RESEND_FROM_EMAIL
 CRON_SECRET                     (vérifie l'appel Vercel Cron sur /api/cron/srs-reminders et /api/cron/expire-forfaits)
 ```
 
+Convention des clés Supabase (publishable/secret), règle sur les secrets dans `.env*`, et procédure de rotation : `docs/ops/supabase-api-keys.md`.
+
 ---
 
 ## Ce qu'il ne faut jamais faire
