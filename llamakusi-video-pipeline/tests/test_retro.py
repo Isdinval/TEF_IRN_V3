@@ -85,3 +85,21 @@ def test_chapter_title_is_dark_on_day_theme():
         assert ink_px(layers.render_chapter(1, "Titre", False)) == 0
     finally:
         config.use_profile("short")
+
+
+def test_season_fetes_window_auto_and_forced(monkeypatch):
+    import datetime
+    monkeypatch.setattr(config, "SEASON", "auto")
+    day = datetime.date
+    assert config.retro_season(day(2026, 12, 14)) == "standard" and config.retro_season(day(2026, 12, 15)) == "fetes"
+    assert config.retro_season(day(2026, 12, 31)) == "fetes" and config.retro_season(day(2027, 1, 31)) == "fetes"   # à cheval sur 2 années
+    assert config.retro_season(day(2027, 2, 1)) == "standard" and config.retro_season(day(2026, 7, 1)) == "standard"
+    monkeypatch.setattr(config, "SEASON", "standard")
+    assert config.retro_season(day(2026, 12, 25)) == "standard"
+    monkeypatch.setattr(config, "SEASON", "fetes")
+    assert config.retro_season(day(2026, 7, 1)) == "fetes"
+
+
+def test_season_is_passed_to_remotion_props():
+    src = (Path(__file__).parent.parent / "pipeline" / "retro.py").read_text(encoding="utf-8")
+    assert src.count('"season": config.retro_season()') == 2                  # vidéo ET miniature/couverture (même fond)

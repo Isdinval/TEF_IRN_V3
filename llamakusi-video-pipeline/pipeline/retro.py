@@ -205,7 +205,7 @@ def render(build_dir: Path, tl: dict, music: Path, theme: str = "night", log=pri
              "spriteDir": f"sprites/{sprite_dir.name}", "ground": (lay["mascot_bottom"] - (LONG_RAISE if land else 0)) // 4,
              "mascotH": lay["mascot_h"], "glyphMinY": 0 if land else (lay["subs_cy"] + 60) // 4,
              "w": 480 if land else 270, "h": 270 if land else 480, "mx": lay["mascot_cx"] // 4,
-             "theme": theme, "react": config.RETRO_REACT}
+             "theme": theme, "season": config.retro_season(), "react": config.RETRO_REACT}
     code = "".join((RETRO_DIR / "src" / f).read_text(encoding="utf-8") for f in ("Retro.tsx", "Root.tsx"))
     sig = hashlib.sha1((json.dumps(props, sort_keys=True) + code).encode()).hexdigest()
     out, marker = build_dir / "retro_bg.mp4", build_dir / "retro_bg.sig"
@@ -250,7 +250,7 @@ def thumb_background(script_id: str, w: int, h: int, theme: str = "night") -> Im
     land = w > h
     ground = 210 if land else 385
     props = {"features": one, "states": [{"f0": 0, "name": "neutre"}], "sizes": {}, "spriteDir": "", "ground": ground, "mascotH": 0,
-             "glyphMinY": 0, "theme": theme, "react": 1.0, "bgOnly": True, "accent": [224, 185, 85],
+             "glyphMinY": 0, "theme": theme, "season": config.retro_season(), "react": 1.0, "bgOnly": True, "accent": [224, 185, 85],
              "w": 480 if land else 270, "h": 270 if land else 480, "mx": 390 if land else 135}
     code = (RETRO_DIR / "src" / "Retro.tsx").read_text(encoding="utf-8")
     key = hashlib.sha1((json.dumps(props, sort_keys=True) + code).encode()).hexdigest()[:16]

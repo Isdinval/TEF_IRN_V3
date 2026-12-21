@@ -5,12 +5,12 @@ import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 // Logique en unités de 4 px : Short = canvas 270×480 (→ 1080×1920), Long = 480×270 (→ 1920×1080), choisi par les props w/h. Tout vient des props (pipeline/retro.py) : rien de statique.
 type C = number[];
 type Feat = {frames: number; framesPerBeat: number; bands: number[][]; bass: number[]; mid: number[]; high: number[]; beatAge: number[]; barAge: number[]; barIdx: number[]};
-export type RetroProps = {features: Feat; states: {f0: number; name: string}[]; sizes: Record<string, number[]>; spriteDir: string; ground: number; mascotH: number; glyphMinY: number; w?: number; h?: number; mx?: number; theme?: string; react?: number; bgOnly?: boolean; accent?: number[]};
+export type RetroProps = {features: Feat; states: {f0: number; name: string}[]; sizes: Record<string, number[]>; spriteDir: string; ground: number; mascotH: number; glyphMinY: number; w?: number; h?: number; mx?: number; theme?: string; season?: string; react?: number; bgOnly?: boolean; accent?: number[]};
 
 let FT: Feat = null as unknown as Feat;
 export let W = 270, H = 480, MX = 135;   // taille du canvas logique et x de la mascotte (props)
 let GROUND = 395, FPB = 19.5, STATE_LEN = 156, GLYPH_MIN_Y = 290;
-let DAY = false, REACT = 0.6, ACC_OVERRIDE: C | null = null;   // thème jour · réactivité du FOND à la musique (calmée pour la lecture) · accent imposé
+let DAY = false, FETES = false, REACT = 0.6, ACC_OVERRIDE: C | null = null;   // thème jour · réactivité du FOND à la musique (calmée pour la lecture) · accent imposé
 const STATES = [
   {name: 'neutre', poses: [1, 2], accent: [139, 124, 246]},
   {name: 'perplexe', poses: [1, 4], accent: [122, 140, 200]},
@@ -235,29 +235,209 @@ const IslandFront: React.FC<{f: number; S: ReturnType<typeof sig>}> = ({f, S}) =
   );
 };
 
+// ---------- SAISON « FÊTES » (rouge & or) : collines, chalets, sapins, guirlande, neige, traîneau — props.season === 'fetes' ----------
+// Même moteur que drawBg (canvas pixel, tramage Bayer, signaux musicaux) mais décor de Noël. Le rendu standard n'est pas touché.
+const FRED: C = [205, 36, 56], FGOLD: C = [248, 190, 70], FGREEN: C = [26, 110, 72], FICE: C = [178, 214, 246], FSNOW: C = [250, 252, 255];
+const FACC: Record<string, C> = {neutre: [214, 60, 72], perplexe: [150, 200, 240], reflechit: [90, 190, 130], victorieux: [248, 190, 70]};   // accent par état (liseré mascotte, onde de sol)
+const BULBS: C[] = [FRED, FGOLD, FGREEN, FICE];
+type FPal = {sky: C[]; hills: C[]; tree: C; ground: C; shade: C; glow: C};
+const FP: Record<string, FPal> = {
+  night: {sky: [[52, 6, 22], [104, 16, 34], [160, 34, 46], [232, 128, 74]], hills: [[132, 52, 74], [178, 100, 116], [222, 170, 182]], tree: [20, 96, 64], ground: [196, 138, 152], shade: [150, 88, 106], glow: [255, 206, 120]},
+  day: {sky: [[226, 108, 104], [240, 150, 132], [250, 196, 164], [255, 232, 196]], hills: [[240, 186, 180], [252, 216, 208], [255, 244, 240]], tree: [32, 116, 80], ground: [255, 246, 244], shade: [240, 208, 206], glow: [255, 232, 170]},
+};
+const drawFetes = (ctx: CanvasRenderingContext2D, f: number, si: number, lf: number) => {
+  const P = DAY ? FP.day : FP.night, S = sig(f, REACT), nm = STATES[si].name, G = GROUND, k = G / 395, buf = new Uint8ClampedArray(W * H * 4);
+  const set = (x: number, y: number, c: C) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; buf[o] = c[0]; buf[o + 1] = c[1]; buf[o + 2] = c[2]; buf[o + 3] = 255; };
+  const bl = (x: number, y: number, c: C, a: number) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; buf[o] += (c[0] - buf[o]) * a; buf[o + 1] += (c[1] - buf[o + 1]) * a; buf[o + 2] += (c[2] - buf[o + 2]) * a; };
+  const rect = (x: number, y: number, w: number, h: number, c: C) => { x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, c); };
+  const pq = q(S.beat * 0.6 + S.bass * 0.4), bi = Math.floor(f / FPB), acc: C = ACC_OVERRIDE ?? FACC[nm];
+  // 1. ciel dithéré + lueur d'horizon qui respire sur les basses
+  for (let y = 0; y < H; y++) { const t = Math.min(1, y / G) * 3, i = Math.min(2, Math.floor(t)), fr = t - i; for (let x = 0; x < W; x++) set(x, y, bayer(x, y) < fr ? P.sky[i + 1] : P.sky[i]); }
+  const gh = Math.round(130 * k);
+  for (let y = G - gh; y < G; y++) for (let x = 0; x < W; x++) if (bayer(x, y) < ((y - (G - gh)) / gh) * 0.5) bl(x, y, P.glow, (DAY ? 0.22 : 0.3) + 0.08 * pq);
+  // 2. étoiles qui scintillent (nuit) · nuages qui dérivent (jour)
+  if (!DAY) for (let i = 0; i < 50; i++) {
+    const x = Math.floor(hash(i * 1.7) * W), y = 26 + Math.floor(hash(i * 2.9 + 0.5) * Math.max(10, G - 166)), tw = (Math.floor(f / 8) + i) % 6, c: C = tw === 0 ? [255, 255, 255] : i % 3 === 0 ? [255, 240, 190] : [200, 214, 240];
+    set(x, y, c); if (tw === 0) { set(x - 1, y, c); set(x + 1, y, c); set(x, y - 1, c); set(x, y + 1, c); }
+  } else for (let i = 0; i < 5; i++) {
+    const cx = Math.round(((hash(i * 2.7) * (W + 80) + f * 0.05 * (1 + i * 0.35)) % (W + 80)) - 40), cy = 28 + Math.floor(hash(i + 9) * 45), sc = 0.8 + hash(i + 4) * 0.6;
+    [[-14, 2, 28], [-22, 5, 44], [-10, 8, 22]].forEach(([ox, oy, w]) => rect(cx + ox * sc, cy + oy, w * sc, 4, [255, 252, 250]));
+  }
+  // 3. lune / soleil d'hiver : halo qui pulse sur les basses
+  const mx = W > H ? W - 56 : W - 32, my = W > H ? 46 : 70, hr = 24 + Math.round(4 * pq);
+  for (let y = -hr; y <= hr; y++) for (let x = -hr; x <= hr; x++) {
+    const r = Math.hypot(x, y);
+    if (r <= 14) set(mx + x, my + y, DAY ? [255, 236, 160] : [252, 244, 214]);
+    else if (r < hr && bayer(mx + x, my + y) < (1 - (r - 14) / (hr - 14)) * (0.3 + 0.12 * pq)) set(mx + x, my + y, mix(P.glow, [255, 255, 255], 0.2));
+  }
+  // 4. traîneau du Père Noël : traverse le ciel en boucle, renne aux pattes animées, traînée dorée qui scintille
+  {
+    const sx = Math.round((f % (W + 120)) - 70), sy = (W > H ? 28 : 44) + Math.round(Math.sin(f / 18) * 2), rc: C = DAY ? [150, 100, 70] : [236, 204, 160];
+    for (let j = 0; j < 14; j++) if ((f + j) % 4 < 3) set(sx - 4 - j * 2, sy + 6 + Math.floor(j / 3), j % 2 ? FGOLD : [255, 244, 190]);
+    rect(sx - 2, sy + 4, 11, 3, FRED); rect(sx - 3, sy + 2, 3, 3, FRED); rect(sx + 8, sy + 2, 1, 3, FRED); rect(sx - 4, sy + 8, 14, 1, FGOLD); set(sx - 4, sy + 7, FGOLD); set(sx + 10, sy + 7, FGOLD);
+    rect(sx + 2, sy + 1, 3, 3, FSNOW); rect(sx + 3, sy, 2, 1, FRED);
+    for (const dx of [13, 24]) {
+      rect(sx + dx, sy + 4, 6, 2, rc); rect(sx + dx + 5, sy + 2, 3, 2, rc); set(sx + dx + 8, sy + 3, FRED); set(sx + dx + 6, sy, rc); set(sx + dx + 7, sy + 1, rc);
+      for (const lx of [0, 1, 4, 5]) { set(sx + dx + lx, sy + 6, rc); set(sx + dx + lx + (((f >> 2) + lx) % 2 ? 1 : -1), sy + 7, rc); }
+    }
+    rect(sx + 9, sy + 5, 5, 1, FGOLD); rect(sx + 19, sy + 5, 5, 1, FGOLD);
+  }
+  // 5. feux d'artifice (état « victorieux » = Nouvel An), derrière les collines
+  if (nm === 'victorieux') { const B = f - S.bAge; for (const j of [0, 1]) {
+    const n = Math.round(B / FPB) - j, age = S.bAge + j * FPB; if (age > 26) continue;
+    const cx = 40 + Math.floor(hash(n * 3.7) * (W - 80)), cy = 60 + Math.floor(hash(n * 9.1) * 110), c = ([[255, 215, 106], [230, 58, 74], [255, 255, 255], [60, 180, 110]] as C[])[((n % 4) + 4) % 4];
+    for (let p = 0; p < 18; p++) { if (age > 16 && (p + age) % 2) continue; const a = (p / 18) * Math.PI * 2, r = age * 1.5 + 2; rect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r + age * age * 0.012), 2, 2, mix(c, [255, 255, 255], age < 4 ? 0.7 : 0.1)); } } }
+  // 6. sapin : 2 à 4 étages, neige sur les bords, guirlande dont les boules s'allument en chenille sur les temps
+  const tree = (x: number, base: number, h: number, c: C, lights: boolean, star: boolean) => {
+    rect(x, base - 3, 2, 3, [92, 58, 48]);
+    const tiers = h >= 22 ? 4 : h >= 14 ? 3 : 2, th = Math.floor((h - 2) / tiers) + 2;
+    for (let t = 0; t < tiers; t++) {
+      const top = base - 3 - h + 2 + t * (th - 3), wmax = 3 + t * 3 + Math.floor(h / 9);
+      for (let r = 0; r < th; r++) {
+        const w = Math.max(1, Math.floor((wmax * (r + 1)) / th));
+        rect(x + 1 - w, top + r, 2 * w, 1, (r + t) % 2 ? mix(c, [8, 48, 36], 0.25) : mix(c, [90, 170, 110], 0.15));
+        if (r % 2 === 0 && w > 1) { set(x + 1 - w, top + r, FSNOW); set(x + w, top + r, FSNOW); }
+      }
+      rect(x, top, 2, 1, FSNOW);
+      if (lights) { const n = Math.max(2, Math.floor(wmax / 2)); for (let j = 0; j < n * 2; j++) {
+        const lx = x + 1 - wmax + 1 + Math.floor((j * (2 * wmax - 2)) / (n * 2)), ly = top + th - 2 - (j % 2) * 2, b = BULBS[(j + t) % 4];
+        set(lx, ly, (bi + j + t) % 3 !== 0 ? b : mix(b, c, 0.6)); } }
+    }
+    if (star) { const sy = base - 3 - h - 2, sc = mix(FGOLD, [255, 255, 255], 0.6 * pq); rect(x, sy, 2, 2, sc); set(x - 1, sy, FGOLD); set(x + 2, sy, FGOLD); set(x, sy - 1, [255, 240, 170]); set(x + 1, sy + 2, FGOLD); }
+  };
+  // 7. chalet : rondins, toit rouge enneigé, fenêtre dorée (vacille parfois), cheminée qui fume
+  const house = (x: number, base: number, w: number, h: number, id: number) => {
+    const wall: C = DAY ? [150, 98, 70] : [104, 62, 46], chx = x + w - 5, cht = base - h - Math.floor(w / 2) - 3, lit = Math.floor((f + id * 40) / 90) % 5 !== 0, wx = x + 3;
+    rect(x, base - h, w, h, wall); for (let r = 0; r < h; r += 3) rect(x, base - h + r, w, 1, mix(wall, [40, 24, 20], 0.25));
+    for (let r = 0; r < Math.floor(w / 2) + 3; r++) rect(x - 2 + r, base - h - 1 - r, w + 4 - 2 * r, 1, r % 2 ? mix(FRED, [120, 16, 30], 0.3) : FRED);
+    rect(x - 3, base - h - 2, w + 6, 2, FSNOW); rect(x + Math.floor(w / 2) - 1, base - h - Math.floor(w / 2) - 3, 3, 1, FSNOW);
+    rect(chx, cht, 3, 5, [120, 70, 60]); rect(chx, cht - 1, 3, 1, FSNOW);
+    rect(wx, base - h + 4, 4, 4, lit ? P.glow : mix(wall, [30, 20, 20], 0.3)); rect(wx - 1, base - h + 3, 6, 1, FSNOW);
+    rect(x + w - 8, base - 7, 4, 7, [70, 40, 34]); set(x + w - 5, base - 4, FGOLD);
+    if (!DAY && lit) for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) if (Math.hypot(dx, dy) < 5.5 && bayer(wx + 2 + dx, base - h + 6 + dy) < 0.3) bl(wx + 2 + dx, base - h + 6 + dy, P.glow, 0.45);
+    for (let j = 0; j < 4; j++) { const t = (f * 0.5 + j * 15 + id * 9) % 60; bl(chx + 1 + Math.sin(t / 9 + j) * 2 + t * 0.04, cht - 2 - t * 0.35, DAY ? [230, 236, 246] : [200, 208, 224], 0.75 * (1 - t / 60)); }
+  };
+  // 8. collines (3 couches) : crête claire, ombrage tramé, scintillements sur les temps ; chalets et sapins posés sur la couche 2
+  const offs = [118, 70, 24], amps = [34, 30, 22], f1 = [0.021, 0.034, 0.05], f2 = [0.06, 0.09, 0.13], sd = [0.7, 2.0, 3.4];
+  for (let L = 0; L < 3; L++) {
+    const c = P.hills[L], arr: number[] = [];
+    for (let x = 0; x < W; x++) {
+      const top = Math.round(G - offs[L] * k - amps[L] * k * (0.5 + 0.5 * Math.sin(x * f1[L] + sd[L])) - amps[L] * k * 0.35 * Math.sin(x * f2[L] + sd[L] * 2.3)); arr.push(top);
+      rect(x, top, 1, G - top, c); rect(x, top, 1, 2, mix(c, [255, 255, 255], 0.55)); if (bayer(x, top + 3) < 0.5) set(x, top + 2, mix(c, [255, 255, 255], 0.3));
+      for (let j = 3; j < 14; j++) if (top + j < G && bayer(x, top + j) < 0.22 * (1 - j / 14)) set(x, top + j, mix(c, P.shade, 0.6));
+    }
+    for (let i = 0; i < 12; i++) { const x = Math.floor(hash(i * 3.7 + L * 11) * W); if ((Math.floor(f / (FPB / 2)) + i) % 5 === 0) set(x, arr[x] - 1, FSNOW); }
+    if (L === 0) for (let tx = 8; tx < W; tx += 17) tree(tx + Math.round((hash(tx) - 0.5) * 6), arr[Math.min(W - 1, tx)] + 3, 11 + Math.floor(hash(tx + 1) * 6), mix(P.tree, P.hills[0], 0.45), false, false);
+    if (L === 1) {
+      ([[0.074, 22, 13], [0.763, 24, 14], [0.385, 16, 10]] as [number, number, number][]).forEach(([fx, w, h], id) => { const x = Math.round(fx * W); house(x, arr[Math.min(W - 1, x + (w >> 1))] + 5, w, h, id); });
+      [6, 50, 78, 164, 186, 236, 256].forEach((tx, i) => { const x = Math.round((tx / 270) * W); tree(x, arr[Math.min(W - 1, x)] + 4, 18 + Math.floor(hash(i + 3) * 8), P.tree, i % 2 === 0, false); });
+    }
+  }
+  // 9. brume tramée (dense à l'état « réfléchit »)
+  for (let y = G - Math.round(55 * k); y < G; y++) for (let x = 0; x < W; x++) {
+    const n = 0.5 + 0.5 * Math.sin(x * 0.045 + f * 0.05 + Math.sin(y * 0.12) * 1.6) * Math.sin(x * 0.021 - f * 0.03 + y * 0.05), d = ((y - (G - Math.round(55 * k))) / (55 * k)) * n * (0.35 + 0.35 * q(S.mid)) * (nm === 'reflechit' ? 1.6 : 0.7);
+    if (bayer(x, y) < d) bl(x, y, DAY ? [255, 236, 228] : [250, 206, 196], DAY ? 0.3 : 0.35);
+  }
+  // 10. sol de neige : plis, scintillements, onde de lumière à chaque temps
+  rect(0, G, W, H - G, P.ground);
+  for (let r = 0, y = G + 3; y < H; y += 6, r++) for (let x = 0; x < W; x++) if (bayer(x, y) < 0.5 && Math.sin(x * 0.09 + r * 6) > 0.2) set(x, y, P.shade);
+  for (let i = 0; i < 60; i++) if ((Math.floor(f / 4) + i) % 4 !== 0) set(hash(i * 5.3) * W, G + 2 + hash(i * 8.1) * (H - G - 2), FSNOW);
+  rect(0, G, W, 1, FSNOW);
+  for (let y = G + 1; y < H; y++) for (let x = 0; x < W; x++) { const d = Math.hypot((x - MX) / 1.6, (y - G) * 1.4), ring = S.bAge * 6; if (Math.abs(d - ring) < 7 && bayer(x, y) < 0.5 * (1 - S.bAge / 26)) bl(x, y, mix(acc, [255, 255, 255], 0.4), 0.5); }
+  // 11. premier plan : grands sapins sur les bords, cadeaux, cannes de Noël
+  tree(Math.round(W * 0.063), G + 8, 54, P.tree, true, true); tree(Math.round(W * 0.933), G + 6, 46, P.tree, true, true);
+  tree(Math.round(W * 0.148), G + 4, 28, mix(P.tree, [10, 70, 50], 0.2), true, false); tree(Math.round(W * 0.859), G + 3, 26, mix(P.tree, [10, 70, 50], 0.2), true, false);
+  ([[-83, FRED], [-75, FGOLD], [73, FGOLD], [81, FRED]] as [number, C][]).forEach(([dx, c]) => { const gx = MX + dx; rect(gx, G - 5, 7, 6, c); rect(gx + 3, G - 5, 1, 6, FSNOW); rect(gx, G - 3, 7, 1, FSNOW); rect(gx + 1, G - 7, 2, 2, FSNOW); rect(gx + 4, G - 7, 2, 2, FSNOW); });
+  [Math.round(W * 0.104), Math.round(W * 0.911)].forEach((cx) => { for (let r = 0; r < 12; r++) rect(cx, G - r, 2, 1, Math.floor(r / 2) % 2 === 0 ? FRED : FSNOW); [[1, -12], [2, -13], [3, -13], [4, -12], [4, -11]].forEach(([dx, dy], j) => set(cx + dx, G + dy, j % 2 ? FSNOW : FRED)); });
+  // 12. guirlande lumineuse en haut (zone toujours visible) : 2 fils, ampoules en chenille sur les temps (≤ 1,5 Hz, petites surfaces)
+  ([[3, 9, 0], [11, 7, 3]] as [number, number, number][]).forEach(([y0, sag, off], s) => {
+    const pt = (x: number) => y0 + Math.round(sag * Math.sin(Math.PI * ((x % 90) / 90)));
+    for (let x = 0; x < W; x++) set(x, pt(x), DAY ? [70, 90, 80] : [40, 52, 60]);
+    for (let x = off + 2, n = 0; x < W; x += 9, n++) {
+      const y = pt(x) + 1, c = BULBS[(n + s) % 4], on = (bi + n * 2 + s) % 3 !== 0 || nm === 'victorieux', cc = on ? c : mix(c, [30, 30, 40], 0.65);
+      rect(x, y, 2, 3, cc); set(x, y + 3, cc);
+      if (!DAY && on) for (let dy = -3; dy <= 5; dy++) for (let dx = -3; dx <= 4; dx++) if (Math.hypot(dx - 0.5, dy - 1) < 3.6 && bayer(x + dx, y + dy) < 0.3) bl(x + dx, y + dy, c, 0.5);
+    }
+  });
+  // 13. neige : 3 couches en parallaxe, tempête à l'état « perplexe », atténuée derrière les sous-titres (Short)
+  const storm = nm === 'perplexe', ar = (W * H) / (270 * 480);
+  ([[110, 0.35, [200, 220, 245], 1], [80, 0.6, [255, 255, 255], 1], [26, 1.0, [255, 255, 255], 2]] as [number, number, C, number][]).forEach(([n0, v, c, size], L) => {
+    for (let i = 0, n = Math.round(n0 * ar * (storm ? 1.8 : 1)); i < n; i++) {
+      const y = (hash(i * 3.3 + L * 100 + 0.5) * H + f * v * (storm ? 1.6 : 1)) % H, x = (((hash(i * 7.1 + L * 100) * W + Math.sin(f / 30 + i) * 4 + (storm ? f * 0.5 * v : 0)) % W) + W) % W;
+      if (W < H && y > H * 0.5375 && y < H * 0.596 && x > W * 0.2 && x < W * 0.8 && hash(i + L * 17) < 0.75) continue;
+      set(x, y, c); if (size === 2) { set(x - 1, y, c); set(x + 1, y, c); set(x, y - 1, c); set(x, y + 1, c); }
+    }
+  });
+  // 14. transition d'état : balayage tramé doux (jamais plein écran) · vignette tramée
+  if (lf < 8 && f >= 8) { const cov = [0.5, 0.4, 0.3, 0.22, 0.15, 0.09, 0.04, 0.01][lf]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (bayer(x, y) < cov) bl(x, y, mix(acc, [255, 255, 255], 0.25), 0.7); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r2 = ((x - W / 2) / (W / 2)) ** 2 + ((y - H / 2) / (H / 2)) ** 2; if (r2 > 0.8 && bayer(x, y) < (r2 - 0.8) * 1.6) { const o = (y * W + x) * 4, vk = DAY ? 0.92 : 0.68; buf[o] *= vk; buf[o + 1] *= vk; buf[o + 2] *= vk; } }
+  ctx.putImageData(new ImageData(buf, W, H), 0, 0);
+};
+
+// îlot enneigé (sapin décoré, cadeaux, glaçons, étincelles dorées) et neige devant la mascotte
+const FROCK: C[][] = [[[124, 146, 188], [96, 118, 160], [72, 92, 130]], [[168, 190, 224], [140, 164, 204], [112, 138, 182]]];
+const IslandF: React.FC<{f: number; S: ReturnType<typeof sig>}> = ({f, S}) => {
+  const g = GROUND, cx = MX, bob = Math.round(Math.sin(f / 15) * 1.2), beat = q(S.beat, 4), bi = Math.floor(f / FPB), px: React.JSX.Element[] = [], rk = FROCK[DAY ? 1 : 0];
+  for (let yy = 0; yy < 9; yy++) {                                              // roche glacée en strates, bas déchiqueté
+    const w = Math.round(68 - yy * 3.6 + (hash(yy * 3.1) - 0.5) * 3);
+    for (let x = -w; x < w; x++) { if (yy > 5 && hash(x * 1.7 + yy) > 1 - (yy - 5) * 0.2) continue; const t = rk[x < -w * 0.35 ? 0 : x < w * 0.3 ? 1 : 2], sp = (x + yy * 2) % 5 === 0 && hash(x + yy * 9) > 0.45;
+      px.push(<rect key={`r${yy}-${x}`} x={cx + x} y={g + 6 + yy} width={1} height={1} fill={col(sp ? t.map((v) => v * 1.25) : t.map((v) => v * (yy % 3 === 0 ? 0.86 : 1)))} />); }
+  }
+  [-46, -22, 8, 34, 52].forEach((x, i) => { const len = 3 + Math.floor(hash(i * 4.4) * 3);                       // glaçons qui pendent
+    for (let k = 0; k < len; k++) px.push(<rect key={`t${i}-${k}`} x={cx + x} y={g + 13 + k - (i % 2)} width={1} height={1} fill={col(k === len - 1 ? FSNOW : FICE)} />); });
+  px.push(<rect key="cry" x={cx + 20} y={g + 9} width={2} height={3} fill={col(mix(FGOLD, [255, 255, 255], 0.2 + 0.6 * beat))} />);
+  return (
+    <g transform={`translate(0 ${bob})`}>
+      {px}
+      <Ell cx={cx} cy={g - 1} rx={70} ry={8} fill={[150, 176, 214]} />
+      <Ell cx={cx} cy={g - 2} rx={70} ry={8} fill={[236, 244, 255]} />
+      <Ring cx={cx} cy={g - 2} rx={70} ry={8} fill={FSNOW} />
+      <Cyl cx={cx} cy={g - 7} rx={50} ry={6} h={3} side={STONE} top={[236, 244, 255]} ring={mix(FSNOW, FGOLD, 0.3 + 0.6 * beat)} />
+      <Cyl cx={cx} cy={g - 12} rx={32} ry={4} h={2} side={STONE} top={[240, 248, 255]} ring={mix(FSNOW, FGOLD, 0.3 + 0.6 * beat)} />
+      {[0, 1, 2].map((i) => <rect key={`st${i}`} x={cx - 66 + i * 4} y={g - 1 + i} width={8 - i * 2 + 4} height={1 + (i === 2 ? 1 : 0)} fill={col(STONE[i])} />)}
+      <rect x={cx + 55} y={g - 8} width={2} height={5} fill="#5c3a30" />                                                {/* sapin décoré */}
+      {[[0, 3], [-1, 5], [-2, 7], [-3, 9]].map(([o, w], k) => <g key={`tr${k}`}><rect x={cx + 56 + o - (w >> 1) + 1} y={g - 20 + k * 3} width={w} height={3} fill={col(k % 2 ? [20, 96, 64] : [34, 120, 80])} /><rect x={cx + 56 + o - (w >> 1) + 1} y={g - 20 + k * 3} width={Math.min(w, 3)} height={1} fill={col(FSNOW)} /></g>)}
+      {[[-1, -9], [2, -12], [-2, -15], [1, -18]].map(([dx, dy], i) => <rect key={`bu${i}`} x={cx + 56 + dx} y={g + dy} width={1} height={1} fill={col((bi + i) % 3 ? BULBS[i % 4] : [60, 60, 70])} />)}
+      <rect x={cx + 55} y={g - 24} width={2} height={2} fill={col(mix(FGOLD, [255, 255, 255], 0.6 * q(S.down)))} />
+      {[[-58, FRED], [-49, FGOLD]].map(([x, c], i) => <g key={`gf${i}`}><rect x={cx + (x as number)} y={g - 6} width={6} height={5} fill={col(c as C)} /><rect x={cx + (x as number) + 2} y={g - 6} width={2} height={5} fill={col(FSNOW)} /><rect x={cx + (x as number)} y={g - 4} width={6} height={1} fill={col(FSNOW)} /></g>)}
+      {[0, 1, 2, 3, 4].map((i) => { const t = (f * (0.35 + hash(i) * 0.3) + hash(i + 7) * 90) % 90, a = 1 - t / 90; return a > 0.15 && <rect key={`ff${i}`} x={Math.round(cx - 74 + hash(i + 3) * 148 + Math.sin(t / 7 + i) * 4)} y={Math.round(g - 4 - t * 0.34)} width={1} height={1} fill={col(mix([120, 40, 50], [255, 236, 160], a))} />; })}
+    </g>
+  );
+};
+const IslandFrontF: React.FC<{f: number; S: ReturnType<typeof sig>}> = ({f, S}) => {
+  const g = GROUND, bob = Math.round(Math.sin(f / 15) * 1.2), beat = q(S.beat, 4);
+  return (
+    <g transform={`translate(0 ${bob})`}>
+      {Array.from({length: 23}, (_, i) => { const x = MX - 33 + i * 3, h = 2 + Math.floor(hash(i * 2.3) * 3), sw = Math.round(Math.sin(f / 9 + i)) * (h > 3 ? 1 : 0);
+        return <g key={i}><rect x={x} y={g - h + 1} width={1} height={h} fill={col(i % 3 ? [226, 236, 252] : [176, 198, 232])} /><rect x={x + sw} y={g - h} width={1} height={1} fill={col(FSNOW)} /></g>; })}
+      {[-24, -6, 15, 27].map((x, i) => <rect key={i} x={MX + x} y={g - 4} width={2} height={2} fill={col(i % 2 ? mix(FRED, [255, 255, 255], beat * 0.5) : mix(FGOLD, [255, 255, 255], beat * 0.5))} />)}
+    </g>
+  );
+};
+
 export const Retro: React.FC<RetroProps> = (props) => {
   W = props.w ?? 270; H = props.h ?? 480; MX = props.mx ?? 135;
-  DAY = props.theme === 'day'; REACT = props.react ?? 0.6; ACC_OVERRIDE = (props.accent as C | undefined) ?? null;
+  DAY = props.theme === 'day'; FETES = props.season === 'fetes'; REACT = props.react ?? 0.6; ACC_OVERRIDE = (props.accent as C | undefined) ?? null;
   FT = props.features; GROUND = props.ground; FPB = FT.framesPerBeat; STATE_LEN = Math.round(FPB * 8); GLYPH_MIN_Y = props.glyphMinY;
   const f = useCurrentFrame(), sch = props.states;
   let ki = 0; sch.forEach((e, i) => { if (f >= e.f0) ki = i; });
   const si = Math.max(0, STATES.findIndex((x) => x.name === sch[ki].name)), lf = f - sch[ki].f0, SL = (sch[ki + 1] ? sch[ki + 1].f0 : FT.frames) - sch[ki].f0;
   const cv = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => { drawBg(cv.current!.getContext('2d')!, f, si, lf); });
+  useLayoutEffect(() => { (FETES ? drawFetes : drawBg)(cv.current!.getContext('2d')!, f, si, lf); });
   if (props.bgOnly) return <AbsoluteFill style={{background: '#000'}}><div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: 'scale(4)'}}><canvas ref={cv} width={W} height={H} style={{position: 'absolute', width: W, height: H, imageRendering: 'pixelated'}} /></div></AbsoluteFill>;
   const mh = props.mascotH / 4, s = spriteState(si, lf, f, SL), st = STATES[si], S = sig(f), sw = Math.round((62 - Math.round(-s.dy * 0.7)) * mh / 164), headY = GROUND - mh + s.dy;
   const shake = s.k >= 8 && s.k <= 9 ? ((f % 2) ? 1 : -1) : 0;
-  const sz = props.sizes[`${s.name}-${s.pose}-${s.v}`], acc = st.accent, rimA = 0.3 + 0.55 * S.beat;
+  const sz = props.sizes[`${s.name}-${s.pose}-${s.v}`], acc = FETES ? (ACC_OVERRIDE ?? FACC[st.name]) : st.accent, rimA = 0.3 + 0.55 * S.beat;
   return (
     <AbsoluteFill style={{background: '#000'}}>
      <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: `scale(4) translateX(${shake}px)`}}>
       <canvas ref={cv} width={W} height={H} style={{position: 'absolute', width: W, height: H, imageRendering: 'pixelated'}} />
       <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges">
-        <Island f={f} S={S} />
-        {[0, 1, 2, 3, 4].map((r) => { const w = Math.round(sw * [0.55, 0.85, 1, 0.85, 0.55][r]); return <rect key={r} x={Math.round(MX - w / 2)} y={GROUND - 2 + r} width={w} height={1} fill="#2a1f52" opacity={0.75} />; })}
-        {s.k >= 8 && s.k < 12 && [-1, 1].map((d) => { const j = s.k - 8; return <rect key={d} x={MX + d * (16 + j * 5) - 2} y={GROUND - 5 - j} width={4 - (j > 1 ? 1 : 0)} height={3} fill="#8a84a8" />; })}
+        {FETES ? <IslandF f={f} S={S} /> : <Island f={f} S={S} />}
+        {[0, 1, 2, 3, 4].map((r) => { const w = Math.round(sw * [0.55, 0.85, 1, 0.85, 0.55][r]); return <rect key={r} x={Math.round(MX - w / 2)} y={GROUND - 2 + r} width={w} height={1} fill={FETES ? '#3a1620' : '#2a1f52'} opacity={0.75} />; })}
+        {s.k >= 8 && s.k < 12 && [-1, 1].map((d) => { const j = s.k - 8; return <rect key={d} x={MX + d * (16 + j * 5) - 2} y={GROUND - 5 - j} width={4 - (j > 1 ? 1 : 0)} height={3} fill={FETES ? '#d8c8cc' : '#8a84a8'} />; })}
         {st.name === 'perplexe' && s.tp >= 27 && <Glyph g="?" x={MX + (Math.floor((s.tp - 27) / 24) % 2 ? -44 : 30)} y={headY - 6 - (Math.floor(f / 8) % 2)} s={2} c="#ffd76a" />}
-        {st.name === 'reflechit' && s.tp >= 27 && [0, 1, 2].map((i) => i <= Math.floor(((s.tp - 27) % 48) / 12) ? <rect key={i} x={MX + 28 + i * 7} y={headY + 6 - i * 2} width={3} height={3} fill="#cfc9ff" /> : null)}
+        {st.name === 'reflechit' && s.tp >= 27 && [0, 1, 2].map((i) => i <= Math.floor(((s.tp - 27) % 48) / 12) ? <rect key={i} x={MX + 28 + i * 7} y={headY + 6 - i * 2} width={3} height={3} fill={FETES ? '#ffe9c0' : '#cfc9ff'} /> : null)}
         {st.name === 'neutre' && s.tp >= 27 && [0, 1, 2, 3].map((i) => {
           const age = ((s.tp - 27) + i * 12) % 48; if (age > 42 && age % 4 < 2) return null;
           return <Glyph key={i} g={i === 3 ? 'h' : 'n'} x={MX + (i % 2 ? -44 : 36) + Math.round(Math.sin(age / 6 + i) * 4)} y={GROUND - 22 - Math.floor(age / 2) * 2} s={2} c={i % 2 ? '#ff7aa8' : '#ffd76a'} />;
@@ -265,7 +445,7 @@ export const Retro: React.FC<RetroProps> = (props) => {
         {st.name === 'neutre' && s.tp >= 6 && s.tp < 30 && [0, 1, 2, 3, 4, 5].map((i) => { const a = i * 1.047, rr = (s.tp - 6) * 3.2; return Math.floor((s.tp + i) / 3) % 2 ? <Glyph key={i} g="+" x={Math.round(MX + Math.cos(a) * rr) - 2} y={Math.round(GROUND - 42 + Math.sin(a) * rr) - 2} s={1} c="#fff2b0" /> : null; })}
         {st.name === 'victorieux' && Array.from({length: 34}, (_, i) => {
           const t = Math.max(0, lf - 10), y = (hash(i) * 240 + Math.floor(t / 2) * (2 + hash(i + 9) * 3)) % 300 - 20, x = hash(i + 3) * W + Math.round(Math.sin(t / 9 + i) * 3);
-          return t > 0 ? <rect key={i} x={Math.round(x)} y={Math.round(y)} width={2} height={hash(i + 5) > 0.5 ? 3 : 2} fill={['#ffd76a', '#ff7aa8', '#7ad0ff', '#ffffff'][i % 4]} /> : null;
+          return t > 0 ? <rect key={i} x={Math.round(x)} y={Math.round(y)} width={2} height={hash(i + 5) > 0.5 ? 3 : 2} fill={(FETES ? ['#ffd76a', '#e63a4a', '#3ea86a', '#ffffff'] : ['#ffd76a', '#ff7aa8', '#7ad0ff', '#ffffff'])[i % 4]} /> : null;
         })}
         {st.name === 'victorieux' && [[-44, 8], [46, -2], [-34, 44], [40, 36]].map(([ox, oy], i) => Math.floor((f + i * 7) / 6) % 2 ? <Glyph key={i} g="+" x={MX + ox} y={headY + oy} s={2} c="#ffd76a" /> : null)}
       </svg>
@@ -273,7 +453,7 @@ export const Retro: React.FC<RetroProps> = (props) => {
         style={{position: 'absolute', left: MX, bottom: H - GROUND + 1 - s.dy, width: sz[0] / 4, height: sz[1] / 4, transform: `translateX(calc(-50% + ${s.dx}px))`, imageRendering: 'pixelated',
           clipPath: f < 12 ? `inset(${100 - Math.min(100, (Math.floor(f / 2) + 1) * 17)}% 0 0 0)` : undefined,   // apparition par paliers
           filter: `drop-shadow(0.5px 0 0 rgba(${acc.join(',')},${rimA})) drop-shadow(-0.5px 0 0 rgba(${acc.join(',')},${rimA})) brightness(${1 + 0.1 * q(S.beat, 3)})`}} />
-      <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges"><IslandFront f={f} S={S} /></svg>
+      <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges">{FETES ? <IslandFrontF f={f} S={S} /> : <IslandFront f={f} S={S} />}</svg>
      </div>
     </AbsoluteFill>
   );

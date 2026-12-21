@@ -253,6 +253,19 @@ def retro_day(pillar: str, fmt: str = "short") -> bool:
     return RETRO and pillar in RETRO_DAY_PILLARS
 
 
+# --- Saison du fond retro : « standard » (ville pixel art nuit/jour) ou « fetes » (Noël / Nouvel An : rouge & or, collines, sapins, chalets, traîneau, neige) ---
+SEASON = env("SEASON", "auto")                # auto = selon la date de build et SEASON_FETES ; ou « standard » / « fetes » pour forcer (.env)
+SEASON_FETES = ((12, 15), (1, 31))            # du 15/12 au 31/01 inclus (mois, jour) ; à cheval sur 2 années
+def retro_season(today=None) -> str:
+    """« fetes » ou « standard » : le fond retro (vidéo, miniature, couverture TikTok) en dépend. Ajouter une saison = un cas ici + un décor dans retro/src/Retro.tsx."""
+    if SEASON in ("standard", "fetes"):
+        return SEASON
+    import datetime
+    d = today or datetime.date.today()
+    (m0, d0), (m1, d1) = SEASON_FETES
+    return "fetes" if (d.month, d.day) >= (m0, d0) or (d.month, d.day) <= (m1, d1) else "standard"
+
+
 RETRO = env("RETRO", "1") == "1"           # ACTIF PAR DÉFAUT (RETRO=0 dans .env pour revenir à l'ancien rendu) : fond ville pixel art + mascotte animée sur la musique pour tous les Shorts (retro/, pipeline/retro.py)
 FINAL_FX = env("FINAL_FX", "1") == "1"       # grain + bloom appliqués à l'image finale : tous les calques partagent la même matière
 FINAL_GRAIN = int(env("FINAL_GRAIN", "4"))   # intensité du grain (0 = aucun)
