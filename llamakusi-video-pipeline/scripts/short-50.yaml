@@ -1,0 +1,82 @@
+id: short-50
+format: short
+status: draft
+pillar: G
+product: tef_irn
+hook_formula: direct_promise
+accent: indigo
+title: "TEF IRN compréhension écrite B1 : quel mot ?"
+thumbnail:
+  text: "Quel *mot* manque ?"
+  badge: B1
+publish:
+  related: short-49
+  keyword: TEF IRN compréhension écrite
+  answer: "« Les habitants du quartier ont accueilli plutôt bien ce changement… » : le mot juste est « ont accueilli »."
+  description: "Une vraie question de compréhension écrite niveau B1 du TEF IRN : trouve le mot qui manque. Le texte complet et les autres questions sont sur LlamaKusi."
+  tags:
+  - TEF IRN compréhension écrite
+  - compréhension écrite B1
+  - TEF IRN
+  - TEF IRN B1
+  - test de français
+  - grammaire française
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ComprehensionEcrite
+  - ApprendreLeFrancais
+  first_comment: "Complète : « les habitants du quartier ___ plutôt bien ce changement ». Quel mot manque ? Écris-le en commentaire."
+quiz:
+  kind: ce
+  question_id: d06c5647-6002-4b08-b8db-4614094a3d43
+  scenario_id: bcd7037e-efa3-439b-b0dd-fe78abb94f77
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Les habitants du quartier blanc plutôt bien ce changement…"
+  subs:
+    ar: ["استقبل سكان الحي فراغ هذا التغيير بشكل جيد نوعًا ما…"]
+    es: ["Los habitantes del barrio espacio en blanco bastante bien este cambio…"]
+  mascot: perplexe
+  overlay: "TEF IRN · B1\nCompréhension écrite"
+  card:
+    kind: question
+    data:
+      label: "Complète la phrase : quel mot manque ?"
+      question: "Les habitants du quartier _____ plutôt bien ce changement…"
+      choices:
+      - "ont critiqué"
+      - "ont ignoré"
+      - "ont rejeté"
+      - "ont accueilli"
+      correct: D
+- id: build
+  voice: "Tu choisis A, B, C ou D ?"
+  subs:
+    ar: ["تختار A أو B أو C أو D؟"]
+    es: ["¿Eliges A, B, C o D?"]
+  mascot: reflechit
+  card_from: hook
+  card_state: initial
+  visual_note: "Même carte, sans le rappel sous la carte (place libre pour les sous-titres)."
+- id: payoff
+  voice: "La bonne réponse complète la phrase par ont accueilli. Les habitants ont donc plutôt bien accueilli ce changement, malgré quelques regrets mineurs."
+  subs:
+    ar: ["الإجابة الصحيحة تكمل الجملة بـ «ont accueilli» (استقبلوا).", "إذن استقبل السكان هذا التغيير بشكل جيد، رغم بعض الأسف الطفيف."]
+    es: ["La respuesta correcta completa la frase con «ont accueilli» (acogieron).", "Así que los habitantes acogieron bastante bien este cambio, pese a algunos pequeños lamentos."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+  visual_note: "Bonne réponse surlignée."
+- id: loop
+  voice: "Tu avais trouvé ? Relis la phrase…"
+  subs:
+    ar: ["هل كنت قد وجدتها؟", "أعد قراءة الجملة…"]
+    es: ["¿La habías encontrado?", "Vuelve a leer la frase…"]
+  mascot: heureux
+  overlay: "TEF IRN · B1\nCompréhension écrite"
+  card_from: hook
+  card_state: plain
+  visual_note: "Retour à la carte initiale."
+claims: []

@@ -1,0 +1,83 @@
+id: short-47
+format: short
+status: draft
+pillar: E
+product: tef_irn
+hook_formula: in_medias_res
+accent: indigo
+title: "TEF IRN A1 : 70, 80, 90, le nombre qui bloque"
+loop_sentence: "Et la prochaine fois, tu entends quatre-vingt-quinze centimes et tu bloques ?"
+thumbnail:
+  text: "TEF IRN A1 : *le* nombre qui bloque"
+publish:
+  related: short-34
+  keyword: TEF IRN A1
+  answer: "Au TEF IRN A1, les nombres de soixante-dix à quatre-vingt-dix-neuf suivent une logique différente, quatre-vingts, c'est quatre fois vingt, et se comprennent par automatisme, pas par calcul."
+  description: "TEF IRN niveau A1 : les nombres après soixante-neuf changent de logique. S'entraîner à les reconnaître à l'oral évite de perdre un prix ou un horaire entier."
+  tags:
+  - TEF IRN A1
+  - vocabulaire TEF IRN
+  - nombres en français
+  - compréhension orale TEF IRN
+  - test de français A1
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ApprendreLeFrancais
+  first_comment: "70, 80 ou 90 : lequel de ces nombres bloque le plus à l'oral du TEF IRN ? Écris ton chiffre en commentaire."
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Tu entends quatre-vingt-quinze centimes et tu bloques ?"
+  subs:
+    ar: ["هل تسمع أربعة وتسعين سنتيمًا وتتوقف فجأة عن الفهم؟"]
+    es: ["¿Oyes noventa y cinco céntimos y te quedas en blanco?"]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "TEF IRN A1 · Nombres"
+      contrast: true
+      left:
+        title: "Logique"
+        subtitle: "60, 70, 80…"
+      right:
+        title: "Français"
+        subtitle: "4×20, pas 80"
+      rows:
+      - label: "Quatre-vingts"
+        left: "Attendu : 80"
+        right: "Dit : 4 fois 20"
+        highlight: true
+      - label: "Quatre-vingt-dix"
+        left: "Attendu : 90"
+        right: "Dit : 80 plus 10"
+        highlight: false
+- id: build
+  voice: "Après soixante-neuf, le français change de logique. Quatre-vingts, c'est quatre fois vingt. Et quatre-vingt-dix, c'est quatre-vingts plus dix."
+  subs:
+    ar: ["بعد تسعة وستين، تتغير منطق الأرقام في الفرنسية.", "أربعة وثمانون… بل ثمانون، يعني أربعة في عشرين.", "وتسعون يعني ثمانون زائد عشرة."]
+    es: ["Después de sesenta y nueve, el francés cambia de lógica.", "Ochenta se dice cuatro veces veinte.", "Y noventa se dice ochenta más diez."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Trois nombres à retenir par cœur, sans les recalculer. Ce sont soixante-dix, quatre-vingts et quatre-vingt-dix."
+  subs:
+    ar: ["ثلاثة أرقام تُحفظ عن ظهر قلب، دون إعادة حسابها.", "وهي سبعون وثمانون وتسعون."]
+    es: ["Tres números para memorizar de memoria, sin recalcularlos.", "Son setenta, ochenta y noventa."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et la prochaine fois…"
+  subs:
+    ar: ["وفي المرة القادمة…"]
+    es: ["Y la próxima vez…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "Passé soixante-dix, le français ne suit plus une logique décimale simple : soixante-dix (60+10), quatre-vingts (4×20), quatre-vingt-dix (4×20+10)"
+  source_guide: presentation-environnement-voc-a1-guide-parcours
+- text: "Un candidat qui bloque sur un nombre entre 70 et 99 à l'oral peut perdre l'information clé d'un document de Compréhension Orale, même s'il a compris le reste du message"
+  source_guide: presentation-environnement-voc-a1-guide-parcours

@@ -1,0 +1,82 @@
+id: short-49
+format: short
+status: draft
+pillar: G
+product: tef_irn
+hook_formula: curiosity_gap
+accent: indigo
+title: "TEF IRN compréhension orale B1 : tu comprends ?"
+thumbnail:
+  text: "Tu comprends *ça* ?"
+  badge: B1
+publish:
+  related: short-50
+  keyword: TEF IRN compréhension orale
+  answer: "Pourquoi monsieur Lambert est-il appelé au comptoir d'information ? Réponse : un bagage nécessite une vérification."
+  description: "Une vraie question de compréhension orale niveau B1 du TEF IRN : écoute l'extrait, choisis A, B, C ou D. Les autres questions de ce sujet sont sur LlamaKusi."
+  tags:
+  - TEF IRN compréhension orale
+  - compréhension orale B1
+  - TEF IRN
+  - TEF IRN B1
+  - test de français
+  - écouter le français
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ComprehensionOrale
+  - ApprendreLeFrancais
+  first_comment: "Pourquoi monsieur Lambert est appelé au comptoir d'information, en un mot ? Écris ta réponse en commentaire."
+quiz:
+  kind: co
+  question_id: 2711beb3-0f6b-4d2b-af1d-28f6dbefdb82
+  scenario_id: 29c6cd48-d833-4d82-8f09-e3573017db54
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  clip: "https://jksrmyyfllitrkarvgvk.supabase.co/storage/v1/object/public/co-audio/practice/dcc27fc3-e078-4a06-9af5-ce1bd94901a0.mp3"
+  voice: ""
+  visual_note: "L'extrait audio (environ 17 s) démarre dès la 1re image."
+  mascot: perplexe
+  overlay: "TEF IRN · B1\nCompréhension orale"
+  card:
+    kind: question
+    data:
+      label: "Écoute, puis choisis"
+      note: "Active le son"
+      question: "Pourquoi monsieur Lambert est-il appelé au comptoir d'information ?"
+      choices:
+      - "Un bagage nécessite une vérification"
+      - "Son vol est annulé"
+      - "Il a oublié sa carte d'embarquement"
+      - "Une erreur de réservation le concerne"
+      correct: A
+- id: build
+  voice: "Tu choisis A, B, C ou D ?"
+  subs:
+    ar: ["تختار A أو B أو C أو D؟"]
+    es: ["¿Eliges A, B, C o D?"]
+  mascot: reflechit
+  card_from: hook
+  card_state: initial
+  visual_note: "Même carte, sans le rappel sous la carte (place libre pour les sous-titres)."
+- id: payoff
+  voice: "La bonne réponse, c'est qu'un bagage nécessite une vérification. L'annonce précise qu'un bagage vous appartenant nécessite une vérification complémentaire."
+  subs:
+    ar: ["الإجابة الصحيحة هي أن حقيبة تحتاج إلى تحقق.", "يوضح الإعلان أن حقيبة تخصّك تحتاج إلى تحقق إضافي."]
+    es: ["La respuesta correcta es que una maleta necesita una verificación.", "El anuncio precisa que una maleta que te pertenece necesita una verificación adicional."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+  visual_note: "Bonne réponse surlignée."
+- id: loop
+  voice: "Tu avais compris ? Réécoute encore une fois…"
+  subs:
+    ar: ["هل كنت قد فهمت؟", "أعد الاستماع مرة أخرى…"]
+    es: ["¿Lo habías entendido?", "Vuelve a escuchar una vez más…"]
+  mascot: heureux
+  overlay: "TEF IRN · B1\nCompréhension orale"
+  card_from: hook
+  card_state: plain
+  visual_note: "Retour à la carte initiale."
+claims: []

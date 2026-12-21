@@ -1,0 +1,85 @@
+id: short-48
+format: short
+status: draft
+pillar: F
+product: tef_irn
+hook_formula: direct_promise
+accent: indigo
+title: "Même valeur : TEF IRN ou TCF IRN, lequel choisir ?"
+loop_sentence: "Et avant de choisir, TEF IRN et TCF IRN valent exactement la même chose ?"
+thumbnail:
+  text: "TEF IRN ou TCF IRN : *même* valeur"
+publish:
+  related: short-33
+  keyword: TEF IRN ou TCF IRN
+  answer: "Le TEF IRN et le TCF IRN ont exactement la même valeur pour les préfectures depuis l'arrêté du 22 décembre 2025, seul le format de l'épreuve change."
+  description: "TEF IRN ou TCF IRN : les deux tests sont strictement équivalents pour la naturalisation et les titres de séjour. Choisis selon le format qui te convient."
+  tags:
+  - TEF IRN ou TCF IRN
+  - TEF IRN vs TCF IRN
+  - test de français naturalisation
+  - TCF IRN
+  - TEF IRN
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - Naturalisation
+  first_comment: "TEF IRN et TCF IRN sont-ils acceptés exactement pareil en préfecture, oui ou non ? Écris ta réponse en commentaire."
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "TEF IRN et TCF IRN valent exactement la même chose ?"
+  subs:
+    ar: ["هل TEF IRN و TCF IRN لهما نفس القيمة بالضبط؟"]
+    es: ["¿TEF IRN y TCF IRN valen exactamente lo mismo?"]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "TEF IRN · TCF IRN"
+      contrast: true
+      left:
+        title: "TEF IRN"
+        subtitle: "CCI Paris IDF"
+      right:
+        title: "TCF IRN"
+        subtitle: "France Éduc. Int."
+      rows:
+      - label: "Préfecture"
+        left: "Reconnu"
+        right: "Reconnu pareil"
+        highlight: true
+      - label: "CO"
+        left: "20 questions"
+        right: "25 questions"
+        highlight: false
+- id: build
+  voice: "Oui, les deux sont strictement équivalents pour les préfectures depuis fin 2025. Seul le format des épreuves change vraiment entre les deux tests."
+  subs:
+    ar: ["نعم، الاختباران متكافئان تمامًا لدى المحافظات منذ نهاية 2025.", "فقط شكل الاختبارات يتغير فعلًا بين الاثنين."]
+    es: ["Sí, ambos son estrictamente equivalentes para las prefecturas desde finales de 2025.", "Solo el formato de las pruebas cambia realmente entre los dos."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Un TEF IRN B2 vaut un TCF IRN B2, point final. Choisis seulement le format qui te met le plus à l'aise."
+  subs:
+    ar: ["شهادة TEF IRN B2 تساوي شهادة TCF IRN B2، لا فرق.", "اختر فقط الصيغة التي تشعرك بأكبر راحة."]
+    es: ["Un TEF IRN B2 vale un TCF IRN B2, punto final.", "Elige solo el formato con el que te sientas más cómodo."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et avant de choisir…"
+  subs:
+    ar: ["وقبل أن تختار…"]
+    es: ["Y antes de elegir…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "Depuis l'arrêté du 22 décembre 2025, le TEF IRN et le TCF IRN sont reconnus de manière strictement équivalente par les préfectures et la SDANF"
+  source_guide: tef-irn-vs-tcf-irn
+- text: "Le TEF IRN est délivré par la CCI Paris Île-de-France et le TCF IRN par France Éducation International, mais les deux évaluent les mêmes compétences selon le CECRL"
+  source_guide: tef-irn-vs-tcf-irn
+- text: "Le format des épreuves diffère : la compréhension orale du TEF IRN dure 20 minutes pour 20 questions, celle du TCF IRN propose 25 questions en 20 minutes"
+  source_guide: tef-irn-vs-tcf-irn

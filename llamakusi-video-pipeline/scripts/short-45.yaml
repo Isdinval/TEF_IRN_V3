@@ -1,0 +1,85 @@
+id: short-45
+format: short
+status: draft
+pillar: B
+product: examen_civique
+hook_formula: contrarian
+accent: blue
+title: "Fraude examen civique : un échec comme un autre ? Non."
+loop_sentence: "Et dis-moi, est-ce que tricher à l'examen civique, c'est juste un échec de plus ?"
+thumbnail:
+  text: "Fraude examen civique : *2 ans*"
+publish:
+  related: short-32
+  keyword: fraude examen civique
+  answer: "Une fraude à l'examen civique entraîne la nullité immédiate de l'épreuve et une interdiction de repasser pendant deux ans, bien plus grave qu'un simple échec."
+  description: "Fraude à l'examen civique : nullité immédiate et deux ans d'interdiction, quelle que soit la démarche. Un échec classique, lui, se répare dès le lendemain."
+  tags:
+  - fraude examen civique
+  - sanction examen civique
+  - nullité examen civique
+  - interdiction examen civique
+  - examen civique 2026
+  - naturalisation 2026
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  first_comment: "Fraude à l'examen civique : 1 an ou 2 ans d'interdiction pour retenter ? Écris ton chiffre en commentaire."
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Tricher à l'examen civique, c'est juste un échec de plus ?"
+  subs:
+    ar: ["هل الغش في الامتحان المدني مجرد فشل آخر؟"]
+    es: ["¿Hacer trampa en el examen cívico es solo un fracaso más?"]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "Examen civique · Sanction"
+      contrast: true
+      left:
+        title: "Échec"
+        subtitle: "Repasse demain"
+      right:
+        title: "Fraude"
+        subtitle: "2 ans d'attente"
+      rows:
+      - label: "Sanction"
+        left: "Aucune interdiction"
+        right: "Nullité immédiate"
+        highlight: true
+      - label: "Nouvel essai"
+        left: "Dès le lendemain"
+        right: "Interdit 2 ans"
+        highlight: false
+- id: build
+  voice: "Non, la fraude est bien plus grave qu'un échec. Ton examen est déclaré nul, et tu ne peux pas le repasser pendant deux ans."
+  subs:
+    ar: ["لا، الغش أخطر بكثير من الفشل.", "يُعلن إلغاء امتحانك، ولا يمكنك إعادته لمدة سنتين."]
+    es: ["No, el fraude es mucho más grave que un fracaso.", "Tu examen se declara nulo, y no puedes repetirlo durante dos años."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "La fraude, c'est un faux papier, une substitution ou une aide extérieure. Un simple échec, lui, se répare dès le lendemain."
+  subs:
+    ar: ["الغش هو وثيقة مزورة، أو انتحال شخصية، أو مساعدة خارجية.", "أما الفشل البسيط، فيُصحَّح منذ اليوم التالي."]
+    es: ["El fraude es un documento falso, una suplantación o una ayuda externa.", "Un simple fracaso, en cambio, se corrige desde el día siguiente."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et dis-moi, est-ce que…"
+  subs:
+    ar: ["وقل لي، هل…"]
+    es: ["Y dime, ¿acaso…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "En cas de fraude à l'examen civique, l'examen est déclaré nul et il est interdit de le repasser pendant deux ans, quelle que soit la démarche (CSP, CR ou naturalisation)"
+  source_guide: fraude-examen-civique-sanction
+- text: "Un échec classique n'entraîne aucune interdiction et permet une réinscription dès le lendemain, contrairement à la fraude"
+  source_guide: fraude-examen-civique-sanction
+- text: "La fraude inclut l'usage de fausses indications d'identité, la substitution de personne, l'aide frauduleuse d'un tiers ou toute forme de tricherie pendant l'épreuve"
+  source_guide: fraude-examen-civique-sanction

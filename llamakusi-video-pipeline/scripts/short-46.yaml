@@ -1,0 +1,72 @@
+id: short-46
+format: short
+status: draft
+pillar: D
+product: examen_civique
+hook_formula: curiosity_gap
+accent: blue
+title: "Mariage religieux examen civique : la question piège"
+loop_sentence: "Et toi, tu savais qu'un mariage religieux suffit pour être reconnu en France ?"
+thumbnail:
+  text: "Mariage religieux : *piège* civique"
+publish:
+  related: short-30
+  keyword: mariage religieux examen civique
+  answer: "À l'examen civique, seul un mariage célébré civilement à la mairie par un officier d'état civil est reconnu juridiquement en France, jamais un mariage uniquement religieux."
+  description: "Une vraie question du programme de l'examen civique : seul le mariage civil, célébré à la mairie, a une valeur juridique en France."
+  tags:
+  - examen civique mariage
+  - question examen civique
+  - QCM examen civique
+  - vivre en société examen civique
+  - examen civique 2026
+  - naturalisation 2026
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  first_comment: "Un mariage religieux suffit-il pour être reconnu en France, oui ou non ? Écris ta réponse en commentaire."
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Un mariage religieux suffit pour être reconnu en France ?"
+  subs:
+    ar: ["هل يكفي الزواج الديني ليُعترف به في فرنسا؟"]
+    es: ["¿Un matrimonio religioso basta para ser reconocido en Francia?"]
+  mascot: perplexe
+  card:
+    kind: question
+    data:
+      label: "Examen civique · Question"
+      question_id: 33b2e971-ecb6-46a5-b562-ebe8fe73a258
+      question: "À quelles conditions un mariage est-il reconnu juridiquement ?"
+      choices:
+      - "S'il est célébré civilement par un officier d'état civil à la mairie"
+      - "S'il est célébré uniquement religieusement"
+      - "S'il est simplement déclaré aux impôts"
+      - "S'il est reconnu par la famille"
+      correct: A
+- id: build
+  voice: "C'est une vraie question du programme officiel de l'examen civique. À toi de choisir, A, B, C ou D ?"
+  subs:
+    ar: ["هذا سؤال حقيقي من البرنامج الرسمي للامتحان المدني.", "اختر الآن، A أو B أو C أو D؟"]
+    es: ["Esta es una pregunta real del programa oficial del examen cívico.", "A ti te toca elegir, ¿A, B, C o D?"]
+  mascot: reflechit
+  card_from: hook
+  card_state: initial
+- id: payoff
+  voice: "La bonne réponse est un mariage civil, célébré à la mairie. Un mariage religieux seul n'a aucune valeur légale en France."
+  subs:
+    ar: ["الإجابة الصحيحة هي الزواج المدني، المُحتفى به في البلدية.", "الزواج الديني وحده ليس له أي قيمة قانونية في فرنسا."]
+    es: ["La respuesta correcta es un matrimonio civil, celebrado en el ayuntamiento.", "Un matrimonio solo religioso no tiene ningún valor legal en Francia."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et toi, tu savais qu'…"
+  subs:
+    ar: ["وأنت، هل كنت تعلم…"]
+    es: ["Y tú, ¿sabías que…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims: []
