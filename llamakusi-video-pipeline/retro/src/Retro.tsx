@@ -10,7 +10,7 @@ export type RetroProps = {features: Feat; states: {f0: number; name: string}[]; 
 let FT: Feat = null as unknown as Feat;
 export let W = 270, H = 480, MX = 135;   // taille du canvas logique et x de la mascotte (props)
 let GROUND = 395, FPB = 19.5, STATE_LEN = 156, GLYPH_MIN_Y = 290;
-let DAY = false, FETES = false, VAL = false, PAQ = false, MUS = false, NAT = false, REACT = 0.6, ACC_OVERRIDE: C | null = null;   // thème jour · réactivité du FOND à la musique (calmée pour la lecture) · accent imposé
+let DAY = false, FETES = false, VAL = false, PAQ = false, MUS = false, NAT = false, HAL = false, REACT = 0.6, ACC_OVERRIDE: C | null = null;   // thème jour · réactivité du FOND à la musique (calmée pour la lecture) · accent imposé
 const STATES = [
   {name: 'neutre', poses: [1, 2], accent: [139, 124, 246]},
   {name: 'perplexe', poses: [1, 4], accent: [122, 140, 200]},
@@ -1123,29 +1123,194 @@ const IslandFrontN: React.FC<{f: number; S: ReturnType<typeof sig>}> = ({f, S}) 
   );
 };
 
+// ---------- SAISON « HALLOWEEN » : forêt d'automne (feuillage orange, lanternes, hibou, chauves-souris, citrouilles) — props.season === 'halloween' ----------
+// Lieu distinct des autres thèmes (sous-bois). Même moteur que drawMusique/drawNationale. Sans violet : orange, vert, bleu-vert, crème. Clignotements ≤ 3 Hz, jamais plein écran.
+const HWO: C = [255, 140, 30], HWO2: C = [230, 96, 20], HWCR: C = [255, 236, 190], HWBK: C = [24, 20, 24];
+const HWL: C[] = [[236, 120, 30], [210, 78, 24], [250, 190, 60], [255, 140, 30]];
+const HWACC: Record<string, C> = {neutre: [255, 140, 30], perplexe: [150, 200, 90], reflechit: [90, 200, 190], victorieux: [255, 214, 80]};
+type HWPal = {sky: C[]; glow: C; moon: C; hills: C[]; gr: C; gr2: C; leaf: C[]; trunk: C};
+const HWP: Record<string, HWPal> = {
+  night: {sky: [[6, 26, 46], [10, 54, 74], [22, 92, 100], [244, 140, 66]], glow: [255, 160, 80], moon: [255, 196, 96], hills: [[14, 52, 58], [22, 76, 70], [34, 100, 76]], gr: [36, 78, 60], gr2: [24, 56, 46], leaf: [[30, 70, 60], [20, 52, 52], [150, 70, 24]], trunk: [50, 36, 34]},
+  day: {sky: [[96, 176, 226], [150, 206, 238], [232, 226, 190], [255, 214, 140]], glow: [255, 206, 130], moon: [255, 236, 170], hills: [[208, 132, 70], [226, 160, 66], [200, 96, 52]], gr: [150, 150, 60], gr2: [186, 120, 50], leaf: [[236, 120, 30], [210, 78, 24], [250, 170, 50]], trunk: [96, 62, 44]},
+};
+const drawHalloween = (ctx: CanvasRenderingContext2D, f: number, si: number, lf: number) => {
+  const P = DAY ? HWP.day : HWP.night, S = sig(f, REACT), nm = STATES[si].name, G = GROUND, k = G / 395, buf = new Uint8ClampedArray(W * H * 4), WH: C = [255, 255, 255];
+  const set = (x: number, y: number, c: C) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; buf[o] = c[0]; buf[o + 1] = c[1]; buf[o + 2] = c[2]; buf[o + 3] = 255; };
+  const bl = (x: number, y: number, c: C, a: number) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; buf[o] += (c[0] - buf[o]) * a; buf[o + 1] += (c[1] - buf[o + 1]) * a; buf[o + 2] += (c[2] - buf[o + 2]) * a; };
+  const rect = (x: number, y: number, w: number, h: number, c: C) => { x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, c); };
+  const sv = (v: number) => Math.max(1, Math.round(v * k));
+  const pq = q(S.beat * 0.6 + S.bass * 0.4), bi = Math.floor(f / FPB), acc: C = ACC_OVERRIDE ?? HWACC[nm], victo = nm === 'victorieux', storm = nm === 'perplexe', misty = nm === 'reflechit';
+  const HZ = G - Math.round(95 * k), tk = Math.max(k, 0.7);
+  const bat = (x: number, y: number, c: C, wing: boolean) => { rect(x - 1, y, 3, 2, c); set(x - 1, y - 1, c); set(x + 1, y - 1, c); for (let i = 1; i <= 4; i++) { const dy = wing ? i : i >> 1; set(x - 1 - i, y - dy, c); set(x + 1 + i, y - dy, c); } };
+  const pumpkin = (x: number, y: number, s: number, lit: boolean, fl: number) => {
+    const body: C = lit || DAY ? HWO : [200, 100, 24], hh = Math.floor(s * 0.85);
+    for (let yy = -hh; yy <= 0; yy++) { const w = Math.floor(s * Math.sqrt(Math.max(0, 1 - (yy / (s * 0.85)) ** 2))); rect(x - w, y + yy, 2 * w, 1, body); for (const kk of [-Math.floor(w * 0.5), 0, Math.floor(w * 0.5)]) set(x + kk, y + yy, HWO2); }
+    rect(x - 1, y - hh - 3, 3, 3, [60, 90, 40]);
+    if (s >= 5) {
+      const ey = y - Math.floor(s * 0.5), ec: C = lit ? mix([255, 232, 110], WH, fl) : [60, 30, 10];
+      rect(x - (s >> 1) - 1, ey, 2, 2, ec); rect(x + (s >> 1) - 1, ey, 2, 2, ec); rect(x - (s >> 1), ey + 4, s, 2, ec);
+      if (lit) for (let dy = -s; dy < s; dy++) for (let dx = -s - 3; dx <= s + 3; dx++) if (Math.hypot(dx, dy) < s + 3 && bayer(x + dx, ey + dy) < 0.2 + 0.08 * fl) bl(x + dx, ey + dy, [255, 190, 80], 0.35);
+    }
+  };
+  // 1. ciel dithéré + lueur d'horizon qui respire
+  for (let y = 0; y < H; y++) { const t = Math.min(1, y / HZ) * 3, i = Math.min(2, Math.floor(t)), fr = t - i; for (let x = 0; x < W; x++) set(x, y, bayer(x, y) < fr ? P.sky[i + 1] : P.sky[i]); }
+  const gh = Math.round(100 * k);
+  for (let y = HZ - gh; y < HZ; y++) for (let x = 0; x < W; x++) if (bayer(x, y) < ((y - (HZ - gh)) / gh) * 0.5) bl(x, y, P.glow, (DAY ? 0.24 : 0.32) + 0.08 * pq);
+  // 2. étoiles (nuit)
+  if (!DAY) for (let i = 0; i < 46; i++) {
+    const x = Math.floor(hash(i * 1.7) * W), y = 26 + Math.floor(hash(i * 2.9 + 0.5) * Math.max(10, HZ - 146)), tw = (Math.floor(f / 8) + i) % 6, c: C = tw === 0 ? WH : i % 3 === 0 ? [255, 240, 200] : [190, 224, 220];
+    set(x, y, c); if (tw === 0) { set(x - 1, y, c); set(x + 1, y, c); set(x, y - 1, c); set(x, y + 1, c); }
+  }
+  // 3. grande lune orange / soleil : halo qui pulse sur les basses
+  const mx = W - 56, my = W > H ? 46 : 86, hr = 26 + Math.round(3 * pq);
+  for (let y = -hr; y <= hr; y++) for (let x = -hr; x <= hr; x++) {
+    const r = Math.hypot(x, y);
+    if (r <= 15) set(mx + x, my + y, P.moon);
+    else if (r < hr && bayer(mx + x, my + y) < (1 - (r - 15) / (hr - 15)) * (0.3 + 0.1 * pq)) set(mx + x, my + y, mix(P.glow, WH, 0.15));
+  }
+  // 4. chauves-souris (nuit) / oiseaux (jour) qui traversent le ciel ; essaim plus rapide à « perplexe »
+  for (let i = 0; i < 6; i++) {
+    const sp = (0.35 + hash(i + 3) * 0.5) * (storm ? 2.2 : 1), dir = i % 2 ? -1 : 1, x = ((((hash(i * 4.1) * (W + 60) + f * sp * dir) % (W + 60)) + (W + 60)) % (W + 60)) - 30, y = 44 + hash(i + 9) * 110 + Math.sin(f / 14 + i * 2) * 5;
+    if (!DAY) bat(Math.round(x), Math.round(y), HWBK, (Math.floor(f / 10) + i) % 2 === 0);
+    else if (i < 3) for (let d = -3; d <= 3; d++) set(x + d, y - (Math.abs(d) >> 1) + ((Math.floor(f / 14) + i) % 2 ? 1 : 0), [60, 50, 50]);
+  }
+  // 5. feux d'artifice orange à « victorieux » (étincelles dans le ciel des marges)
+  if (victo) for (const j of [0, 1]) {
+    const n = bi - j, age = S.bAge + j * FPB; if (age > 26) continue;
+    const bx = [30, W - 30, 22, W - 24][((n % 4) + 4) % 4], by = [66, 90, 150, 176][((n % 4) + 4) % 4] * (H / 480), rr = Math.min(1, (age + 2) / 12);
+    for (let i = 0; i < 24; i++) { if (age > 16 && (i + age) % 2) continue; const a = (i / 24) * Math.PI * 2; rect(bx + Math.cos(a) * 18 * rr, by + Math.sin(a) * 18 * rr + age * age * 0.012, 2, 2, mix(HWL[(i + n) % 4], WH, age < 4 ? 0.7 : 0.1)); }
+  }
+  // 6. collines de forêt lointaines (3 plans) puis sol d'herbe et de feuilles mortes
+  [[96, 22], [82, 18], [66, 14]].forEach(([off, amp], lay) => {
+    const base = G - sv(off), a = amp * Math.max(k, 0.6);
+    for (let x = 0; x < W; x++) { const top = base - Math.floor(a * (0.55 + 0.45 * Math.sin(x * 0.05 + lay * 2) * Math.sin(x * 0.021 + lay))) - ((Math.floor(x / 4) + lay) % 3 === 0 ? 5 : 0); rect(x, top, 1, G - top + 2, P.hills[lay]); }
+  });
+  const GY = G - sv(45);
+  rect(0, GY, W, G + 10 - GY, P.gr);
+  for (let y = GY + 2; y < H; y++) for (let x = 0; x < W; x += 2) if (bayer(x, y) < 0.22 && (x + y) % 5 === 0) set(x, y, P.gr2);
+  for (let y = G + 1; y < H; y++) rect(0, y, W, 1, Math.floor(y / 3) % 2 ? mix(P.gr, [0, 0, 0], 0.12) : P.gr);
+  // 7. grands arbres de marge : feuillage qui ondule, ombre tramée
+  [[8, 74], [W - 8, 66]].forEach(([tx, th0]) => {
+    const th = Math.round(th0 * tk), r = Math.round(30 * tk), cy = G - th - Math.round(20 * tk);
+    rect(tx - 3, G - th, 7, th + 20, P.trunk);
+    for (let yy = -r; yy <= r; yy++) { const sw = Math.round(Math.sin(f / 30 + yy * 0.1 + tx) * 1);
+      for (let xx = -r - 3; xx <= r + 3; xx++) {
+        if ((xx / (r + 3)) ** 2 + (yy / r) ** 2 > 1) continue;
+        let c = P.leaf[(((Math.floor(xx / 3) + Math.floor(yy / 3)) % 3) + 3) % 3];
+        if (yy > r * 0.35 && bayer(xx + tx, yy + cy) < 0.45) c = mix(c, [20, 30, 20], 0.35);
+        set(tx + xx + sw, cy + yy, c);
+      } }
+  });
+  // 8. lanternes suspendues qui se balancent (halo qui respire la nuit)
+  [[34, 73], [W - 34, 65]].forEach(([x0, off], i) => {
+    const lx = Math.round(x0 + Math.sin(f / 22 + i * 2) * 1.5), ly = G - sv(off);
+    rect(lx, ly - sv(16), 1, sv(16), [90, 70, 50]); rect(lx - 2, ly, 5, 6, [255, 210, 90]); rect(lx - 3, ly - 1, 7, 1, [60, 40, 30]);
+    if (!DAY) for (let dy = -8; dy < 12; dy++) for (let dx = -8; dx <= 8; dx++) if (Math.hypot(dx, dy) < 8 && bayer(lx + dx, ly + 3 + dy) < 0.22 + 0.08 * pq) bl(lx + dx, ly + 3 + dy, [255, 190, 80], 0.4);
+  });
+  // 9. hibou sur sa branche (cligne des yeux, yeux grands ouverts à « victorieux »), champignons, citrouilles au sol
+  { const ox = W - 48, oy = G - sv(57), closed = f % 130 < 8 && !victo, ey: C = victo ? mix([255, 220, 100], WH, pq) : [255, 220, 100];
+    rect(ox, oy, 32, 3, [80, 56, 40]); rect(ox + 12, oy - 12, 8, 12, [150, 110, 70]);
+    if (closed) { rect(ox + 13, oy - 10, 2, 1, [60, 40, 30]); rect(ox + 17, oy - 10, 2, 1, [60, 40, 30]); } else { rect(ox + 13, oy - 10, 2, 2, ey); rect(ox + 17, oy - 10, 2, 2, ey); }
+    set(ox + 15, oy - 7, HWO); set(ox + 16, oy - 7, HWO); }
+  [[120, -1], [150, 3]].forEach(([mxx, dy]) => { const myy = G + dy; rect(mxx - 3, myy - 3, 7, 3, [220, 50, 40]); set(mxx - 1, myy - 3, WH); set(mxx + 2, myy - 2, WH); rect(mxx - 1, myy, 3, 3, HWCR); });
+  [[56, -3, 8, 1], [210, -1, 9, 1], [26, 9, 6, 0], [246, 11, 5, 1]].forEach(([px0, dy, s, lit], i) => pumpkin(px0 < 135 ? px0 : W - (270 - px0), G + dy, s, !!lit && !DAY, 0.35 * (0.5 + 0.5 * hash(Math.floor(f / 10) + i)) + (victo ? 0.5 * pq : 0)));
+  // 10. brume au ras du sol (nuit ; dense à « réfléchit »), voile léger de jour
+  const f0 = G - sv(35);
+  for (let y = f0; y < G - 3; y++) for (let x = 0; x < W; x++) {
+    const n = 0.5 + 0.5 * Math.sin(x * 0.05 + f * 0.05 + y * 0.2) * Math.sin(x * 0.021 - f * 0.03 + y * 0.05), d = ((y - f0) / sv(32)) * n * (DAY ? 0.15 : 0.4) * (misty ? 1.8 : 1);
+    if (bayer(x, y) < d) bl(x, y, DAY ? [255, 240, 210] : [170, 210, 210], 0.3);
+  }
+  // 11. lucioles (nuit) qui dérivent et clignotent doucement
+  if (!DAY) for (let i = 0; i < (misty ? 22 : 14); i++) {
+    const x = hash(i * 5.1) * W + Math.sin(f / 40 + i) * 9, y = G - sv(110) + hash(i * 2.3) * sv(95) + Math.cos(f / 33 + i * 2) * 5;
+    if ((Math.floor(f / 10) + i) % 4 !== 0) { const c: C = i % 2 ? [190, 255, 170] : [255, 230, 120]; set(x, y, c); if (misty) set(x + 1, y, mix(c, P.gr, 0.5)); }
+  }
+  // 12. fanions orange / verts / crème, chauves-souris suspendues, chenille lumineuse sur les temps
+  const FCO: C[] = [HWO, [40, 120, 90], HWCR, [255, 190, 50]];
+  ([[3, 9, 0], [12, 7, 4]] as [number, number, number][]).forEach(([y0, sag, off], s) => {
+    const pt = (x: number) => y0 + Math.floor(sag * Math.sin(Math.PI * ((x % 90) / 90)));
+    for (let x = 0; x < W; x++) set(x, pt(x), DAY ? [90, 70, 50] : [170, 150, 120]);
+    for (let x = off + 2, n = 0; x < W; x += 11, n++) { const y = pt(x) + 1;
+      if (Math.floor(x / 11) % 5 === 2) { bat(x, y + 3, HWBK, (bi + n) % 2 === 0); continue; }
+      const c = FCO[(n + s) % 4], on = (bi + n * 2 + s) % 3 !== 0 || victo, cc = on ? c : mix(c, [90, 100, 100], 0.5), sh = Math.round(Math.sin(f / 15 + n) * 0.6);
+      for (let r = 0; r < 5; r++) rect(x - 2 + (r >> 1) + sh * (r > 2 ? 1 : 0), y + r, 5 - r, 1, cc); }
+  });
+  // 13. feuilles mortes qui tombent (rafale de vent à « perplexe », atténuées derrière les sous-titres)
+  const ar = (W * H) / (270 * 480), inBand = (x: number, y: number) => W < H && y > H * 0.5375 && y < H * 0.596 && x > W * 0.2 && x < W * 0.8;
+  for (let i = 0, n = Math.round(46 * ar * (storm ? 2 : 1)); i < n; i++) {
+    const y = (hash(i * 3.3 + 0.5) * H + f * (0.45 + hash(i) * 0.4) * (storm ? 1.8 : 1)) % H, x = (((hash(i * 7.1) * W + Math.sin(f / 25 + i) * 6 + (storm ? f * 0.9 : 0)) % W) + W) % W;
+    if (inBand(x, y) && hash(i + 17) < 0.75) continue; const c = HWL[i % 4]; set(x, y, c); set(x + 1, y, c); if (i % 3 === 0) set(x + 1, y + 1, mix(c, [60, 30, 10], 0.3));
+  }
+  // 14. transition d'état : balayage tramé doux (jamais plein écran) · vignette tramée
+  if (lf < 8 && f >= 8) { const cov = [0.5, 0.4, 0.3, 0.22, 0.15, 0.09, 0.04, 0.01][lf]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (bayer(x, y) < cov) bl(x, y, mix(acc, WH, 0.25), 0.7); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r2 = ((x - W / 2) / (W / 2)) ** 2 + ((y - H / 2) / (H / 2)) ** 2; if (r2 > 0.8 && bayer(x, y) < (r2 - 0.8) * 1.6) { const o = (y * W + x) * 4, vk = DAY ? 0.95 : 0.8; buf[o] *= vk; buf[o + 1] *= vk; buf[o + 2] *= vk; } }
+  ctx.putImageData(new ImageData(buf, W, H), 0, 0);
+};
+
+// îlot de terre et d'herbe d'automne : grosse citrouille dont le visage pulse sur les temps, lanterne sur piquet, petites citrouilles, champignons, étincelles orange
+const HWEARTH: C[][] = [[[70, 52, 40], [54, 40, 34], [40, 30, 28]], [[176, 124, 72], [148, 100, 58], [120, 80, 48]]];
+const IslandH: React.FC<{f: number; S: ReturnType<typeof sig>}> = ({f, S}) => {
+  const g = GROUND, cx = MX, bob = Math.round(Math.sin(f / 15) * 1.2), beat = q(S.beat, 4), px: React.JSX.Element[] = [], er = HWEARTH[DAY ? 1 : 0], top: C = DAY ? [198, 178, 80] : [88, 128, 86];
+  for (let yy = 0; yy < 9; yy++) {
+    const w = Math.round(68 - yy * 3.6 + (hash(yy * 3.1) - 0.5) * 3);
+    for (let x = -w; x < w; x++) { if (yy > 5 && hash(x * 1.7 + yy) > 1 - (yy - 5) * 0.2) continue; const t = er[x < -w * 0.35 ? 0 : x < w * 0.3 ? 1 : 2];
+      px.push(<rect key={`r${yy}-${x}`} x={cx + x} y={g + 6 + yy} width={1} height={1} fill={col(t.map((v) => v * (yy % 3 === 0 ? 0.86 : 1)))} />); }
+  }
+  const pcx = cx + 46, glow: C = DAY ? [90, 40, 10] : mix([255, 214, 100], [255, 255, 255], beat * 0.6);
+  return (
+    <g transform={`translate(0 ${bob})`}>
+      {px}
+      <Ell cx={cx} cy={g - 1} rx={70} ry={8} fill={er[0]} />
+      <Ell cx={cx} cy={g - 2} rx={70} ry={8} fill={mix(top, [255, 255, 255], 0.1)} />
+      <Ring cx={cx} cy={g - 2} rx={70} ry={8} fill={mix(top, [255, 255, 255], 0.35)} />
+      <Cyl cx={cx} cy={g - 7} rx={50} ry={6} h={3} side={er} top={mix(top, [255, 255, 255], 0.1)} ring={mix(HWO, [255, 214, 100], beat)} />
+      <Cyl cx={cx} cy={g - 12} rx={32} ry={4} h={2} side={er} top={mix(top, [255, 255, 255], 0.15)} ring={mix([60, 140, 90], HWO, beat)} />
+      {Array.from({length: 14}, (_, yy) => { const w = Math.round(9 * Math.sqrt(Math.max(0, 1 - ((yy - 7) / 7) ** 2)));
+        return <g key={`pk${yy}`}><rect x={pcx - w} y={g - 17 + yy} width={2 * w} height={1} fill={col(yy % 2 ? HWO : mix(HWO, HWO2, 0.3))} /><rect x={pcx - Math.floor(w / 2)} y={g - 17 + yy} width={1} height={1} fill={col(HWO2)} /><rect x={pcx + Math.floor(w / 2)} y={g - 17 + yy} width={1} height={1} fill={col(HWO2)} /></g>; })}
+      <rect x={pcx - 1} y={g - 20} width={3} height={3} fill={col([60, 90, 40])} />
+      <rect x={pcx - 5} y={g - 13} width={3} height={3} fill={col(glow)} /><rect x={pcx + 2} y={g - 13} width={3} height={3} fill={col(glow)} /><rect x={pcx - 4} y={g - 8} width={8} height={2} fill={col(glow)} />
+      <rect x={cx - 62} y={g - 30} width={1} height={30} fill={col([90, 70, 50])} />
+      <rect x={cx - 64} y={g - 36 + Math.round(Math.sin(f / 18) * 1)} width={5} height={6} fill={col([255, 210, 90])} /><rect x={cx - 65} y={g - 37 + Math.round(Math.sin(f / 18) * 1)} width={7} height={1} fill={col([60, 40, 30])} />
+      {[[-46, 6], [-34, 4]].map(([x, s], i) => Array.from({length: s}, (_, yy) => { const w = Math.round(s * Math.sqrt(Math.max(0, 1 - ((yy - s / 2) / (s / 2)) ** 2))); return <rect key={`sp${i}-${yy}`} x={cx + x - w} y={g - s + yy + 1} width={2 * w} height={1} fill={col(HWO)} />; }))}
+      {[-24, 12].map((x, i) => <g key={`mu${i}`}><rect x={cx + x - 3} y={g - 6} width={7} height={3} fill={col([220, 50, 40])} /><rect x={cx + x - 1} y={g - 6} width={1} height={1} fill={col([255, 255, 255])} /><rect x={cx + x - 1} y={g - 3} width={3} height={3} fill={col(HWCR)} /></g>)}
+      {[0, 1, 2, 3, 4].map((i) => { const t = (f * (0.35 + hash(i) * 0.3) + hash(i + 7) * 90) % 90, a = 1 - t / 90; return a > 0.15 && <rect key={`nt${i}`} x={Math.round(cx - 74 + hash(i + 3) * 148 + Math.sin(t / 7 + i) * 4)} y={Math.round(g - 4 - t * 0.34)} width={2} height={2} fill={col(mix(er[0], HWL[i % 4], a))} />; })}
+    </g>
+  );
+};
+const IslandFrontH: React.FC<{f: number; S: ReturnType<typeof sig>}> = ({f, S}) => {
+  const g = GROUND, bob = Math.round(Math.sin(f / 15) * 1.2), beat = q(S.beat, 4), gr: C = DAY ? [150, 150, 60] : [50, 100, 70];
+  return (
+    <g transform={`translate(0 ${bob})`}>
+      {Array.from({length: 23}, (_, i) => { const x = MX - 33 + i * 3, h = 2 + Math.floor(hash(i * 2.3) * 3), sw = Math.round(Math.sin(f / 9 + i)) * (h > 3 ? 1 : 0);
+        return <g key={i}><rect x={x} y={g - h + 1} width={1} height={h} fill={col(i % 3 ? mix(gr, [255, 255, 255], 0.2) : gr)} /><rect x={x + sw} y={g - h} width={1} height={1} fill={col(mix(HWL[i % 4], [255, 255, 255], 0.2))} /></g>; })}
+      {[-24, -6, 15, 27].map((x, i) => <rect key={i} x={MX + x} y={g - 4} width={2} height={2} fill={col(mix(HWL[i % 4], [255, 255, 255], beat * 0.5))} />)}
+    </g>
+  );
+};
+
 export const Retro: React.FC<RetroProps> = (props) => {
   W = props.w ?? 270; H = props.h ?? 480; MX = props.mx ?? 135;
-  DAY = props.theme === 'day'; FETES = props.season === 'fetes'; VAL = props.season === 'valentin'; PAQ = props.season === 'paques'; MUS = props.season === 'musique'; NAT = props.season === 'nationale'; REACT = props.react ?? 0.6; ACC_OVERRIDE = (props.accent as C | undefined) ?? null;
+  DAY = props.theme === 'day'; FETES = props.season === 'fetes'; VAL = props.season === 'valentin'; PAQ = props.season === 'paques'; MUS = props.season === 'musique'; NAT = props.season === 'nationale'; HAL = props.season === 'halloween'; REACT = props.react ?? 0.6; ACC_OVERRIDE = (props.accent as C | undefined) ?? null;
   FT = props.features; GROUND = props.ground; FPB = FT.framesPerBeat; STATE_LEN = Math.round(FPB * 8); GLYPH_MIN_Y = props.glyphMinY;
   const f = useCurrentFrame(), sch = props.states;
   let ki = 0; sch.forEach((e, i) => { if (f >= e.f0) ki = i; });
   const si = Math.max(0, STATES.findIndex((x) => x.name === sch[ki].name)), lf = f - sch[ki].f0, SL = (sch[ki + 1] ? sch[ki + 1].f0 : FT.frames) - sch[ki].f0;
   const cv = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => { (FETES ? drawFetes : VAL ? drawValentin : PAQ ? drawPaques : MUS ? drawMusique : NAT ? drawNationale : drawBg)(cv.current!.getContext('2d')!, f, si, lf); });
+  useLayoutEffect(() => { (FETES ? drawFetes : VAL ? drawValentin : PAQ ? drawPaques : MUS ? drawMusique : NAT ? drawNationale : HAL ? drawHalloween : drawBg)(cv.current!.getContext('2d')!, f, si, lf); });
   if (props.bgOnly) return <AbsoluteFill style={{background: '#000'}}><div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: 'scale(4)'}}><canvas ref={cv} width={W} height={H} style={{position: 'absolute', width: W, height: H, imageRendering: 'pixelated'}} /></div></AbsoluteFill>;
   const mh = props.mascotH / 4, s = spriteState(si, lf, f, SL), st = STATES[si], S = sig(f), sw = Math.round((62 - Math.round(-s.dy * 0.7)) * mh / 164), headY = GROUND - mh + s.dy;
   const shake = s.k >= 8 && s.k <= 9 ? ((f % 2) ? 1 : -1) : 0;
-  const sz = props.sizes[`${s.name}-${s.pose}-${s.v}`], acc = FETES ? (ACC_OVERRIDE ?? FACC[st.name]) : VAL ? (ACC_OVERRIDE ?? VACC[st.name]) : PAQ ? (ACC_OVERRIDE ?? PACC[st.name]) : MUS ? (ACC_OVERRIDE ?? MACC[st.name]) : NAT ? (ACC_OVERRIDE ?? NACC[st.name]) : st.accent, rimA = 0.3 + 0.55 * S.beat;
+  const sz = props.sizes[`${s.name}-${s.pose}-${s.v}`], acc = FETES ? (ACC_OVERRIDE ?? FACC[st.name]) : VAL ? (ACC_OVERRIDE ?? VACC[st.name]) : PAQ ? (ACC_OVERRIDE ?? PACC[st.name]) : MUS ? (ACC_OVERRIDE ?? MACC[st.name]) : NAT ? (ACC_OVERRIDE ?? NACC[st.name]) : HAL ? (ACC_OVERRIDE ?? HWACC[st.name]) : st.accent, rimA = 0.3 + 0.55 * S.beat;
   return (
     <AbsoluteFill style={{background: '#000'}}>
      <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: `scale(4) translateX(${shake}px)`}}>
       <canvas ref={cv} width={W} height={H} style={{position: 'absolute', width: W, height: H, imageRendering: 'pixelated'}} />
       <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges">
-        {FETES ? <IslandF f={f} S={S} /> : VAL ? <IslandV f={f} S={S} /> : PAQ ? <IslandP f={f} S={S} /> : MUS ? <IslandM f={f} S={S} /> : NAT ? <IslandN f={f} S={S} /> : <Island f={f} S={S} />}
-        {[0, 1, 2, 3, 4].map((r) => { const w = Math.round(sw * [0.55, 0.85, 1, 0.85, 0.55][r]); return <rect key={r} x={Math.round(MX - w / 2)} y={GROUND - 2 + r} width={w} height={1} fill={FETES || VAL || PAQ || MUS || NAT ? '#3a1620' : '#2a1f52'} opacity={0.75} />; })}
-        {s.k >= 8 && s.k < 12 && [-1, 1].map((d) => { const j = s.k - 8; return <rect key={d} x={MX + d * (16 + j * 5) - 2} y={GROUND - 5 - j} width={4 - (j > 1 ? 1 : 0)} height={3} fill={FETES || VAL || PAQ || MUS || NAT ? '#d8c8cc' : '#8a84a8'} />; })}
+        {FETES ? <IslandF f={f} S={S} /> : VAL ? <IslandV f={f} S={S} /> : PAQ ? <IslandP f={f} S={S} /> : MUS ? <IslandM f={f} S={S} /> : NAT ? <IslandN f={f} S={S} /> : HAL ? <IslandH f={f} S={S} /> : <Island f={f} S={S} />}
+        {[0, 1, 2, 3, 4].map((r) => { const w = Math.round(sw * [0.55, 0.85, 1, 0.85, 0.55][r]); return <rect key={r} x={Math.round(MX - w / 2)} y={GROUND - 2 + r} width={w} height={1} fill={FETES || VAL || PAQ || MUS || NAT || HAL ? '#3a1620' : '#2a1f52'} opacity={0.75} />; })}
+        {s.k >= 8 && s.k < 12 && [-1, 1].map((d) => { const j = s.k - 8; return <rect key={d} x={MX + d * (16 + j * 5) - 2} y={GROUND - 5 - j} width={4 - (j > 1 ? 1 : 0)} height={3} fill={FETES || VAL || PAQ || MUS || NAT || HAL ? '#d8c8cc' : '#8a84a8'} />; })}
         {st.name === 'perplexe' && s.tp >= 27 && <Glyph g="?" x={MX + (Math.floor((s.tp - 27) / 24) % 2 ? -44 : 30)} y={headY - 6 - (Math.floor(f / 8) % 2)} s={2} c="#ffd76a" />}
-        {st.name === 'reflechit' && s.tp >= 27 && [0, 1, 2].map((i) => i <= Math.floor(((s.tp - 27) % 48) / 12) ? <rect key={i} x={MX + 28 + i * 7} y={headY + 6 - i * 2} width={3} height={3} fill={FETES || VAL || PAQ || MUS || NAT ? '#ffe9c0' : '#cfc9ff'} /> : null)}
+        {st.name === 'reflechit' && s.tp >= 27 && [0, 1, 2].map((i) => i <= Math.floor(((s.tp - 27) % 48) / 12) ? <rect key={i} x={MX + 28 + i * 7} y={headY + 6 - i * 2} width={3} height={3} fill={FETES || VAL || PAQ || MUS || NAT || HAL ? '#ffe9c0' : '#cfc9ff'} /> : null)}
         {st.name === 'neutre' && s.tp >= 27 && [0, 1, 2, 3].map((i) => {
           const age = ((s.tp - 27) + i * 12) % 48; if (age > 42 && age % 4 < 2) return null;
           return <Glyph key={i} g={i === 3 ? 'h' : 'n'} x={MX + (i % 2 ? -44 : 36) + Math.round(Math.sin(age / 6 + i) * 4)} y={GROUND - 22 - Math.floor(age / 2) * 2} s={2} c={i % 2 ? '#ff7aa8' : '#ffd76a'} />;
@@ -1153,7 +1318,7 @@ export const Retro: React.FC<RetroProps> = (props) => {
         {st.name === 'neutre' && s.tp >= 6 && s.tp < 30 && [0, 1, 2, 3, 4, 5].map((i) => { const a = i * 1.047, rr = (s.tp - 6) * 3.2; return Math.floor((s.tp + i) / 3) % 2 ? <Glyph key={i} g="+" x={Math.round(MX + Math.cos(a) * rr) - 2} y={Math.round(GROUND - 42 + Math.sin(a) * rr) - 2} s={1} c="#fff2b0" /> : null; })}
         {st.name === 'victorieux' && Array.from({length: 34}, (_, i) => {
           const t = Math.max(0, lf - 10), y = (hash(i) * 240 + Math.floor(t / 2) * (2 + hash(i + 9) * 3)) % 300 - 20, x = hash(i + 3) * W + Math.round(Math.sin(t / 9 + i) * 3);
-          return t > 0 ? <rect key={i} x={Math.round(x)} y={Math.round(y)} width={2} height={hash(i + 5) > 0.5 ? 3 : 2} fill={(FETES ? ['#ffd76a', '#e63a4a', '#3ea86a', '#ffffff'] : VAL ? ['#ffd76a', '#e63a4a', '#f06e96', '#ffffff'] : PAQ ? ['#ffd76a', '#ff96ba', '#8ccefa', '#ffffff'] : MUS ? ['#50dce6', '#ffd650', '#ff7864', '#ff8cbe'] : NAT ? ['#0a3caa', '#ffffff', '#e83434', '#f8c446'] : ['#ffd76a', '#ff7aa8', '#7ad0ff', '#ffffff'])[i % 4]} /> : null;
+          return t > 0 ? <rect key={i} x={Math.round(x)} y={Math.round(y)} width={2} height={hash(i + 5) > 0.5 ? 3 : 2} fill={(FETES ? ['#ffd76a', '#e63a4a', '#3ea86a', '#ffffff'] : VAL ? ['#ffd76a', '#e63a4a', '#f06e96', '#ffffff'] : PAQ ? ['#ffd76a', '#ff96ba', '#8ccefa', '#ffffff'] : MUS ? ['#50dce6', '#ffd650', '#ff7864', '#ff8cbe'] : NAT ? ['#0a3caa', '#ffffff', '#e83434', '#f8c446'] : HAL ? ['#ec7820', '#d24e18', '#fabe3c', '#ff8c1e'] : ['#ffd76a', '#ff7aa8', '#7ad0ff', '#ffffff'])[i % 4]} /> : null;
         })}
         {st.name === 'victorieux' && [[-44, 8], [46, -2], [-34, 44], [40, 36]].map(([ox, oy], i) => Math.floor((f + i * 7) / 6) % 2 ? <Glyph key={i} g="+" x={MX + ox} y={headY + oy} s={2} c="#ffd76a" /> : null)}
       </svg>
@@ -1161,7 +1326,7 @@ export const Retro: React.FC<RetroProps> = (props) => {
         style={{position: 'absolute', left: MX, bottom: H - GROUND + 1 - s.dy, width: sz[0] / 4, height: sz[1] / 4, transform: `translateX(calc(-50% + ${s.dx}px))`, imageRendering: 'pixelated',
           clipPath: f < 12 ? `inset(${100 - Math.min(100, (Math.floor(f / 2) + 1) * 17)}% 0 0 0)` : undefined,   // apparition par paliers
           filter: `drop-shadow(0.5px 0 0 rgba(${acc.join(',')},${rimA})) drop-shadow(-0.5px 0 0 rgba(${acc.join(',')},${rimA})) brightness(${1 + 0.1 * q(S.beat, 3)})`}} />
-      <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges">{FETES ? <IslandFrontF f={f} S={S} /> : VAL ? <IslandFrontV f={f} S={S} /> : PAQ ? <IslandFrontP f={f} S={S} /> : MUS ? <IslandFrontM f={f} S={S} /> : NAT ? <IslandFrontN f={f} S={S} /> : <IslandFront f={f} S={S} />}</svg>
+      <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges">{FETES ? <IslandFrontF f={f} S={S} /> : VAL ? <IslandFrontV f={f} S={S} /> : PAQ ? <IslandFrontP f={f} S={S} /> : MUS ? <IslandFrontM f={f} S={S} /> : NAT ? <IslandFrontN f={f} S={S} /> : HAL ? <IslandFrontH f={f} S={S} /> : <IslandFront f={f} S={S} />}</svg>
      </div>
     </AbsoluteFill>
   );
