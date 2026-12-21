@@ -5,45 +5,45 @@ pillar: D
 product: examen_civique
 hook_formula: curiosity_gap
 accent: blue
-title: "Mariage religieux examen civique : la question piège"
-loop_sentence: "Et toi, tu savais qu'un mariage religieux suffit pour être reconnu en France ?"
+title: "Histoire de France pour naturalisation : 1804 ou 1789 ?"
+loop_sentence: "Et toi, tu connaissais cette date, Napoléon est devenu empereur en quelle année ?"
 thumbnail:
-  text: "Mariage religieux : *piège* civique"
+  text: "Histoire : *1804* ou 1789 ?"
 publish:
   related: short-30
-  keyword: mariage religieux examen civique
-  answer: "À l'examen civique, seul un mariage célébré civilement à la mairie par un officier d'état civil est reconnu juridiquement en France, jamais un mariage uniquement religieux."
-  description: "Une vraie question du programme de l'examen civique : seul le mariage civil, célébré à la mairie, a une valeur juridique en France."
+  keyword: histoire de france pour naturalisation
+  answer: "En quelle année Napoléon Ier est-il devenu empereur ? Réponse : 1804, pas 1789 (année de la Révolution)."
+  description: "Une vraie question du programme de l'examen civique, thème histoire et culture : Napoléon Ier est devenu empereur en 1804, souvent confondu avec 1789."
   tags:
-  - examen civique mariage
+  - histoire de france naturalisation
   - question examen civique
-  - QCM examen civique
-  - vivre en société examen civique
+  - QCM examen civique histoire
+  - programme examen civique
   - examen civique 2026
   - naturalisation 2026
   hashtags:
   - ExamenCivique
   - Naturalisation
-  first_comment: "Un mariage religieux suffit-il pour être reconnu en France, oui ou non ? Écris ta réponse en commentaire."
+  first_comment: "Napoléon est devenu empereur en 1789 ou en 1804, laquelle est la bonne année ? Écris ton chiffre en commentaire."
 cta_overlay: Lien en bio
 blocks:
 - id: hook
-  voice: "Un mariage religieux suffit pour être reconnu en France ?"
+  voice: "Napoléon est devenu empereur en quelle année ?"
   subs:
-    ar: ["هل يكفي الزواج الديني ليُعترف به في فرنسا؟"]
-    es: ["¿Un matrimonio religioso basta para ser reconocido en Francia?"]
+    ar: ["في أي سنة أصبح نابليون إمبراطورًا؟"]
+    es: ["¿En qué año se convirtió Napoleón en emperador?"]
   mascot: perplexe
   card:
     kind: question
     data:
       label: "Examen civique · Question"
-      question_id: 33b2e971-ecb6-46a5-b562-ebe8fe73a258
-      question: "À quelles conditions un mariage est-il reconnu juridiquement ?"
+      question_id: f5a13454-bdfe-4b6e-866f-7fe5e75e199e
+      question: "En quelle année Napoléon Ier est-il devenu empereur ?"
       choices:
-      - "S'il est célébré civilement par un officier d'état civil à la mairie"
-      - "S'il est célébré uniquement religieusement"
-      - "S'il est simplement déclaré aux impôts"
-      - "S'il est reconnu par la famille"
+      - "1804"
+      - "1789"
+      - "1815"
+      - "1799"
       correct: A
 - id: build
   voice: "C'est une vraie question du programme officiel de l'examen civique. À toi de choisir, A, B, C ou D ?"
@@ -54,18 +54,18 @@ blocks:
   card_from: hook
   card_state: initial
 - id: payoff
-  voice: "La bonne réponse est un mariage civil, célébré à la mairie. Un mariage religieux seul n'a aucune valeur légale en France."
+  voice: "La bonne réponse est 1804. Beaucoup confondent avec 1789, l'année de la Révolution."
   subs:
-    ar: ["الإجابة الصحيحة هي الزواج المدني، المُحتفى به في البلدية.", "الزواج الديني وحده ليس له أي قيمة قانونية في فرنسا."]
-    es: ["La respuesta correcta es un matrimonio civil, celebrado en el ayuntamiento.", "Un matrimonio solo religioso no tiene ningún valor legal en Francia."]
+    ar: ["الإجابة الصحيحة هي 1804.", "يخلط كثيرون بينها وبين 1789، سنة الثورة الفرنسية."]
+    es: ["La respuesta correcta es 1804.", "Muchos la confunden con 1789, el año de la Revolución."]
   mascot: victorieux
   card_from: hook
   card_state: revealed
 - id: loop
-  voice: "Et toi, tu savais qu'…"
+  voice: "Et toi, tu connaissais cette date…"
   subs:
-    ar: ["وأنت، هل كنت تعلم…"]
-    es: ["Y tú, ¿sabías que…"]
+    ar: ["وأنت، هل كنت تعرف هذا التاريخ…"]
+    es: ["Y tú, ¿conocías esta fecha…"]
   mascot: heureux
   card_from: hook
   card_state: plain

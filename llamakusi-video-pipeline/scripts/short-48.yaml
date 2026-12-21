@@ -5,81 +5,81 @@ pillar: F
 product: tef_irn
 hook_formula: direct_promise
 accent: indigo
-title: "Même valeur : TEF IRN ou TCF IRN, lequel choisir ?"
-loop_sentence: "Et avant de choisir, TEF IRN et TCF IRN valent exactement la même chose ?"
+title: "Rater le TEF IRN : ton dossier n'est pas bloqué"
+loop_sentence: "Et avant de paniquer, rater le TEF IRN bloque ton dossier de préfecture ?"
 thumbnail:
-  text: "TEF IRN ou TCF IRN : *même* valeur"
+  text: "Rater le TEF IRN : *pas* bloqué"
 publish:
   related: short-33
-  keyword: TEF IRN ou TCF IRN
-  answer: "Le TEF IRN et le TCF IRN ont exactement la même valeur pour les préfectures depuis l'arrêté du 22 décembre 2025, seul le format de l'épreuve change."
-  description: "TEF IRN ou TCF IRN : les deux tests sont strictement équivalents pour la naturalisation et les titres de séjour. Choisis selon le format qui te convient."
+  keyword: rater le TEF IRN
+  answer: "Un échec au TEF IRN n'est pas signalé à la préfecture, mais il faut attendre 20 jours et repasser les 4 épreuves entières, pas seulement celle ratée."
+  description: "Rater le TEF IRN ne bloque pas ton dossier de préfecture. Mais il faut attendre 20 jours et repasser l'intégralité des 4 épreuves."
   tags:
-  - TEF IRN ou TCF IRN
-  - TEF IRN vs TCF IRN
-  - test de français naturalisation
-  - TCF IRN
-  - TEF IRN
+  - rater le TEF IRN
+  - échec TEF IRN
+  - repasser TEF IRN
+  - TEF IRN délai carence
+  - test de français
   - naturalisation 2026
   hashtags:
   - TEFIRN
   - Naturalisation
-  first_comment: "TEF IRN et TCF IRN sont-ils acceptés exactement pareil en préfecture, oui ou non ? Écris ta réponse en commentaire."
+  first_comment: "Après un échec au TEF IRN, combien de jours minimum avant de pouvoir repasser (10, 20 ou 30) ? Écris ton chiffre en commentaire."
 cta_overlay: Lien en bio
 blocks:
 - id: hook
-  voice: "TEF IRN et TCF IRN valent exactement la même chose ?"
+  voice: "Rater le TEF IRN bloque ton dossier de préfecture ?"
   subs:
-    ar: ["هل TEF IRN و TCF IRN لهما نفس القيمة بالضبط؟"]
-    es: ["¿TEF IRN y TCF IRN valen exactamente lo mismo?"]
+    ar: ["هل رسوب TEF IRN يعطّل ملفك لدى المحافظة؟"]
+    es: ["¿Suspender el TEF IRN bloquea tu expediente en la prefectura?"]
   mascot: perplexe
   card:
     kind: compare
     data:
-      label: "TEF IRN · TCF IRN"
+      label: "TEF IRN · Après un échec"
       contrast: true
       left:
-        title: "TEF IRN"
-        subtitle: "CCI Paris IDF"
+        title: "Crainte"
+        subtitle: "Dossier bloqué"
       right:
-        title: "TCF IRN"
-        subtitle: "France Éduc. Int."
+        title: "Réalité"
+        subtitle: "Jamais signalé"
       rows:
-      - label: "Préfecture"
-        left: "Reconnu"
-        right: "Reconnu pareil"
+      - label: "Dossier préfecture"
+        left: "Pénalisé"
+        right: "Jamais signalé"
         highlight: true
-      - label: "CO"
-        left: "20 questions"
-        right: "25 questions"
+      - label: "Nouvelle session"
+        left: "Immédiate"
+        right: "20 jours d'attente"
         highlight: false
 - id: build
-  voice: "Oui, les deux sont strictement équivalents pour les préfectures depuis fin 2025. Seul le format des épreuves change vraiment entre les deux tests."
+  voice: "Non, ton échec n'est jamais signalé à la préfecture. Mais il faut attendre vingt jours avant de repasser l'examen."
   subs:
-    ar: ["نعم، الاختباران متكافئان تمامًا لدى المحافظات منذ نهاية 2025.", "فقط شكل الاختبارات يتغير فعلًا بين الاثنين."]
-    es: ["Sí, ambos son estrictamente equivalentes para las prefecturas desde finales de 2025.", "Solo el formato de las pruebas cambia realmente entre los dos."]
+    ar: ["لا، رسوبك لا يُبلَّغ أبدًا للمحافظة.", "لكن عليك الانتظار عشرين يومًا قبل إعادة الامتحان."]
+    es: ["No, tu suspenso nunca se comunica a la prefectura.", "Pero hay que esperar veinte días antes de repetir el examen."]
   mascot: reflechit
   card_from: hook
 - id: payoff
-  voice: "Un TEF IRN B2 vaut un TCF IRN B2, point final. Choisis seulement le format qui te met le plus à l'aise."
+  voice: "Et tu dois repasser les quatre épreuves entières, pas seulement celle ratée. Seule ton attestation finale compte pour ton dossier."
   subs:
-    ar: ["شهادة TEF IRN B2 تساوي شهادة TCF IRN B2، لا فرق.", "اختر فقط الصيغة التي تشعرك بأكبر راحة."]
-    es: ["Un TEF IRN B2 vale un TCF IRN B2, punto final.", "Elige solo el formato con el que te sientas más cómodo."]
+    ar: ["وعليك إعادة الاختبارات الأربعة كاملة، لا الاختبار الذي رسبت فيه فقط.", "فقط شهادتك النهائية هي التي تُحتسب في ملفك."]
+    es: ["Y debes repetir las cuatro pruebas completas, no solo la suspendida.", "Solo tu certificado final cuenta para tu expediente."]
   mascot: victorieux
   card_from: hook
   card_state: revealed
 - id: loop
-  voice: "Et avant de choisir…"
+  voice: "Et avant de paniquer…"
   subs:
-    ar: ["وقبل أن تختار…"]
-    es: ["Y antes de elegir…"]
+    ar: ["وقبل أن تشعر بالذعر…"]
+    es: ["Y antes de entrar en pánico…"]
   mascot: heureux
   card_from: hook
   card_state: plain
 claims:
-- text: "Depuis l'arrêté du 22 décembre 2025, le TEF IRN et le TCF IRN sont reconnus de manière strictement équivalente par les préfectures et la SDANF"
-  source_guide: tef-irn-vs-tcf-irn
-- text: "Le TEF IRN est délivré par la CCI Paris Île-de-France et le TCF IRN par France Éducation International, mais les deux évaluent les mêmes compétences selon le CECRL"
-  source_guide: tef-irn-vs-tcf-irn
-- text: "Le format des épreuves diffère : la compréhension orale du TEF IRN dure 20 minutes pour 20 questions, celle du TCF IRN propose 25 questions en 20 minutes"
-  source_guide: tef-irn-vs-tcf-irn
+- text: "Un délai de carence de 20 jours minimum est imposé entre deux passations du TEF IRN"
+  source_guide: que-faire-si-je-rate-tef-irn
+- text: "Il faut repasser l'intégralité des 4 épreuves (compréhension orale, compréhension écrite, expression orale, expression écrite), même si une seule était insuffisante"
+  source_guide: que-faire-si-je-rate-tef-irn
+- text: "Un échec au TEF IRN n'est pas signalé à la préfecture et ne pénalise pas le dossier en cours ; seule l'attestation finale, valable 2 ans, compte"
+  source_guide: que-faire-si-je-rate-tef-irn

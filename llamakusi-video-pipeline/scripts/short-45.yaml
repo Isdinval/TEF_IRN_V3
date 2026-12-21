@@ -5,81 +5,81 @@ pillar: B
 product: examen_civique
 hook_formula: contrarian
 accent: blue
-title: "Fraude examen civique : un échec comme un autre ? Non."
-loop_sentence: "Et dis-moi, est-ce que tricher à l'examen civique, c'est juste un échec de plus ?"
+title: "Dispense examen civique : 60 ou 65 ans ?"
+loop_sentence: "Et avant d'y croire, on est dispensé de l'examen civique à 60 ans ?"
 thumbnail:
-  text: "Fraude examen civique : *2 ans*"
+  text: "Dispense examen civique : *65* ans"
 publish:
   related: short-32
-  keyword: fraude examen civique
-  answer: "Une fraude à l'examen civique entraîne la nullité immédiate de l'épreuve et une interdiction de repasser pendant deux ans, bien plus grave qu'un simple échec."
-  description: "Fraude à l'examen civique : nullité immédiate et deux ans d'interdiction, quelle que soit la démarche. Un échec classique, lui, se répare dès le lendemain."
+  keyword: dispense examen civique
+  answer: "La limite légale de dispense d'examen civique liée à l'âge est fixée à 65 ans, pas 60 ans comme l'affirment à tort plusieurs sites ; aucun diplôme français ne dispense de l'examen civique."
+  description: "Dispense d'examen civique : la vraie limite d'âge est 65 ans, pas 60. Et aucun diplôme français, même universitaire, ne remplace l'examen civique lui-même."
   tags:
-  - fraude examen civique
-  - sanction examen civique
-  - nullité examen civique
-  - interdiction examen civique
+  - dispense examen civique
+  - âge dispense examen civique
+  - 65 ans examen civique
+  - diplôme examen civique
   - examen civique 2026
   - naturalisation 2026
   hashtags:
   - ExamenCivique
   - Naturalisation
-  first_comment: "Fraude à l'examen civique : 1 an ou 2 ans d'interdiction pour retenter ? Écris ton chiffre en commentaire."
+  first_comment: "Dispense d'examen civique liée à l'âge : 60 ans ou 65 ans, laquelle est la vraie limite ? Écris ton chiffre en commentaire."
 cta_overlay: Lien en bio
 blocks:
 - id: hook
-  voice: "Tricher à l'examen civique, c'est juste un échec de plus ?"
+  voice: "On est dispensé de l'examen civique à 60 ans ?"
   subs:
-    ar: ["هل الغش في الامتحان المدني مجرد فشل آخر؟"]
-    es: ["¿Hacer trampa en el examen cívico es solo un fracaso más?"]
+    ar: ["هل نُعفى من الامتحان المدني عند سن الستين؟"]
+    es: ["¿Se está exento del examen cívico a los 60 años?"]
   mascot: perplexe
   card:
     kind: compare
     data:
-      label: "Examen civique · Sanction"
+      label: "Examen civique · Dispense"
       contrast: true
       left:
-        title: "Échec"
-        subtitle: "Repasse demain"
+        title: "Idée reçue"
+        subtitle: "60 ans"
       right:
-        title: "Fraude"
-        subtitle: "2 ans d'attente"
+        title: "Réalité"
+        subtitle: "65 ans"
       rows:
-      - label: "Sanction"
-        left: "Aucune interdiction"
-        right: "Nullité immédiate"
+      - label: "Âge limite"
+        left: "60 ans"
+        right: "65 ans"
         highlight: true
-      - label: "Nouvel essai"
-        left: "Dès le lendemain"
-        right: "Interdit 2 ans"
+      - label: "Diplôme français"
+        left: "Dispense"
+        right: "Jamais"
         highlight: false
 - id: build
-  voice: "Non, la fraude est bien plus grave qu'un échec. Ton examen est déclaré nul, et tu ne peux pas le repasser pendant deux ans."
+  voice: "Faux, la vraie limite est fixée à 65 ans, pas 60. Un diplôme français, lui, ne dispense jamais de l'examen civique."
   subs:
-    ar: ["لا، الغش أخطر بكثير من الفشل.", "يُعلن إلغاء امتحانك، ولا يمكنك إعادته لمدة سنتين."]
-    es: ["No, el fraude es mucho más grave que un fracaso.", "Tu examen se declara nulo, y no puedes repetirlo durante dos años."]
+    ar: ["خطأ، الحد الحقيقي محدد بخمسة وستين عامًا، وليس ستين.", "أما الشهادة الفرنسية، فهي لا تُعفي أبدًا من الامتحان المدني."]
+    es: ["Falso, el límite real está fijado en 65 años, no en 60.", "Un diploma francés, en cambio, nunca exime del examen cívico."]
   mascot: reflechit
   card_from: hook
 - id: payoff
-  voice: "La fraude, c'est un faux papier, une substitution ou une aide extérieure. Un simple échec, lui, se répare dès le lendemain."
+  voice: "Retiens seulement 65 ans, confirmé par le CESEDA. Le chiffre de 60 ans est une erreur qui circule en ligne."
   subs:
-    ar: ["الغش هو وثيقة مزورة، أو انتحال شخصية، أو مساعدة خارجية.", "أما الفشل البسيط، فيُصحَّح منذ اليوم التالي."]
-    es: ["El fraude es un documento falso, una suplantación o una ayuda externa.", "Un simple fracaso, en cambio, se corrige desde el día siguiente."]
+    ar: ["احتفظ فقط برقم خمسة وستين، كما يؤكده قانون السيسيدا.", "رقم الستين خطأ منتشر على الإنترنت."]
+    es: ["Quédate solo con los 65 años, confirmados por el CESEDA.", "La cifra de 60 años es un error que circula en línea."]
   mascot: victorieux
   card_from: hook
   card_state: revealed
 - id: loop
-  voice: "Et dis-moi, est-ce que…"
+  voice: "Et avant d'y croire…"
   subs:
-    ar: ["وقل لي، هل…"]
-    es: ["Y dime, ¿acaso…"]
+    ar: ["وقبل أن تصدق ذلك…"]
+    es: ["Y antes de creerlo…"]
   mascot: heureux
   card_from: hook
   card_state: plain
 claims:
-- text: "En cas de fraude à l'examen civique, l'examen est déclaré nul et il est interdit de le repasser pendant deux ans, quelle que soit la démarche (CSP, CR ou naturalisation)"
-  source_guide: fraude-examen-civique-sanction
-- text: "Un échec classique n'entraîne aucune interdiction et permet une réinscription dès le lendemain, contrairement à la fraude"
-  source_guide: fraude-examen-civique-sanction
-- text: "La fraude inclut l'usage de fausses indications d'identité, la substitution de personne, l'aide frauduleuse d'un tiers ou toute forme de tricherie pendant l'épreuve"
-  source_guide: fraude-examen-civique-sanction
+- text: "La limite légale de dispense d'examen civique liée à l'âge est fixée à 65 ans, pas 60 ans comme l'affirment plusieurs sites concurrents"
+  source_guide: dispenses-examen-civique-guide-complet
+- text: "Cette dispense, prévue par l'article L. 413-5 du CESEDA, s'applique automatiquement sur simple justificatif d'âge, pour le titre de séjour comme pour la naturalisation"
+  source_guide: dispenses-examen-civique-guide-complet
+- text: "Aucun diplôme français, même de niveau Bac ou supérieur, ne remplace l'examen civique : aucune équivalence par diplôme n'existe dans les textes"
+  source_guide: dispenses-examen-civique-guide-complet

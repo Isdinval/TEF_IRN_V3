@@ -5,81 +5,81 @@ pillar: A
 product: tef_irn
 hook_formula: stakes
 accent: indigo
-title: "Centre agréé TEF IRN : le repérer avant l'arnaque"
-loop_sentence: "Et dis-moi, est-ce qu'un centre TEF IRN te garantit déjà ton niveau B2 ?"
+title: "TEF IRN résultats : aucune date fixe n'existe"
+loop_sentence: "Et avant de t'inquiéter, tes résultats TEF IRN arrivent à une date fixe ?"
 thumbnail:
-  text: "Centre agréé : *arnaque* ou pas ?"
+  text: "TEF IRN résultats : *pas* de date fixe"
 publish:
   related: short-37
-  keyword: centre agréé TEF IRN
-  answer: "Un centre TEF IRN agréé figure obligatoirement dans l'annuaire officiel de la CCI Paris Île-de-France, et aucun centre sérieux ne garantit un score à l'avance."
-  description: "Avant de payer ton TEF IRN, vérifie que le centre figure dans l'annuaire officiel de la CCI Paris Île-de-France : aucun centre sérieux ne garantit un score à l'avance."
+  keyword: TEF IRN résultats
+  answer: "Aucun délai précis en jours n'est fixé par la CCI Paris Île-de-France pour la réception des résultats du TEF IRN : compte plutôt quelques jours à deux semaines."
+  description: "TEF IRN : il n'existe aucune date fixe officielle pour recevoir ses résultats, seulement une tendance de quelques jours à deux semaines. Consulte ton compte utilisateur, seul canal officiel."
   tags:
-  - centre agréé TEF IRN
-  - arnaque TEF IRN
-  - TEF IRN
-  - annuaire CCI TEF IRN
+  - TEF IRN résultats
+  - délai résultats TEF IRN
+  - TEF IRN attestation
+  - TEF IRN 2026
   - test de français
   - naturalisation 2026
   hashtags:
   - TEFIRN
   - Naturalisation
-  first_comment: "Un centre TEF IRN peut-il légalement garantir ton niveau à l'avance, oui ou non ? Écris ta réponse en commentaire."
+  first_comment: "Un jour fixe ou une fourchette de dates pour les résultats du TEF IRN, lequel existe vraiment ? Écris ta réponse en commentaire."
 cta_overlay: Lien en bio
 blocks:
 - id: hook
-  voice: "Un centre TEF IRN te garantit déjà ton niveau B2 ?"
+  voice: "Tes résultats TEF IRN arrivent à une date fixe ?"
   subs:
-    ar: ["هل يضمن لك مركز TEF IRN مستواك B2 مسبقًا؟"]
-    es: ["¿Un centro TEF IRN ya te garantiza tu nivel B2?"]
+    ar: ["هل تصل نتائج TEF IRN في تاريخ محدد؟"]
+    es: ["¿Tus resultados de TEF IRN llegan en una fecha fija?"]
   mascot: perplexe
   card:
     kind: compare
     data:
-      label: "TEF IRN · Centre"
+      label: "TEF IRN · Résultats"
       contrast: true
       left:
-        title: "Arnaque"
-        subtitle: "Score promis"
+        title: "Idée reçue"
+        subtitle: "Jour fixe"
       right:
-        title: "Officiel"
-        subtitle: "Annuaire CCI"
+        title: "Réalité"
+        subtitle: "Pas de délai fixe"
       rows:
-      - label: "Garantie"
-        left: "Niveau promis"
-        right: "Aucune promesse"
+      - label: "Date reçue"
+        left: "Jour fixe promis"
+        right: "Pas de délai officiel"
         highlight: true
-      - label: "Après coup"
-        left: "Attestation refusée"
-        right: "Attestation valide"
+      - label: "Canal d'info"
+        left: "Email attendu"
+        right: "Compte utilisateur"
         highlight: false
 - id: build
-  voice: "Un centre agréé figure toujours dans l'annuaire officiel de la CCI Paris Île-de-France. Aucun centre sérieux ne te garantit un score ou un niveau à l'avance."
+  voice: "Non, aucun délai précis n'est fixé par la CCI Paris Île-de-France. Compte en jours ouvrés, de quelques jours à deux semaines environ."
   subs:
-    ar: ["يظهر المركز المعتمد دائمًا في الدليل الرسمي لغرفة التجارة بباريس إيل دو فرانس.", "لا يضمن لك أي مركز جاد نتيجة أو مستوى مسبقًا."]
-    es: ["Un centro autorizado siempre aparece en el directorio oficial de la CCI París Isla de Francia.", "Ningún centro serio te garantiza una puntuación o un nivel por adelantado."]
+    ar: ["لا، لم تُحدَّد غرفة التجارة بباريس إيل دو فرانس أي مهلة دقيقة.", "احسب بأيام العمل، من بضعة أيام إلى أسبوعين تقريبًا."]
+    es: ["No, la CCI París Isla de Francia no fija ningún plazo preciso.", "Cuenta en días hábiles, de unos días a casi dos semanas."]
   mascot: reflechit
   card_from: hook
 - id: payoff
-  voice: "Vérifie toujours cet annuaire avant de payer quoi que ce soit. Sinon, ta préfecture refusera ton attestation et tu devras tout repasser."
+  voice: "Consulte seulement ton compte utilisateur, c'est le seul canal officiel. Ne bloque jamais une démarche sur une date supposée."
   subs:
-    ar: ["تحقق دائمًا من هذا الدليل قبل دفع أي مبلغ.", "وإلا، سترفض محافظتك شهادتك وستضطر لإعادة الامتحان بالكامل."]
-    es: ["Comprueba siempre ese directorio antes de pagar cualquier cosa.", "Si no, tu prefectura rechazará tu certificado y tendrás que repetirlo todo."]
+    ar: ["راجع فقط حسابك الشخصي، فهو القناة الرسمية الوحيدة.", "لا تربط أبدًا إجراءً إداريًا بتاريخ مفترض."]
+    es: ["Consulta solo tu cuenta de usuario, es el único canal oficial.", "Nunca bloquees un trámite por una fecha supuesta."]
   mascot: victorieux
   card_from: hook
   card_state: revealed
 - id: loop
-  voice: "Et dis-moi, est-ce qu'…"
+  voice: "Et avant de t'inquiéter…"
   subs:
-    ar: ["وقل لي، هل…"]
-    es: ["Y dime, ¿acaso…"]
+    ar: ["وقبل أن تقلق…"]
+    es: ["Y antes de preocuparte…"]
   mascot: heureux
   card_from: hook
   card_state: plain
 claims:
-- text: "Un centre TEF IRN officiellement agréé figure obligatoirement dans l'annuaire du Français des affaires, géré par la CCI Paris Île-de-France"
-  source_guide: tef-irn-arnaque-centre-agree
-- text: "Aucun centre officiel ne peut garantir un niveau ou un score à l'avance, c'est le premier signal d'alerte à repérer"
-  source_guide: tef-irn-arnaque-centre-agree
-- text: "Une attestation obtenue hors circuit officiel n'est pas acceptée par la préfecture, ce qui oblige à repasser l'intégralité du test dans un centre agréé"
-  source_guide: tef-irn-arnaque-centre-agree
+- text: "Aucun délai précis en jours n'est fixé officiellement par la CCI Paris Île-de-France pour la réception des résultats du TEF IRN"
+  source_guide: tef-irn-delai-reception-resultats
+- text: "Dans la pratique, le délai observé va de quelques jours à environ deux semaines ouvrées, sans garantie contractuelle"
+  source_guide: tef-irn-delai-reception-resultats
+- text: "Le compte utilisateur créé à l'inscription est le seul canal officiel pour consulter ses résultats"
+  source_guide: tef-irn-delai-reception-resultats
