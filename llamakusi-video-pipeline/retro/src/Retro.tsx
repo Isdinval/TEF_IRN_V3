@@ -10,7 +10,7 @@ export type RetroProps = {features: Feat; states: {f0: number; name: string}[]; 
 let FT: Feat = null as unknown as Feat;
 export let W = 270, H = 480, MX = 135;   // taille du canvas logique et x de la mascotte (props)
 let GROUND = 395, FPB = 19.5, STATE_LEN = 156, GLYPH_MIN_Y = 290;
-let DAY = false, FETES = false, VAL = false, PAQ = false, MUS = false, REACT = 0.6, ACC_OVERRIDE: C | null = null;   // thème jour · réactivité du FOND à la musique (calmée pour la lecture) · accent imposé
+let DAY = false, FETES = false, VAL = false, PAQ = false, MUS = false, NAT = false, REACT = 0.6, ACC_OVERRIDE: C | null = null;   // thème jour · réactivité du FOND à la musique (calmée pour la lecture) · accent imposé
 const STATES = [
   {name: 'neutre', poses: [1, 2], accent: [139, 124, 246]},
   {name: 'perplexe', poses: [1, 4], accent: [122, 140, 200]},
@@ -915,29 +915,237 @@ const IslandFrontM: React.FC<{f: number; S: ReturnType<typeof sig>}> = ({f, S}) 
   );
 };
 
+// ---------- SAISON « FÊTE NATIONALE » : pont sur le fleuve (feux d'artifice la nuit, Patrouille de France le jour, bateau-mouche, drapeaux) — props.season === 'nationale' ----------
+// Lieu distinct des autres thèmes (quai et pont de ville). Même moteur que drawMusique. Laïque, sans violet : bleu, blanc, rouge, or. Clignotements ≤ 1,5 Hz, jamais plein écran.
+const NTRI: C[] = [[0, 60, 170], [255, 255, 255], [232, 52, 52]], NGOLD: C = [248, 196, 70], NFC: C[] = [[232, 52, 52], [248, 196, 70], [255, 255, 255], [70, 140, 255]];
+const NACC: Record<string, C> = {neutre: [70, 140, 255], perplexe: [255, 110, 90], reflechit: [170, 210, 255], victorieux: [255, 214, 80]};
+const NFIRE: [number, number, number, number][] = [[26, 60, 22, 0], [246, 72, 22, 1], [6, 126, 28, 2], [264, 154, 30, 3], [14, 232, 24, 1], [256, 240, 24, 0]];   // x, y, rayon, couleur (repère Short 270×480) : alternance gauche/droite
+type NPal = {sky: C[]; glow: C; wall: C; far: C; roof: C; water: C[]; quay: C; shade: C};
+const NP: Record<string, NPal> = {
+  night: {sky: [[6, 18, 56], [10, 44, 96], [24, 84, 132], [240, 150, 110]], glow: [255, 190, 130], wall: [120, 128, 150], far: [120, 128, 150], roof: [60, 76, 108], water: [[10, 36, 84], [16, 60, 112]], quay: [120, 126, 142], shade: [86, 92, 110]},
+  day: {sky: [[60, 150, 232], [110, 190, 246], [176, 222, 246], [255, 228, 176]], glow: [255, 214, 150], wall: [224, 178, 120], far: [196, 124, 98], roof: [64, 84, 126], water: [[20, 104, 190], [50, 150, 222]], quay: [160, 168, 190], shade: [112, 120, 148]},
+};
+const drawNationale = (ctx: CanvasRenderingContext2D, f: number, si: number, lf: number) => {
+  const P = DAY ? NP.day : NP.night, S = sig(f, REACT), nm = STATES[si].name, G = GROUND, k = G / 395, buf = new Uint8ClampedArray(W * H * 4), WH: C = [255, 255, 255];
+  const set = (x: number, y: number, c: C) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; buf[o] = c[0]; buf[o + 1] = c[1]; buf[o + 2] = c[2]; buf[o + 3] = 255; };
+  const bl = (x: number, y: number, c: C, a: number) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; buf[o] += (c[0] - buf[o]) * a; buf[o + 1] += (c[1] - buf[o + 1]) * a; buf[o + 2] += (c[2] - buf[o + 2]) * a; };
+  const rect = (x: number, y: number, w: number, h: number, c: C) => { x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, c); };
+  const line = (x0: number, y0: number, x1: number, y1: number, c: C) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) + 1; for (let i = 0; i <= n; i++) set(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, c); };
+  const sv = (v: number) => Math.max(1, Math.round(v * k));   // dimensions verticales ramenées au format (Short k≈1, Long k≈0,53)
+  const pq = q(S.beat * 0.6 + S.bass * 0.4), bi = Math.floor(f / FPB), acc: C = ACC_OVERRIDE ?? NACC[nm], victo = nm === 'victorieux', storm = nm === 'perplexe';
+  const HZ = G - Math.round(95 * k), DY = G - Math.round(73 * k), RB = G - Math.round(3 * k), Q0 = G - sv(7), Q1 = G + 1;
+  const flagN = (x: number, y: number, w: number, h: number) => {
+    const amp = 0.8 + 0.8 * pq;
+    for (let i = 0; i < w; i++) rect(x + i, y + Math.round(Math.sin(f / 7 + i * 0.7 + x) * amp), 1, h, NTRI[Math.min(2, Math.floor((i * 3) / w))]);
+    rect(x - 1, y - 1, 1, h + 8, [150, 150, 160]);
+  };
+  // 1. ciel dithéré + lueur d'horizon qui respire sur les basses
+  for (let y = 0; y < H; y++) { const t = Math.min(1, y / HZ) * 3, i = Math.min(2, Math.floor(t)), fr = t - i; for (let x = 0; x < W; x++) set(x, y, bayer(x, y) < fr ? P.sky[i + 1] : P.sky[i]); }
+  const gh = Math.round(100 * k);
+  for (let y = HZ - gh; y < HZ; y++) for (let x = 0; x < W; x++) if (bayer(x, y) < ((y - (HZ - gh)) / gh) * 0.5) bl(x, y, P.glow, (DAY ? 0.24 : 0.32) + 0.08 * pq);
+  // 2. étoiles qui scintillent (nuit) · nuages qui dérivent (jour)
+  if (!DAY) for (let i = 0; i < 46; i++) {
+    const x = Math.floor(hash(i * 1.7) * W), y = 26 + Math.floor(hash(i * 2.9 + 0.5) * Math.max(10, HZ - 146)), tw = (Math.floor(f / 8) + i) % 6, c: C = tw === 0 ? WH : i % 3 === 0 ? [255, 246, 214] : [200, 224, 240];
+    set(x, y, c); if (tw === 0) { set(x - 1, y, c); set(x + 1, y, c); set(x, y - 1, c); set(x, y + 1, c); }
+  } else for (let i = 0; i < 5; i++) {
+    const cx = Math.round(((hash(i * 2.7) * (W + 80) + f * 0.05 * (1 + i * 0.35)) % (W + 80)) - 40), cy = 28 + Math.floor(hash(i + 9) * 45), sc = 0.8 + hash(i + 4) * 0.6;
+    [[-14, 2, 28], [-22, 5, 44], [-10, 8, 22]].forEach(([ox, oy, w]) => rect(cx + ox * sc, cy + oy, w * sc, 4, WH));
+  }
+  // 3. lune / soleil : halo qui pulse sur les basses
+  const mx = W > H ? W - 56 : W - 34, my = W > H ? 46 : 74, hr = 24 + Math.round(4 * pq);
+  for (let y = -hr; y <= hr; y++) for (let x = -hr; x <= hr; x++) {
+    const r = Math.hypot(x, y);
+    if (r <= 14) set(mx + x, my + y, DAY ? [255, 238, 150] : [250, 246, 220]);
+    else if (r < hr && bayer(mx + x, my + y) < (1 - (r - 14) / (hr - 14)) * (0.3 + 0.12 * pq)) set(mx + x, my + y, mix(P.glow, WH, 0.2));
+  }
+  // 4. feux d'artifice sur les marges, lancés par paires (gauche/droite) tous les 2 temps (chaque temps à « victorieux »)
+  //    de jour : mêmes explosions avec panaches de fumée qui montent. Fusée qui monte, éclosion, retombée.
+  const act: {x: number; y: number; c: C; a: number}[] = [], cyc = FPB * (victo ? 1 : 2), ys = H / 480, rsz = Math.max(0.65, ys);
+  for (let j = 3; j >= 0; j--) {
+    for (const hf of [0, 1]) {   // deux volées décalées d'un demi-cycle : jusqu'à 4 explosions à l'écran
+    const n = Math.floor((f - (hf * cyc) / 2) / cyc) - j, raw = f - (hf * cyc) / 2 - n * cyc; if (n < 0 || raw > (DAY ? 72 : 44)) continue;
+    for (const p of [0, 1]) {
+      const slot = (((2 * n + p + 3 * hf) % 6) + 6) % 6, [px0, py0, r0, ci] = NFIRE[slot], bx = px0 < 135 ? px0 : W - (270 - px0), by = py0 * ys, r = r0 * rsz * (victo ? 1.15 : 1), c = NFC[ci], age = raw - 10;
+      if (age < 0) { const t = (age + 10) / 10, ry = by + (1 - t) * 70 * ys; rect(bx, ry, 1, 3, NGOLD); set(bx, ry + 4, mix(NGOLD, P.sky[0], 0.4)); set(bx, ry + 6, mix(NGOLD, P.sky[0], 0.7)); continue; }
+      if (age <= 32) {
+        const rr = Math.min(1, (age + 2) / 12);
+        for (let i = 0; i < 36; i++) {
+          if ((age > 16 && (i + age) % 2) || (age > 24 && (i + age) % 3)) continue;
+          const a = (i / 36) * Math.PI * 2, gx = bx + Math.cos(a) * r * rr, gy = by + Math.sin(a) * r * rr + age * age * 0.012;
+          rect(gx, gy, 2, 2, mix(c, WH, age < 4 ? 0.7 : i % 2 ? 0 : 0.5));
+          if (age < 14) set(bx + Math.cos(a) * r * 0.6 * rr, by + Math.sin(a) * r * 0.6 * rr, mix(c, WH, 0.3));
+        }
+        act.push({x: bx, y: by, c, a: 1 - age / 32});
+      }
+      if (DAY && age >= 3 && age < 70) {
+        const al = 0.55 * (1 - age / 70);
+        for (let i = 0; i < 14; i++) {
+          const a = hash(n * 13 + p * 5 + i * 1.7) * Math.PI * 2, rd = r * (0.5 + hash(n * 7 + p * 3 + i) * 0.5) * Math.min(1, age / 12), sx = bx + Math.cos(a) * rd, sy = by + Math.sin(a) * rd - age * 0.04;
+          for (let dy = -3; dy <= 3; dy++) for (let dx = -4; dx <= 4; dx++) if (Math.hypot(dx, dy) < 3.6 && bayer(Math.round(sx) + dx, Math.round(sy) + dy) < 0.55) bl(sx + dx, sy + dy, WH, al);
+        }
+      }
+    }
+    }
+  }
+  // 5. Patrouille de France (jour) : trois jets à traînées bleu-blanc-rouge qui traversent le ciel (≈ 10 s toutes les 14 s)
+  if (DAY) {
+    const PL = 420, t = f % PL;
+    if (t < 300) {
+      const jx0 = -40 + (t * (W + 120)) / 300;
+      ([[0, 52, 0], [-12, 57, 1], [-24, 62, 2]] as [number, number, number][]).forEach(([dx, jy, ti]) => {
+        const jx = Math.round(jx0 + dx), tc = NTRI[ti];
+        for (let x = Math.max(0, jx - 130); x < jx - 6; x++) if (bayer(x, jy) < Math.min(1, 0.2 + (x - (jx - 130)) / 130)) rect(x, jy, 1, 3, x % 7 ? tc : mix(tc, WH, 0.35));
+        rect(jx - 6, jy, 10, 2, [240, 244, 255]); rect(jx + 4, jy, 2, 1, NTRI[2]); rect(jx - 3, jy - 3, 3, 3, [210, 216, 232]); rect(jx - 3, jy + 2, 3, 3, [210, 216, 232]); rect(jx - 7, jy - 2, 2, 2, [240, 244, 255]); set(jx + 1, jy - 1, [60, 120, 200]);
+      });
+    }
+  }
+  // 6. rive lointaine (toits, fenêtres qui scintillent) + tour métallique
+  const hs = Math.max(k, 0.6);
+  for (let x = 0; x < W; x += 9) {
+    const h = Math.round((12 + Math.floor(10 * Math.abs(Math.sin(x * 0.7)))) * hs), top = DY - 8 - h;
+    rect(x, top, 9, h + 8, mix(P.far, P.sky[3], DAY ? 0.12 : 0.35)); rect(x + 1, top - 3, 7, 3, mix(P.roof, P.sky[3], DAY ? 0.05 : 0.3));
+    if (DAY) { rect(x + 2, top + 4, 2, 3, [250, 236, 200]); rect(x + 5, top + 4, 2, 3, [250, 236, 200]); rect(x + 6, top - 6, 1, 3, [90, 80, 80]); }
+    else if (hash(x * 3.1) > 0.4 && (Math.floor(f / 40) + x / 9) % 5 !== 0) rect(x + 3, top + 4, 2, 3, [255, 220, 130]);
+  }
+  { const tx = W - 12, th = Math.round(96 * Math.max(k, 0.7)), tb = DY - 8, tt = tb - th, tcol: C = DAY ? [70, 74, 90] : [30, 40, 60];
+    for (let y = tt; y < tb; y++) {
+      const t = (y - tt) / th, hw = 1 + Math.floor(11 * t ** 1.5); set(tx - hw, y, tcol); set(tx + hw, y, tcol);
+      if ((y - tt) % 9 === 0) { line(tx - hw, y, tx + hw, y, tcol); line(tx - hw, y, tx + hw - 4, y + 9, tcol); if (!DAY && (Math.floor((y - tt) / 9) + Math.floor(f / 20)) % 2 === 0) { bl(tx - hw - 1, y, NGOLD, 0.9); bl(tx + hw + 1, y, NGOLD, 0.9); } }
+    }
+    for (let i = 0; i < 6; i++) rect(tx - 1, tt - i, 2, 1, tcol);
+    if (!DAY && bi % 2 === 0) { rect(tx - 1, tt - 8, 3, 3, NGOLD); } }
+  // 7. fleuve : bandes, vaguelettes qui glissent, reflets des feux (nuit), brume à « réfléchit »
+  const ph = Math.floor(f / 6) * (storm ? 2 : 1);
+  for (let y = DY; y < RB; y++) for (let x = 0; x < W; x++) { const cc = P.water[Math.floor(y / 5) % 2]; set(x, y, ((x + y * 3 + ph) % 11 < 2 && bayer(x, y) < 0.6) ? mix(cc, WH, 0.2) : cc); }
+  if (!DAY) for (const b of act) for (let y = DY + 14; y < RB - 2; y += 2) if (bayer(Math.round(b.x), y) < 0.75 && (Math.floor(f / 3) + y) % 3 !== 0) bl(b.x + Math.sin(y * 0.8 + f * 0.2) * 2, y, b.c, 0.5 * b.a);
+  if (nm === 'reflechit') for (let y = DY; y < RB; y++) for (let x = 0; x < W; x++) {
+    const n = 0.5 + 0.5 * Math.sin(x * 0.045 + f * 0.05 + Math.sin(y * 0.12) * 1.6) * Math.sin(x * 0.021 - f * 0.03 + y * 0.05);
+    if (bayer(x, y) < ((y - DY) / (RB - DY)) * n * 0.55) bl(x, y, DAY ? [240, 250, 255] : [190, 215, 235], 0.3);
+  }
+  // 8. pont : tablier, corps, arches, lampadaires (halo qui respire sur les temps), drapeaux qui flottent
+  const wall = P.wall, dk = sv(9), bh = sv(42);
+  rect(0, DY, W, dk, mix(wall, WH, DAY ? 0.3 : 0.12)); rect(0, DY + dk, W, bh, wall);
+  if (DAY) rect(0, DY + dk - 2, W, 2, mix(wall, [60, 30, 10], 0.45));
+  for (let xs = 0; xs < W; xs += 9) rect(xs, DY + sv(11), 1, sv(40), mix(wall, DAY ? [80, 40, 10] : [0, 0, 0], DAY ? 0.14 : 0.06));
+  const ah = sv(19), ay0 = DY + sv(33), alim = DY + sv(52);
+  for (let ai = 0, cx = 27; cx - 19 < W; ai++, cx = 27 + ai * 54) for (let yy = -ah; yy <= ah; yy++) for (let xx = -19; xx <= 19; xx++) {
+    const inside = yy < 0 ? (xx / 19) ** 2 + (yy / ah) ** 2 <= 1 : true; if (inside && ay0 + yy < alim) set(cx + xx, ay0 + yy, yy > -sv(6) ? P.water[0] : mix(P.water[1], P.sky[3], 0.35));
+  }
+  rect(0, DY + sv(50), W, sv(3), mix(wall, [0, 0, 0], 0.25));
+  for (let lx = 14; lx < W; lx += 54) {
+    rect(lx, DY - sv(22), 2, sv(22), [60, 64, 78]); rect(lx - 2, DY - sv(26), 6, 4, DAY ? [255, 250, 220] : [255, 236, 160]);
+    if (!DAY) for (let dy = -6; dy < 8; dy++) for (let dx = -7; dx < 8; dx++) if (Math.hypot(dx, dy) < 6.5 && bayer(lx + dx, DY - sv(24) + dy) < 0.25) bl(lx + dx, DY - sv(24) + dy, [255, 226, 150], 0.4 + 0.15 * pq);
+  }
+  for (let fx = 41; fx < W - 12; fx += 108) flagN(fx, DY - sv(36), 11, 7);
+  // 9. bateau-mouche qui avance lentement devant le pont (éclairé la nuit, fenêtres qui scintillent), sillage
+  { const bx = Math.round(((f * 0.3 + W * 0.55) % (W + 90)) - 50), by = G - sv(23) + Math.round(Math.sin(f / 22));
+    for (let i = 0; i < 14; i++) if ((i + Math.floor(f / 5)) % 2 === 0) bl(bx - 3 - i * 2, by + 5 + (i >> 2), WH, 0.55);
+    if (!DAY) {
+      for (let dy = -16; dy < 10; dy++) for (let dx = -6; dx < 48; dx++) if (Math.hypot((dx - 20) / 1.6, dy + 4) < 14 && bayer(bx + dx, by + dy) < 0.22) bl(bx + dx, by + dy, [255, 220, 130], 0.4);
+      rect(bx - 1, by - 1, 42, 8, [20, 30, 56]); rect(bx, by, 40, 6, [248, 250, 255]); rect(bx, by + 4, 40, 2, NTRI[2]); rect(bx + 3, by - 7, 28, 7, [248, 250, 255]); rect(bx + 2, by - 8, 30, 1, [20, 30, 56]);
+      for (let i = 0; i < 6; i++) rect(bx + 5 + i * 4, by - 5, 3, 4, (Math.floor(f / 20) + i * 3) % 7 === 0 ? [255, 250, 220] : [255, 232, 130]);
+      for (let i = 0; i < 10; i++) set(bx + 1 + i * 4, by - 12 + (Math.abs(i - 5) >> 1), (Math.floor(f / 20) + i) % 3 === 0 ? WH : NGOLD);
+    } else {
+      rect(bx, by, 40, 6, [250, 250, 255]); rect(bx, by + 4, 40, 2, NTRI[2]); rect(bx + 4, by - 6, 26, 6, [250, 250, 255]);
+      for (let i = 0; i < 6; i++) rect(bx + 6 + i * 4, by - 4, 2, 3, [120, 160, 210]);
+    }
+    rect(bx + 32, by - 10, 2, 4, NTRI[2]); flagN(bx + 34, by - 14, 6, 4); }
+  // 10. quai : pierre, joints, rambarde ; platanes qui bruissent
+  rect(0, Q0, W, Q1 - Q0, mix(P.quay, [0, 0, 0], 0.15)); rect(0, Q1, W, H - Q1, P.quay);
+  for (let r = Q1 + 4, rw = 0; r < H; r += 7, rw++) for (let x0 = (rw % 2) * 7; x0 < W; x0 += 14) rect(x0, r, 13, 1, P.shade);
+  for (let rx = 0; rx < W; rx += 6) rect(rx, Q0 - sv(8), 1, sv(8), [50, 54, 66]); rect(0, Q0 - sv(8), W, 1, [50, 54, 66]);
+  const platane = (x: number, base: number, h: number) => {
+    rect(x, base - (h >> 1), 3, h >> 1, DAY ? [110, 90, 70] : [150, 112, 80]);
+    const r = (h >> 1) + 4, cy = base - (h >> 1) - r + 4, g: C = DAY ? [34, 112, 58] : [14, 58, 44];
+    for (let yy = -r; yy <= r; yy++) { const sw = Math.round(Math.sin(f / 25 + x) * 0.9 * ((r - yy) / (2 * r)));
+      for (let xx = -r - 2; xx <= r + 2; xx++) {
+        if ((xx / (r + 2)) ** 2 + (yy / r) ** 2 > 1) continue;
+        let c = (xx + yy + 3 * r) % 3 ? g : mix(g, WH, 0.2);
+        if (!DAY && ((x < W / 2 && xx > r * 0.35) || (x >= W / 2 && xx < -r * 0.35)) && ((xx + yy) & 1)) c = [84, 172, 112];
+        if (yy > r * 0.4 && bayer(xx + x, yy + cy) < 0.4) c = mix(g, [0, 30, 20], 0.35);
+        set(x + 1 + xx + sw, cy + yy, c);
+      } }
+  };
+  const tk = Math.max(k, 0.7); platane(10, G + Math.round(22 * k), Math.round(56 * tk)); platane(W - 12, G + Math.round(20 * k), Math.round(50 * tk));
+  // 11. fanions tricolores en haut (zone toujours visible) : 2 fils, fanions qui s'illuminent en chenille sur les temps
+  ([[3, 9, 0], [12, 7, 4]] as [number, number, number][]).forEach(([y0, sag, off], s) => {
+    const pt = (x: number) => y0 + Math.floor(sag * Math.sin(Math.PI * ((x % 90) / 90)));
+    for (let x = 0; x < W; x++) set(x, pt(x), DAY ? [120, 110, 100] : [170, 160, 140]);
+    for (let x = off + 2, n = 0; x < W; x += 11, n++) { const y = pt(x) + 1, c = NTRI[(n + s) % 3], on = (bi + n * 2 + s) % 3 !== 0 || victo, cc = on ? c : mix(c, [90, 100, 110], 0.5), sh = Math.round(Math.sin(f / 15 + n) * 0.6);
+      for (let r = 0; r < 5; r++) rect(x - 2 + (r >> 1) + sh * (r > 2 ? 1 : 0), y + r, 5 - r, 1, cc); }
+  });
+  // 12. confettis tricolores (rafale à « perplexe », atténués derrière les sous-titres)
+  const ar = (W * H) / (270 * 480), inBand = (x: number, y: number) => W < H && y > H * 0.5375 && y < H * 0.596 && x > W * 0.2 && x < W * 0.8;
+  for (let i = 0, n = Math.round(70 * ar * (storm ? 1.8 : 1)); i < n; i++) {
+    const y = (hash(i * 3.3 + 0.5) * H + f * 0.6 * (storm ? 1.6 : 1)) % H, x = (((hash(i * 7.1) * W + Math.sin(f / 30 + i) * 4 + (storm ? f * 0.4 : 0)) % W) + W) % W;
+    if (inBand(x, y) && hash(i + 17) < 0.75) continue; set(x, y, NTRI[i % 3]); set(x + 1, y, WH);
+  }
+  // 13. transition d'état : balayage tramé doux (jamais plein écran) · vignette tramée
+  if (lf < 8 && f >= 8) { const cov = [0.5, 0.4, 0.3, 0.22, 0.15, 0.09, 0.04, 0.01][lf]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (bayer(x, y) < cov) bl(x, y, mix(acc, WH, 0.25), 0.7); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r2 = ((x - W / 2) / (W / 2)) ** 2 + ((y - H / 2) / (H / 2)) ** 2; if (r2 > 0.8 && bayer(x, y) < (r2 - 0.8) * 1.6) { const o = (y * W + x) * 4, vk = DAY ? 0.96 : 0.86; buf[o] *= vk; buf[o + 1] *= vk; buf[o + 2] *= vk; } }
+  ctx.putImageData(new ImageData(buf, W, H), 0, 0);
+};
+
+// îlot de pierre (quai) : drapeau qui flotte, trois ballons tricolores qui se balancent, marches dont l'anneau passe du bleu au rouge sur les temps
+const NSTONE: C[][] = [[[96, 102, 120], [80, 86, 102], [62, 68, 84]], [[150, 158, 186], [126, 134, 164], [100, 108, 140]]];
+const IslandN: React.FC<{f: number; S: ReturnType<typeof sig>}> = ({f, S}) => {
+  const g = GROUND, cx = MX, bob = Math.round(Math.sin(f / 15) * 1.2), beat = q(S.beat, 4), px: React.JSX.Element[] = [], er = NSTONE[DAY ? 1 : 0], top = (DAY ? NP.day : NP.night).quay;
+  for (let yy = 0; yy < 9; yy++) {
+    const w = Math.round(68 - yy * 3.6 + (hash(yy * 3.1) - 0.5) * 3);
+    for (let x = -w; x < w; x++) { if (yy > 5 && hash(x * 1.7 + yy) > 1 - (yy - 5) * 0.2) continue; const t = er[x < -w * 0.35 ? 0 : x < w * 0.3 ? 1 : 2];
+      px.push(<rect key={`r${yy}-${x}`} x={cx + x} y={g + 6 + yy} width={1} height={1} fill={col(t.map((v) => v * (yy % 3 === 0 ? 0.86 : 1)))} />); }
+  }
+  return (
+    <g transform={`translate(0 ${bob})`}>
+      {px}
+      <Ell cx={cx} cy={g - 1} rx={70} ry={8} fill={er[0]} />
+      <Ell cx={cx} cy={g - 2} rx={70} ry={8} fill={mix(top, [255, 255, 255], 0.15)} />
+      <Ring cx={cx} cy={g - 2} rx={70} ry={8} fill={mix(top, [255, 255, 255], 0.4)} />
+      <Cyl cx={cx} cy={g - 7} rx={50} ry={6} h={3} side={er} top={mix(top, [255, 255, 255], 0.2)} ring={mix(NTRI[0], NTRI[2], beat)} />
+      <Cyl cx={cx} cy={g - 12} rx={32} ry={4} h={2} side={er} top={mix(top, [255, 255, 255], 0.25)} ring={mix([255, 255, 255], NGOLD, beat)} />
+      <rect x={cx - 62} y={g - 34} width={1} height={34} fill={col([150, 150, 160])} />   {/* mât + drapeau */}
+      {Array.from({length: 12}, (_, i) => <rect key={`fl${i}`} x={cx - 61 + i} y={g - 34 + Math.round(Math.sin(f / 7 + i * 0.7) * (0.8 + 0.8 * beat))} width={1} height={8} fill={col(NTRI[Math.min(2, Math.floor(i / 4))])} />)}
+      {NTRI.map((c, i) => { const yb = Math.round(Math.sin(f / 12 + i * 2) * 1.5);
+        return <g key={`ba${i}`}><rect x={cx + 50 + i * 4} y={g - 20 + i + yb} width={6} height={7} fill={col(c)} /><rect x={cx + 52 + i * 4} y={g - 19 + i + yb} width={1} height={1} fill={col(i === 1 ? [200, 210, 230] : [255, 255, 255])} /><rect x={cx + 53 + i * 4} y={g - 13 + i + yb} width={1} height={6 + (2 - i) - yb} fill={col([160, 160, 170])} /></g>; })}
+      {[-40, -28, 20, 30].map((x, i) => <rect key={`sh${i}`} x={cx + x} y={g - 3 + (i % 2)} width={2} height={2} fill={col(i % 2 ? NTRI[2] : [255, 255, 255])} />)}
+      {[0, 1, 2, 3, 4].map((i) => { const t = (f * (0.35 + hash(i) * 0.3) + hash(i + 7) * 90) % 90, a = 1 - t / 90; return a > 0.15 && <rect key={`nt${i}`} x={Math.round(cx - 74 + hash(i + 3) * 148 + Math.sin(t / 7 + i) * 4)} y={Math.round(g - 4 - t * 0.34)} width={2} height={2} fill={col(mix(er[0], NTRI[i % 3], a))} />; })}
+    </g>
+  );
+};
+const IslandFrontN: React.FC<{f: number; S: ReturnType<typeof sig>}> = ({f, S}) => {
+  const g = GROUND, bob = Math.round(Math.sin(f / 15) * 1.2), beat = q(S.beat, 4), gr: C = DAY ? [120, 170, 90] : [70, 120, 80];
+  return (
+    <g transform={`translate(0 ${bob})`}>
+      {Array.from({length: 23}, (_, i) => { const x = MX - 33 + i * 3, h = 2 + Math.floor(hash(i * 2.3) * 3), sw = Math.round(Math.sin(f / 9 + i)) * (h > 3 ? 1 : 0);
+        return <g key={i}><rect x={x} y={g - h + 1} width={1} height={h} fill={col(i % 3 ? mix(gr, [255, 255, 255], 0.2) : gr)} /><rect x={x + sw} y={g - h} width={1} height={1} fill={col([255, 255, 255])} /></g>; })}
+      {[-24, -6, 15, 27].map((x, i) => <rect key={i} x={MX + x} y={g - 4} width={2} height={2} fill={col(mix(NTRI[[0, 1, 2, 0][i]], [255, 255, 255], beat * 0.5))} />)}   {/* bleuets, marguerites, coquelicots */}
+    </g>
+  );
+};
+
 export const Retro: React.FC<RetroProps> = (props) => {
   W = props.w ?? 270; H = props.h ?? 480; MX = props.mx ?? 135;
-  DAY = props.theme === 'day'; FETES = props.season === 'fetes'; VAL = props.season === 'valentin'; PAQ = props.season === 'paques'; MUS = props.season === 'musique'; REACT = props.react ?? 0.6; ACC_OVERRIDE = (props.accent as C | undefined) ?? null;
+  DAY = props.theme === 'day'; FETES = props.season === 'fetes'; VAL = props.season === 'valentin'; PAQ = props.season === 'paques'; MUS = props.season === 'musique'; NAT = props.season === 'nationale'; REACT = props.react ?? 0.6; ACC_OVERRIDE = (props.accent as C | undefined) ?? null;
   FT = props.features; GROUND = props.ground; FPB = FT.framesPerBeat; STATE_LEN = Math.round(FPB * 8); GLYPH_MIN_Y = props.glyphMinY;
   const f = useCurrentFrame(), sch = props.states;
   let ki = 0; sch.forEach((e, i) => { if (f >= e.f0) ki = i; });
   const si = Math.max(0, STATES.findIndex((x) => x.name === sch[ki].name)), lf = f - sch[ki].f0, SL = (sch[ki + 1] ? sch[ki + 1].f0 : FT.frames) - sch[ki].f0;
   const cv = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => { (FETES ? drawFetes : VAL ? drawValentin : PAQ ? drawPaques : MUS ? drawMusique : drawBg)(cv.current!.getContext('2d')!, f, si, lf); });
+  useLayoutEffect(() => { (FETES ? drawFetes : VAL ? drawValentin : PAQ ? drawPaques : MUS ? drawMusique : NAT ? drawNationale : drawBg)(cv.current!.getContext('2d')!, f, si, lf); });
   if (props.bgOnly) return <AbsoluteFill style={{background: '#000'}}><div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: 'scale(4)'}}><canvas ref={cv} width={W} height={H} style={{position: 'absolute', width: W, height: H, imageRendering: 'pixelated'}} /></div></AbsoluteFill>;
   const mh = props.mascotH / 4, s = spriteState(si, lf, f, SL), st = STATES[si], S = sig(f), sw = Math.round((62 - Math.round(-s.dy * 0.7)) * mh / 164), headY = GROUND - mh + s.dy;
   const shake = s.k >= 8 && s.k <= 9 ? ((f % 2) ? 1 : -1) : 0;
-  const sz = props.sizes[`${s.name}-${s.pose}-${s.v}`], acc = FETES ? (ACC_OVERRIDE ?? FACC[st.name]) : VAL ? (ACC_OVERRIDE ?? VACC[st.name]) : PAQ ? (ACC_OVERRIDE ?? PACC[st.name]) : MUS ? (ACC_OVERRIDE ?? MACC[st.name]) : st.accent, rimA = 0.3 + 0.55 * S.beat;
+  const sz = props.sizes[`${s.name}-${s.pose}-${s.v}`], acc = FETES ? (ACC_OVERRIDE ?? FACC[st.name]) : VAL ? (ACC_OVERRIDE ?? VACC[st.name]) : PAQ ? (ACC_OVERRIDE ?? PACC[st.name]) : MUS ? (ACC_OVERRIDE ?? MACC[st.name]) : NAT ? (ACC_OVERRIDE ?? NACC[st.name]) : st.accent, rimA = 0.3 + 0.55 * S.beat;
   return (
     <AbsoluteFill style={{background: '#000'}}>
      <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: `scale(4) translateX(${shake}px)`}}>
       <canvas ref={cv} width={W} height={H} style={{position: 'absolute', width: W, height: H, imageRendering: 'pixelated'}} />
       <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges">
-        {FETES ? <IslandF f={f} S={S} /> : VAL ? <IslandV f={f} S={S} /> : PAQ ? <IslandP f={f} S={S} /> : MUS ? <IslandM f={f} S={S} /> : <Island f={f} S={S} />}
-        {[0, 1, 2, 3, 4].map((r) => { const w = Math.round(sw * [0.55, 0.85, 1, 0.85, 0.55][r]); return <rect key={r} x={Math.round(MX - w / 2)} y={GROUND - 2 + r} width={w} height={1} fill={FETES || VAL || PAQ || MUS ? '#3a1620' : '#2a1f52'} opacity={0.75} />; })}
-        {s.k >= 8 && s.k < 12 && [-1, 1].map((d) => { const j = s.k - 8; return <rect key={d} x={MX + d * (16 + j * 5) - 2} y={GROUND - 5 - j} width={4 - (j > 1 ? 1 : 0)} height={3} fill={FETES || VAL || PAQ || MUS ? '#d8c8cc' : '#8a84a8'} />; })}
+        {FETES ? <IslandF f={f} S={S} /> : VAL ? <IslandV f={f} S={S} /> : PAQ ? <IslandP f={f} S={S} /> : MUS ? <IslandM f={f} S={S} /> : NAT ? <IslandN f={f} S={S} /> : <Island f={f} S={S} />}
+        {[0, 1, 2, 3, 4].map((r) => { const w = Math.round(sw * [0.55, 0.85, 1, 0.85, 0.55][r]); return <rect key={r} x={Math.round(MX - w / 2)} y={GROUND - 2 + r} width={w} height={1} fill={FETES || VAL || PAQ || MUS || NAT ? '#3a1620' : '#2a1f52'} opacity={0.75} />; })}
+        {s.k >= 8 && s.k < 12 && [-1, 1].map((d) => { const j = s.k - 8; return <rect key={d} x={MX + d * (16 + j * 5) - 2} y={GROUND - 5 - j} width={4 - (j > 1 ? 1 : 0)} height={3} fill={FETES || VAL || PAQ || MUS || NAT ? '#d8c8cc' : '#8a84a8'} />; })}
         {st.name === 'perplexe' && s.tp >= 27 && <Glyph g="?" x={MX + (Math.floor((s.tp - 27) / 24) % 2 ? -44 : 30)} y={headY - 6 - (Math.floor(f / 8) % 2)} s={2} c="#ffd76a" />}
-        {st.name === 'reflechit' && s.tp >= 27 && [0, 1, 2].map((i) => i <= Math.floor(((s.tp - 27) % 48) / 12) ? <rect key={i} x={MX + 28 + i * 7} y={headY + 6 - i * 2} width={3} height={3} fill={FETES || VAL || PAQ || MUS ? '#ffe9c0' : '#cfc9ff'} /> : null)}
+        {st.name === 'reflechit' && s.tp >= 27 && [0, 1, 2].map((i) => i <= Math.floor(((s.tp - 27) % 48) / 12) ? <rect key={i} x={MX + 28 + i * 7} y={headY + 6 - i * 2} width={3} height={3} fill={FETES || VAL || PAQ || MUS || NAT ? '#ffe9c0' : '#cfc9ff'} /> : null)}
         {st.name === 'neutre' && s.tp >= 27 && [0, 1, 2, 3].map((i) => {
           const age = ((s.tp - 27) + i * 12) % 48; if (age > 42 && age % 4 < 2) return null;
           return <Glyph key={i} g={i === 3 ? 'h' : 'n'} x={MX + (i % 2 ? -44 : 36) + Math.round(Math.sin(age / 6 + i) * 4)} y={GROUND - 22 - Math.floor(age / 2) * 2} s={2} c={i % 2 ? '#ff7aa8' : '#ffd76a'} />;
@@ -945,7 +1153,7 @@ export const Retro: React.FC<RetroProps> = (props) => {
         {st.name === 'neutre' && s.tp >= 6 && s.tp < 30 && [0, 1, 2, 3, 4, 5].map((i) => { const a = i * 1.047, rr = (s.tp - 6) * 3.2; return Math.floor((s.tp + i) / 3) % 2 ? <Glyph key={i} g="+" x={Math.round(MX + Math.cos(a) * rr) - 2} y={Math.round(GROUND - 42 + Math.sin(a) * rr) - 2} s={1} c="#fff2b0" /> : null; })}
         {st.name === 'victorieux' && Array.from({length: 34}, (_, i) => {
           const t = Math.max(0, lf - 10), y = (hash(i) * 240 + Math.floor(t / 2) * (2 + hash(i + 9) * 3)) % 300 - 20, x = hash(i + 3) * W + Math.round(Math.sin(t / 9 + i) * 3);
-          return t > 0 ? <rect key={i} x={Math.round(x)} y={Math.round(y)} width={2} height={hash(i + 5) > 0.5 ? 3 : 2} fill={(FETES ? ['#ffd76a', '#e63a4a', '#3ea86a', '#ffffff'] : VAL ? ['#ffd76a', '#e63a4a', '#f06e96', '#ffffff'] : PAQ ? ['#ffd76a', '#ff96ba', '#8ccefa', '#ffffff'] : MUS ? ['#50dce6', '#ffd650', '#ff7864', '#ff8cbe'] : ['#ffd76a', '#ff7aa8', '#7ad0ff', '#ffffff'])[i % 4]} /> : null;
+          return t > 0 ? <rect key={i} x={Math.round(x)} y={Math.round(y)} width={2} height={hash(i + 5) > 0.5 ? 3 : 2} fill={(FETES ? ['#ffd76a', '#e63a4a', '#3ea86a', '#ffffff'] : VAL ? ['#ffd76a', '#e63a4a', '#f06e96', '#ffffff'] : PAQ ? ['#ffd76a', '#ff96ba', '#8ccefa', '#ffffff'] : MUS ? ['#50dce6', '#ffd650', '#ff7864', '#ff8cbe'] : NAT ? ['#0a3caa', '#ffffff', '#e83434', '#f8c446'] : ['#ffd76a', '#ff7aa8', '#7ad0ff', '#ffffff'])[i % 4]} /> : null;
         })}
         {st.name === 'victorieux' && [[-44, 8], [46, -2], [-34, 44], [40, 36]].map(([ox, oy], i) => Math.floor((f + i * 7) / 6) % 2 ? <Glyph key={i} g="+" x={MX + ox} y={headY + oy} s={2} c="#ffd76a" /> : null)}
       </svg>
@@ -953,7 +1161,7 @@ export const Retro: React.FC<RetroProps> = (props) => {
         style={{position: 'absolute', left: MX, bottom: H - GROUND + 1 - s.dy, width: sz[0] / 4, height: sz[1] / 4, transform: `translateX(calc(-50% + ${s.dx}px))`, imageRendering: 'pixelated',
           clipPath: f < 12 ? `inset(${100 - Math.min(100, (Math.floor(f / 2) + 1) * 17)}% 0 0 0)` : undefined,   // apparition par paliers
           filter: `drop-shadow(0.5px 0 0 rgba(${acc.join(',')},${rimA})) drop-shadow(-0.5px 0 0 rgba(${acc.join(',')},${rimA})) brightness(${1 + 0.1 * q(S.beat, 3)})`}} />
-      <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges">{FETES ? <IslandFrontF f={f} S={S} /> : VAL ? <IslandFrontV f={f} S={S} /> : PAQ ? <IslandFrontP f={f} S={S} /> : MUS ? <IslandFrontM f={f} S={S} /> : <IslandFront f={f} S={S} />}</svg>
+      <svg width={W} height={H} style={{position: 'absolute'}} shapeRendering="crispEdges">{FETES ? <IslandFrontF f={f} S={S} /> : VAL ? <IslandFrontV f={f} S={S} /> : PAQ ? <IslandFrontP f={f} S={S} /> : MUS ? <IslandFrontM f={f} S={S} /> : NAT ? <IslandFrontN f={f} S={S} /> : <IslandFront f={f} S={S} />}</svg>
      </div>
     </AbsoluteFill>
   );
