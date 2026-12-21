@@ -253,17 +253,27 @@ def retro_day(pillar: str, fmt: str = "short") -> bool:
     return RETRO and pillar in RETRO_DAY_PILLARS
 
 
-# --- Saison du fond retro : « standard » (ville pixel art nuit/jour) ou « fetes » (Noël / Nouvel An : rouge & or, collines, sapins, chalets, traîneau, neige) ---
-SEASON = env("SEASON", "auto")                # auto = selon la date de build et SEASON_FETES ; ou « standard » / « fetes » pour forcer (.env)
-SEASON_FETES = ((12, 15), (1, 31))            # du 15/12 au 31/01 inclus (mois, jour) ; à cheval sur 2 années
+# --- Saison du fond retro : « standard » (ville pixel art violette, ~60 % de l'année) ou un thème de fête (décor dans retro/src/Retro.tsx ; sans décor, le fond reste standard) ---
+SEASON = env("SEASON", "auto")                # auto = selon la date de build et SEASONS ; ou « standard » / un nom de thème pour forcer (.env)
+SEASONS = (                                   # (thème, début (mois, jour), fin incluse) ; dates fixes chaque année ; début > fin = à cheval sur 2 années
+    ("fetes", (12, 15), (1, 31)),
+    ("valentin", (2, 1), (2, 14)),
+    ("paques", (3, 8), (4, 5)),
+    ("musique", (6, 8), (6, 21)),
+    ("nationale", (7, 1), (7, 14)),
+    ("halloween", (10, 15), (11, 2)),
+)
 def retro_season(today=None) -> str:
-    """« fetes » ou « standard » : le fond retro (vidéo, miniature, couverture TikTok) en dépend. Ajouter une saison = un cas ici + un décor dans retro/src/Retro.tsx."""
-    if SEASON in ("standard", "fetes"):
+    """Nom du thème de fête du jour (ou « standard ») : le fond retro (vidéo, miniature, couverture TikTok) en dépend."""
+    if SEASON == "standard" or SEASON in dict((n, 1) for n, _, _ in SEASONS):
         return SEASON
     import datetime
     d = today or datetime.date.today()
-    (m0, d0), (m1, d1) = SEASON_FETES
-    return "fetes" if (d.month, d.day) >= (m0, d0) or (d.month, d.day) <= (m1, d1) else "standard"
+    md = (d.month, d.day)
+    for name, start, end in SEASONS:
+        if (start <= md <= end) if start <= end else (md >= start or md <= end):
+            return name
+    return "standard"
 
 
 RETRO = env("RETRO", "1") == "1"           # ACTIF PAR DÉFAUT (RETRO=0 dans .env pour revenir à l'ancien rendu) : fond ville pixel art + mascotte animée sur la musique pour tous les Shorts (retro/, pipeline/retro.py)

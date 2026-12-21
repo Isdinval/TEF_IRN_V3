@@ -93,13 +93,37 @@ def test_season_fetes_window_auto_and_forced(monkeypatch):
     day = datetime.date
     assert config.retro_season(day(2026, 12, 14)) == "standard" and config.retro_season(day(2026, 12, 15)) == "fetes"
     assert config.retro_season(day(2026, 12, 31)) == "fetes" and config.retro_season(day(2027, 1, 31)) == "fetes"   # à cheval sur 2 années
-    assert config.retro_season(day(2027, 2, 1)) == "standard" and config.retro_season(day(2026, 7, 1)) == "standard"
+    assert config.retro_season(day(2027, 2, 15)) == "standard" and config.retro_season(day(2026, 9, 1)) == "standard"
     monkeypatch.setattr(config, "SEASON", "standard")
     assert config.retro_season(day(2026, 12, 25)) == "standard"
     monkeypatch.setattr(config, "SEASON", "fetes")
-    assert config.retro_season(day(2026, 7, 1)) == "fetes"
+    assert config.retro_season(day(2026, 9, 1)) == "fetes"
 
 
 def test_season_is_passed_to_remotion_props():
     src = (Path(__file__).parent.parent / "pipeline" / "retro.py").read_text(encoding="utf-8")
     assert src.count('"season": config.retro_season()') == 2                  # vidéo ET miniature/couverture (même fond)
+
+
+def test_season_calendar_windows(monkeypatch):
+    import datetime
+    monkeypatch.setattr(config, "SEASON", "auto")
+    d = datetime.date
+    cases = {(2026, 12, 14): "standard", (2026, 12, 15): "fetes", (2027, 1, 31): "fetes", (2027, 2, 1): "valentin", (2027, 2, 14): "valentin",
+             (2027, 2, 15): "standard", (2027, 3, 7): "standard", (2027, 3, 8): "paques", (2027, 4, 5): "paques", (2027, 4, 6): "standard",
+             (2027, 6, 8): "musique", (2027, 6, 21): "musique", (2027, 6, 22): "standard", (2027, 7, 1): "nationale", (2027, 7, 14): "nationale",
+             (2027, 7, 15): "standard", (2027, 10, 15): "halloween", (2027, 11, 2): "halloween", (2027, 11, 3): "standard"}
+    for (y, m, dd), want in cases.items():
+        assert config.retro_season(d(y, m, dd)) == want, (y, m, dd)
+
+
+def test_season_standard_share_is_at_least_half():
+    import datetime
+    monkey = config.SEASON
+    config.SEASON = "auto"
+    try:
+        days = [datetime.date(2027, 1, 1) + datetime.timedelta(days=i) for i in range(365)]
+        std = sum(config.retro_season(d) == "standard" for d in days)
+        assert std / 365 >= 0.5
+    finally:
+        config.SEASON = monkey
