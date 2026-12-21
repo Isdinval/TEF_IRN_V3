@@ -132,5 +132,5 @@ def test_season_standard_share_is_at_least_half():
 def test_every_season_with_decor_is_wired_in_retro():
     # chaque thème dessiné doit être branché (drapeau, fond, îlot) ; un thème sans décor retombe sur la ville standard
     src = (Path(__file__).parent.parent / "retro" / "src" / "Retro.tsx").read_text(encoding="utf-8")
-    for name, draw in (("fetes", "drawFetes"), ("valentin", "drawValentin"), ("paques", "drawPaques")):
+    for name, draw in (("fetes", "drawFetes"), ("valentin", "drawValentin"), ("paques", "drawPaques"), ("musique", "drawMusique")):
         assert f"props.season === '{name}'" in src and f"const {draw} =" in src and f"? {draw}" in src, name
