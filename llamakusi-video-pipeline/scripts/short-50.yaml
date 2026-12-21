@@ -5,15 +5,16 @@ pillar: G
 product: tef_irn
 hook_formula: direct_promise
 accent: indigo
-title: "TEF IRN compréhension écrite B1 : quel mot ?"
+title: 'TEF IRN compréhension écrite B1 : quel mot ?'
 thumbnail:
-  text: "Quel *mot* manque ?"
+  text: Quel *mot* manque ?
   badge: B1
 publish:
   related: short-49
   keyword: TEF IRN compréhension écrite
-  answer: "« Les habitants du quartier ont accueilli plutôt bien ce changement… » : le mot juste est « ont accueilli »."
-  description: "Une vraie question de compréhension écrite niveau B1 du TEF IRN : trouve le mot qui manque. Le texte complet et les autres questions sont sur LlamaKusi."
+  answer: '« Les habitants du quartier ont accueilli plutôt bien ce changement… » : le mot juste est « ont accueilli ».'
+  description: 'Une vraie question de compréhension écrite niveau B1 du TEF IRN : trouve le mot qui manque. Le texte complet
+    et les autres questions sont sur LlamaKusi.'
   tags:
   - TEF IRN compréhension écrite
   - compréhension écrite B1
@@ -34,22 +35,23 @@ quiz:
 cta_overlay: Lien en bio
 blocks:
 - id: hook
-  voice: "Les habitants du quartier blanc plutôt bien ce changement…"
+  voice: Les habitants du quartier blanc plutôt bien ce changement…
   subs:
     ar: ["استقبل سكان الحي فراغ هذا التغيير بشكل جيد نوعًا ما…"]
     es: ["Los habitantes del barrio espacio en blanco bastante bien este cambio…"]
+  visual_note: La phrase est lue dès la 1re image, la lacune dite « blanc ».
   mascot: perplexe
   overlay: "TEF IRN · B1\nCompréhension écrite"
   card:
     kind: question
     data:
-      label: "Complète la phrase : quel mot manque ?"
-      question: "Les habitants du quartier _____ plutôt bien ce changement…"
+      label: 'Complète la phrase : quel mot manque ?'
+      question: Les habitants du quartier _____ plutôt bien ce changement…
       choices:
-      - "ont critiqué"
-      - "ont ignoré"
-      - "ont rejeté"
-      - "ont accueilli"
+      - ont critiqué
+      - ont ignoré
+      - ont rejeté
+      - ont accueilli
       correct: D
 - id: build
   voice: "Tu choisis A, B, C ou D ?"
@@ -59,7 +61,7 @@ blocks:
   mascot: reflechit
   card_from: hook
   card_state: initial
-  visual_note: "Même carte, sans le rappel sous la carte (place libre pour les sous-titres)."
+  visual_note: Même carte, sans le rappel sous la carte (place libre pour les sous-titres).
 - id: payoff
   voice: "La bonne réponse complète la phrase par ont accueilli. Les habitants ont donc plutôt bien accueilli ce changement, malgré quelques regrets mineurs."
   subs:
@@ -68,9 +70,9 @@ blocks:
   mascot: victorieux
   card_from: hook
   card_state: revealed
-  visual_note: "Bonne réponse surlignée."
+  visual_note: Bonne réponse surlignée.
 - id: loop
-  voice: "Tu avais trouvé ? Relis la phrase…"
+  voice: Tu avais trouvé ? Relis la phrase…
   subs:
     ar: ["هل كنت قد وجدتها؟", "أعد قراءة الجملة…"]
     es: ["¿La habías encontrado?", "Vuelve a leer la frase…"]
@@ -78,5 +80,5 @@ blocks:
   overlay: "TEF IRN · B1\nCompréhension écrite"
   card_from: hook
   card_state: plain
-  visual_note: "Retour à la carte initiale."
+  visual_note: Retour à la carte initiale.
 claims: []
