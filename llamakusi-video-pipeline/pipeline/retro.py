@@ -273,3 +273,32 @@ def thumb_background(script_id: str, w: int, h: int, theme: str = "night") -> Im
         top = max(0, min(base.height - ch, ground * 4 + 100 - ch))
         base = base.crop((0, top, base.width, top + ch)).resize((w, h), Image.NEAREST)
     return base
+
+
+def cover_scene(season: str, mood: str = "perplexe") -> Image.Image:
+    """Image fixe 1920×1080 « jour » : ville/décor de saison, îlot et mascotte à droite (couverture d'article LinkedIn)."""
+    npx = _npx()
+    rows = 540                                                     # hauteur de la mascotte en px
+    sprite_dir = RETRO_DIR / "public" / "sprites" / f"h{rows}"
+    if not (sprite_dir / "sizes.json").exists():
+        build_sprites(config.MASCOT_DIR, sprite_dir, rows)
+    n = 24                                                         # image 20 : mascotte entièrement apparue, avant les bulles
+    one = {"bands": [[0.5] * N_BANDS] * n, "bass": [0.5] * n, "mid": [0.4] * n, "high": [0.3] * n,
+           "beatAge": [9] * n, "barAge": [9] * n, "barIdx": [3] * n, "frames": n, "framesPerBeat": 19.5}
+    props = {"features": one, "states": [{"f0": 0, "name": mood}], "sizes": json.loads((sprite_dir / "sizes.json").read_text()),
+             "spriteDir": f"sprites/{sprite_dir.name}", "ground": 185, "mascotH": rows, "glyphMinY": 0, "theme": "day",
+             "season": season, "react": 1.0, "w": 480, "h": 270, "mx": 385}
+    code = (RETRO_DIR / "src" / "Retro.tsx").read_text(encoding="utf-8")
+    key = hashlib.sha1((json.dumps(props, sort_keys=True) + code).encode()).hexdigest()[:16]
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    png = CACHE_DIR / f"cover_{key}.png"
+    if not png.exists():
+        pf = CACHE_DIR / f"cover_{key}.json"
+        pf.write_text(json.dumps(props), encoding="utf-8")
+        cmd = [npx, "remotion", "still", "src/index.ts", "Retro", str(png.resolve()), "--frame=20", f"--props={pf.resolve()}", "--log=error"]
+        if browser := os.environ.get("RETRO_BROWSER"):
+            cmd.append(f"--browser-executable={browser}")
+        proc = subprocess.run(cmd, cwd=RETRO_DIR, capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise RuntimeError(f"décor de couverture (Remotion) échoué :\n{(proc.stdout + proc.stderr)[-1500:]}")
+    return Image.open(png).convert("RGB")

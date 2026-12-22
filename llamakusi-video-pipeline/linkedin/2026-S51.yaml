@@ -3,9 +3,10 @@ sources: [short-30, short-31, short-32, short-33, short-34, short-35, short-36]
 article:
   at: "2026-12-29 08:30"
   cover:
-    kicker: "Titre de séjour"
+    kicker: "Titre de séjour · 2026"
     title: "Une preuve n'en *remplace* pas une autre"
     points: ["3 confusions à éviter avant de déposer votre dossier"]
+    tags: ["Niveau A2", "Examen civique", "40 questions"]
   text: |
     Dans un dossier de titre de séjour, une preuve n'en remplace pas une autre.
 

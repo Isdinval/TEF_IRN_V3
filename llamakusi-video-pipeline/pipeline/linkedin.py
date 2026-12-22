@@ -45,8 +45,12 @@ class Slide(_Model):
         return v
 
 
+class Cover(Slide):
+    tags: list[str] = Field(default_factory=list, max_length=4)    # bandeau de mots-clés
+
+
 class Article(_Post):
-    cover: Slide | None = None                  # image du post ; absente = 1re slide du carrousel
+    cover: Cover | None = None                  # image du post ; absente = 1re slide du carrousel
 
 
 class Carousel(_Post):

@@ -15,7 +15,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import config
+from . import config, retro
 from .publish import PublishError
 
 BROWSERS = ("chrome", "msedge", "chromium", "google-chrome",
@@ -132,11 +132,15 @@ def _rich(text: str) -> str:
     return re.sub(r"\*([^*]+)\*", r"<em>\1</em>", out)
 
 
+def _fonts() -> str:
+    return "".join(f"@font-face{{font-family:{alias};src:url({_uri(config.FONTS_DIR / config.FONT_FILES[key], 'font/ttf')});"
+                   "font-weight:100 900}" for alias, key in (("Corm", "cormorant"), ("Txt", "inter")))
+
+
 def build_html(slides: list, season: str) -> str:
     name = season if season in T else "standard"
     head, line, hi, num, dot = T[name]
-    fonts = "".join(f"@font-face{{font-family:{alias};src:url({_uri(config.FONTS_DIR / config.FONT_FILES[key], 'font/ttf')});"
-                    "font-weight:100 900}" for alias, key in (("Corm", "cormorant"), ("Txt", "inter")))
+    fonts = _fonts()
     theme = f".k,em{{color:{hi}}}.list li:before{{color:{num}}}.opts div{{border-color:{head}}}"
     pages, last = [], len(slides) - 1
     for n, slide in enumerate(slides):
@@ -163,24 +167,67 @@ def _browser() -> str:
     raise PublishError("Chrome ou Edge introuvable → renseigner CHROME_PATH dans .env")
 
 
+COVER_CSS = """
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;position:relative;font-family:Txt;color:#14201A;
+ background:radial-gradient(circle at 200px 170px,#E4D2A8 0,#F3F0E4 620px)}
+.scene{position:absolute;left:0;top:0;width:1920px;height:1080px;
+ clip-path:inset(0 0 234px 1170px);-webkit-mask-image:linear-gradient(90deg,transparent 1170px,#000 1400px)}
+.text{position:absolute;left:110px;top:0;height:846px;width:1090px;display:flex;flex-direction:column;justify-content:center}
+.k{font-size:28px;font-weight:700;letter-spacing:.3em;color:#7A5C0E;margin-bottom:56px}
+h1{font-family:Corm;font-weight:700;font-size:136px;line-height:.98;font-feature-settings:'lnum';text-wrap:balance}
+h1.long{font-size:112px}
+em{font-style:normal;background:linear-gradient(90deg,#8C6A10,#A63D63);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rule{width:340px;height:5px;margin:52px 0 36px;background:linear-gradient(90deg,#8C6A10,#A63D63)}
+.sub{font-size:36px;color:#55604F}
+.ticker{position:absolute;left:0;top:846px;width:1920px;height:66px;display:flex;align-items:center;justify-content:center;gap:40px;
+ white-space:nowrap;background:#FBF9F2;border-block:2px solid #8C6A10;font-size:25px;font-weight:700;letter-spacing:.24em;color:#7A5C0E;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker i{font-style:normal;color:#A63D63;font-size:20px}
+.brand{position:absolute;left:110px;top:948px;display:flex;align-items:center;gap:34px;font-family:Corm;font-weight:700;font-size:56px}
+.brand b{color:#8C6A10}.brand i{width:38px;height:38px;background:#A63D63;transform:rotate(45deg)}
+.brand span{font-family:Txt;font-size:33px;font-weight:600;color:#55604F}
+"""
+
+
+def cover_html(cover, scene: Path) -> str:
+    """Couverture paysage 1920×1080 de l'article : texte à gauche, décor pixel art à droite, bandeau de mots-clés."""
+    tags = (getattr(cover, "tags", None) or ["TEF IRN", "Examen civique"]) * 6
+    ticker = "<i>◆</i>".join(f"<span>{_rich(t.upper())}</span>" for t in tags)
+    size = ' class="long"' if len(cover.title) > 46 else ""
+    kicker = f'<div class="k">{_rich(cover.kicker.upper())}</div>' if cover.kicker else ""
+    sub = f'<div class="sub">{_rich(cover.points[0])}</div>' if cover.points else ""
+    return (f'<!doctype html><meta charset="utf-8"><style>{_fonts()}{COVER_CSS}</style><body><img class="scene" src="{_uri(scene, "image/png")}">'
+            f'<div class="text">{kicker}<h1{size}>{_rich(cover.title)}</h1><div class="rule"></div>{sub}</div>'
+            f'<div class="ticker">{ticker}</div><div class="brand"><div>Llama<b>Kusi</b></div><i></i><span>llamakusi.com</span></div></body>')
+
+
 def render(slides: list, season: str, out: Path) -> Path:
-    """PDF (une page par slide) ; si `out` est un .png : image 1080×1350 de la première slide."""
+    """PDF (une page par slide) ; si `out` est un .png : couverture 1920×1080 faite à partir de la première slide."""
     out.parent.mkdir(parents=True, exist_ok=True)
     png = out.suffix == ".png"
     out.unlink(missing_ok=True)
     page = out.with_suffix(".html")
-    page.write_text(build_html(slides, season), encoding="utf-8")
+    if png:
+        scene = out.with_name(out.stem + "-decor.png")
+        try:
+            retro.cover_scene(season).save(scene)
+        except RuntimeError as exc:
+            raise PublishError(str(exc)) from exc
+        page.write_text(cover_html(slides[0], scene), encoding="utf-8")
+    else:
+        page.write_text(build_html(slides, season), encoding="utf-8")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:     # profil jetable : marche même si Edge est ouvert
         cmd = [_browser(), "--headless", "--disable-gpu", f"--user-data-dir={profile}", "--no-pdf-header-footer",
                *(["--no-sandbox"] if os.name != "nt" else []),
                # capture plus haute que l'image puis recadrée : le nouveau mode headless rogne la hauteur de la fenêtre
-               *(["--window-size=1080,1600", "--hide-scrollbars", "--force-device-scale-factor=1", f"--screenshot={out.resolve()}"]
+               *(["--window-size=1920,1300", "--hide-scrollbars", "--force-device-scale-factor=1", f"--screenshot={out.resolve()}"]
                  if png else [f"--print-to-pdf={out.resolve()}"]), page.resolve().as_uri()]
         proc = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=120)
     if not out.exists():
         raise PublishError(f"{out.name} non produit : {proc.stderr[-300:]}")
     if png:
         with Image.open(out) as shot:
-            cover = shot.crop((0, 0, 1080, 1350))
+            cover = shot.crop((0, 0, 1920, 1080))
         cover.save(out)
     return out

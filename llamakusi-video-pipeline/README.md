@@ -160,7 +160,7 @@ Voir `DOCUMENTATION.md` § 9 (ce qui n'existe pas encore). En tête : générati
 
 1. Une fois : dans Buffer, connecter la **page** LinkedIn LlamaKusi (`BUFFER_API_KEY` déjà dans `.env`).
 2. Chaque semaine : le skill `llamakusi-linkedin-batch` écrit `linkedin/<AAAA-Sxx>.yaml` (synthèse des 7 Shorts) et le pousse sur `main`.
-3. `cli.py auto` génère l'image de l'article (`article.cover`, sinon 1re slide) et le carrousel PDF, puis programme les 2 posts, sans validation. `python cli.py linkedin --dry` : PDF dans `build/linkedin/`, sans envoi.
+3. `cli.py auto` génère la couverture 1920×1080 de l'article (`article.cover` avec `tags`, sinon 1re slide ; Node requis comme pour les vidéos) et le carrousel PDF, puis programme les 2 posts, sans validation. `python cli.py linkedin --dry` : PDF dans `build/linkedin/`, sans envoi.
 
 Carrousel : style « Affiche », décor et couleurs de la saison de la date de publication (`SEASON` dans `.env` pour forcer), rendu en PDF par Chrome ou Edge headless (`CHROME_PATH` si introuvable). Dans le YAML : `*mot*` dans un titre pour le mettre en valeur, `kicker` (surtitre), `choices` (slide quiz).
 

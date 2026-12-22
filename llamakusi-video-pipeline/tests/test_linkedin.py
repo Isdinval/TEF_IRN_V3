@@ -70,3 +70,13 @@ def test_carousel_html_follows_season_and_marks_quiz(tmp_path, monkeypatch):
               linkedin.Slide(title="Fin")]
     page = linkedin.linkedin_carousel.build_html(slides, "fetes")
     assert page.count("<section") == 3 and "<em>preuve</em>" in page and 'class="quiz"' in page and "#1F5C45" in page
+
+
+def test_cover_html_has_title_and_ticker(tmp_path, monkeypatch):
+    for name in ("cormorant", "inter"):
+        (tmp_path / config.FONT_FILES[name]).write_bytes(b"x")
+    monkeypatch.setattr(config, "FONTS_DIR", tmp_path)
+    (tmp_path / "decor.png").write_bytes(b"x")
+    cover = linkedin.Cover(title="Une *preuve*", tags=["Niveau A2"])
+    page = linkedin.linkedin_carousel.cover_html(cover, tmp_path / "decor.png")
+    assert "<em>preuve</em>" in page and "NIVEAU A2" in page
