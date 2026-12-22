@@ -15,7 +15,7 @@ def _week(tmp_path, monkeypatch, **article):
 
     def fake_render(slides, season, out):                        # pas de navigateur en test
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_bytes(b"%PDF")
+        out.write_bytes(b"%PDF" if out.suffix == ".pdf" else b"\x89PNG")
         return out
     monkeypatch.setattr(linkedin.linkedin_carousel, "render", fake_render)
     data = {"week": "2027-S01", "sources": ["short-01"],
@@ -31,11 +31,11 @@ def test_send_schedules_both_posts_once(tmp_path, monkeypatch):
     path, queries = _week(tmp_path, monkeypatch), []
     monkeypatch.setattr(linkedin.tiktok, "organization", lambda: "org")
     monkeypatch.setattr(linkedin, "channel_id", lambda org: "page")
-    monkeypatch.setattr(linkedin.tiktok, "upload", lambda pdf, org: "asset" if pdf.read_bytes()[:4] == b"%PDF" else "")
+    monkeypatch.setattr(linkedin.tiktok, "upload", lambda file, org: file.suffix[1:])
     monkeypatch.setattr(linkedin.tiktok, "_gql", lambda q: queries.append(q) or {"createPost": {"post": {"id": "p"}}})
     assert [(n, ok) for n, ok, _ in linkedin.send(path, now=NOW)] == [("article", True), ("carrousel", True)]
-    assert 'dueAt: "2027-01-05T07:30:00.000Z"' in queries[0] and "assets" not in queries[0]
-    assert 'document: { id: "asset", title: "Semaine" }' in queries[1]
+    assert 'dueAt: "2027-01-05T07:30:00.000Z"' in queries[0] and 'image: { id: "png" }' in queries[0]
+    assert 'document: { id: "pdf", title: "Semaine" }' in queries[1]
     assert linkedin.send(path, now=NOW) == []
 
 

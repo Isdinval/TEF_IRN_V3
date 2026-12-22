@@ -45,6 +45,10 @@ class Slide(_Model):
         return v
 
 
+class Article(_Post):
+    cover: Slide | None = None                  # image du post ; absente = 1re slide du carrousel
+
+
 class Carousel(_Post):
     title: str                                  # titre du document affiché par LinkedIn
     slides: list[Slide] = Field(min_length=6, max_length=10)
@@ -53,7 +57,7 @@ class Carousel(_Post):
 class Week(_Model):
     week: str = Field(pattern=r"^\d{4}-S\d{2}$")
     sources: list[str] = Field(min_length=1)    # ids des Shorts résumés
-    article: _Post
+    article: Article
     carousel: Carousel
 
 
@@ -65,8 +69,11 @@ def load(path: Path) -> Week:
 
 
 def render(week: Week, out: Path) -> Path:
-    season = config.retro_season(week.carousel.at.date())        # décor de la saison du jour de publication
-    return linkedin_carousel.render(week.carousel.slides, season, out)
+    """Carrousel (.pdf) ou image de couverture de l'article (.png)."""
+    cover = out.suffix == ".png"
+    season = config.retro_season((week.article if cover else week.carousel).at.date())   # saison du jour de publication
+    slides = [week.article.cover or week.carousel.slides[0]] if cover else week.carousel.slides
+    return linkedin_carousel.render(slides, season, out)
 
 
 def channel_id(org: str) -> str:
@@ -81,15 +88,12 @@ def channel_id(org: str) -> str:
     return found[0]["id"]
 
 
-def _create(channel: str, text: str, at: datetime, document: tuple[str, str] | None = None) -> str:
-    assets = ""
-    if document:
-        assets = f", assets: [{{ document: {{ id: {json.dumps(document[0])}, title: {json.dumps(document[1], ensure_ascii=False)} }} }}]"
+def _create(channel: str, text: str, at: datetime, asset: str) -> str:
     out = tiktok._gql(
         "mutation { createPost(input: { text: %s, channelId: %s, schedulingType: automatic, mode: customScheduled, "
-        'needsApproval: false, dueAt: "%s"%s }) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }'
+        'needsApproval: false, dueAt: "%s", assets: [%s] }) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }'
         % (json.dumps(text, ensure_ascii=False), json.dumps(channel),
-           at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"), assets))["createPost"]
+           at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"), asset))["createPost"]
     if "message" in out:
         raise PublishError(f"Buffer a refusé le post : {out['message']}")
     return out["post"]["id"]
@@ -115,14 +119,16 @@ def send(path: Path, dry: bool = False, now: datetime | None = None) -> list[tup
             continue
         at = _future(post.at, now)
         try:
-            pdf = render(week, out_dir / f"{week.week}.pdf") if name == "carrousel" else None
+            file = render(week, out_dir / f"{week.week}.{'pdf' if name == 'carrousel' else 'png'}")
             if dry:
-                results.append((name, True, f"[dry] {at:%d/%m %H:%M}" + (f" — {pdf}" if pdf else f" — {len(post.text)} caractères")))
+                results.append((name, True, f"[dry] {at:%d/%m %H:%M} — {file}"))
                 continue
             org = tiktok.organization()
             channel = channel_id(org)
-            document = (tiktok.upload(pdf, org), week.carousel.title) if pdf else None
-            state[name] = _create(channel, post.text, at, document)
+            asset_id = json.dumps(tiktok.upload(file, org))
+            asset = (f"{{ document: {{ id: {asset_id}, title: {json.dumps(week.carousel.title, ensure_ascii=False)} }} }}"
+                     if name == "carrousel" else f"{{ image: {{ id: {asset_id} }} }}")
+            state[name] = _create(channel, post.text, at, asset)
             out_dir.mkdir(parents=True, exist_ok=True)
             state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
             results.append((name, True, f"programmé le {at:%d/%m %H:%M}"))

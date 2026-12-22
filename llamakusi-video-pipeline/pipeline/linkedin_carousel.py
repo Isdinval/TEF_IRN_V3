@@ -13,6 +13,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from PIL import Image
+
 from . import config
 from .publish import PublishError
 
@@ -162,15 +164,23 @@ def _browser() -> str:
 
 
 def render(slides: list, season: str, out: Path) -> Path:
+    """PDF (une page par slide) ; si `out` est un .png : image 1080×1350 de la première slide."""
     out.parent.mkdir(parents=True, exist_ok=True)
+    png = out.suffix == ".png"
     out.unlink(missing_ok=True)
     page = out.with_suffix(".html")
     page.write_text(build_html(slides, season), encoding="utf-8")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:     # profil jetable : marche même si Edge est ouvert
         cmd = [_browser(), "--headless", "--disable-gpu", f"--user-data-dir={profile}", "--no-pdf-header-footer",
                *(["--no-sandbox"] if os.name != "nt" else []),
-               f"--print-to-pdf={out.resolve()}", page.resolve().as_uri()]
+               # capture plus haute que l'image puis recadrée : le nouveau mode headless rogne la hauteur de la fenêtre
+               *(["--window-size=1080,1600", "--hide-scrollbars", "--force-device-scale-factor=1", f"--screenshot={out.resolve()}"]
+                 if png else [f"--print-to-pdf={out.resolve()}"]), page.resolve().as_uri()]
         proc = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=120)
     if not out.exists():
-        raise PublishError(f"PDF du carrousel non produit : {proc.stderr[-300:]}")
+        raise PublishError(f"{out.name} non produit : {proc.stderr[-300:]}")
+    if png:
+        with Image.open(out) as shot:
+            cover = shot.crop((0, 0, 1080, 1350))
+        cover.save(out)
     return out
