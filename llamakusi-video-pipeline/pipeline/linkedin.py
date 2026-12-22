@@ -1,8 +1,7 @@
 """LinkedIn hebdomadaire (page LlamaKusi, via Buffer) : `linkedin/<AAAA-Sxx>.yaml` → un post long (« article ») et un
 carrousel PDF qui font la synthèse des 7 Shorts. Le YAML est écrit par le skill llamakusi-linkedin-batch.
 L'API Buffer ne publie pas les articles LinkedIn natifs : l'article est un post texte (3 000 caractères max).
-Ordre : l'article d'abord ; le carrousel n'est programmé qu'une fois l'article publié (son lien est ajouté au texte),
-au moins 4 jours après lui, jamais le week-end.
+Les deux posts sont programmés au même passage : le carrousel au moins 4 jours après l'article, jamais le week-end.
 État des envois : build/linkedin/<semaine>.json (pas de doublon)."""
 from __future__ import annotations
 
@@ -114,14 +113,6 @@ def _future(at: datetime, now: datetime) -> datetime:
     return at
 
 
-def _published(post_id: str) -> tuple[datetime, str] | None:
-    """(date, lien LinkedIn) d'un post Buffer ; None tant qu'il n'est pas publié."""
-    post = tiktok._gql('query { post(input: { id: %s }) { dueAt externalLink } }' % json.dumps(post_id))["post"]
-    if not post["externalLink"]:
-        return None
-    return datetime.fromisoformat(post["dueAt"].replace("Z", "+00:00")), post["externalLink"]
-
-
 def _after(article: datetime, at: datetime) -> datetime:
     """Date du carrousel : celle du YAML, repoussée à 4 jours après l'article si besoin."""
     earliest = datetime.combine(article.astimezone(PARIS).date() + GAP, at.timetz())
@@ -141,15 +132,12 @@ def send(path: Path, dry: bool = False, now: datetime | None = None) -> list[tup
         if name in state or (not dry and not waiting and now - post.at > STALE):
             continue
         try:
-            at, text = post.at, post.text
-            if name == "carrousel" and dry:
-                at = _after(_future(week.article.at, now), at)
-            elif name == "carrousel":
-                published = _published(state["article"]) if "article" in state else None
-                if not published:
-                    results.append((name, True, "attend la publication de l'article (pour son lien)"))
+            at = post.at
+            if name == "carrousel":
+                if not dry and "article" not in state:               # article en échec : on garde l'ordre
                     continue
-                at, text = _after(published[0], at), f"{text.rstrip()}\n\nL'article complet : {published[1]}"
+                article = week.article.at if "article" in state else _future(week.article.at, now)
+                at = _after(article, at)
             at = _future(at, now)
             file = render(week, out_dir / f"{week.week}.{'pdf' if name == 'carrousel' else 'png'}")
             if dry:
@@ -160,7 +148,7 @@ def send(path: Path, dry: bool = False, now: datetime | None = None) -> list[tup
             asset_id = json.dumps(tiktok.upload(file, org))
             asset = (f"{{ document: {{ id: {asset_id}, title: {json.dumps(week.carousel.title, ensure_ascii=False)} }} }}"
                      if name == "carrousel" else f"{{ image: {{ id: {asset_id} }} }}")
-            state[name] = _create(channel, text, at, asset)
+            state[name] = _create(channel, post.text, at, asset)
             out_dir.mkdir(parents=True, exist_ok=True)
             state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
             results.append((name, True, f"programmé le {at:%d/%m %H:%M}"))

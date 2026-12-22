@@ -32,19 +32,10 @@ def test_send_schedules_both_posts_once(tmp_path, monkeypatch):
     monkeypatch.setattr(linkedin.tiktok, "organization", lambda: "org")
     monkeypatch.setattr(linkedin, "channel_id", lambda org: "page")
     monkeypatch.setattr(linkedin.tiktok, "upload", lambda file, org: file.suffix[1:])
-    link = [None]                                               # pas encore publié
-
-    def gql(q):
-        if q.startswith("query"):
-            return {"post": {"dueAt": "2027-01-05T07:30:00.000Z", "externalLink": link[0]}}
-        queries.append(q)
-        return {"createPost": {"post": {"id": "p"}}}
-    monkeypatch.setattr(linkedin.tiktok, "_gql", gql)
-    assert "attend" in linkedin.send(path, now=NOW)[1][2] and len(queries) == 1
-    link[0] = "https://linkedin.com/feed/update/1"
-    assert [(n, ok) for n, ok, _ in linkedin.send(path, now=NOW + timedelta(days=20))] == [("carrousel", True)]
+    monkeypatch.setattr(linkedin.tiktok, "_gql", lambda q: queries.append(q) or {"createPost": {"post": {"id": "p"}}})
+    assert [(n, ok) for n, ok, _ in linkedin.send(path, now=NOW)] == [("article", True), ("carrousel", True)]
     assert 'dueAt: "2027-01-05T07:30:00.000Z"' in queries[0] and 'image: { id: "png" }' in queries[0]
-    assert 'document: { id: "pdf", title: "Semaine" }' in queries[1] and link[0] in queries[1]
+    assert 'document: { id: "pdf", title: "Semaine" }' in queries[1]
     assert linkedin.send(path, now=NOW) == []
 
 
