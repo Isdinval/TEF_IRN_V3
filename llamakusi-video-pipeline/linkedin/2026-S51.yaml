@@ -1,0 +1,69 @@
+week: 2026-S51
+sources: [short-30, short-31, short-32, short-33, short-34, short-35, short-36]
+article:
+  at: "2026-12-29 08:30"
+  text: |
+    Dans un dossier de titre de séjour, une preuve n'en remplace pas une autre.
+
+    Niveau de français, formation, examen civique, justificatifs : chaque élément se vérifie séparément. Voici trois confusions à éviter.
+
+    1. La formation civique OFII n'est pas l'examen civique
+    La formation dure 4 jours et elle est gratuite. L'examen est un QCM de 40 questions, à passer ensuite dans un centre agréé, à vos frais. Depuis 2026, la présence à la formation ne suffit plus.
+
+    2. Pour une première carte de séjour pluriannuelle, il faut deux attestations
+    • le niveau A2 en français ;
+    • la réussite à l'examen civique.
+    S'il en manque une, le dossier reste incomplet. Ce n'est pas la même chose qu'un refus formel.
+    Autre point à connaître : l'examen réussi pour une démarche ne vaut pas pour la suivante. La carte de résident puis la naturalisation demandent chacune leur propre version.
+
+    3. Les détails comptent
+    Carte de résident : vérifiez l'acte de naissance avec filiation, le justificatif de domicile de moins de 6 mois et le timbre fiscal (350 € pour une première délivrance).
+    Jour du TEF IRN : éteignez votre téléphone. Le ranger dans votre sac ne suffit pas.
+
+    Formateurs, associations, travailleurs sociaux : cette liste peut servir de point de contrôle avec les personnes que vous accompagnez, avant un dépôt.
+
+    Nos guides gratuits :
+    Formation OFII et examen civique : https://llamakusi.com/examen-civique/guides/formation-civique-ofii-vs-examen-civique
+    Les trois versions de l'examen : https://llamakusi.com/examen-civique/guides/trois-versions-examen-civique-csp-cr-naturalisation
+    Documents pour la carte de résident : https://llamakusi.com/examen-civique/guides/carte-resident-10-ans-documents-a-fournir
+
+    #ExamenCivique #TEFIRN #Intégration
+
+    LlamaKusi n'est pas affilié à l'administration française et ne remplace pas un conseil juridique.
+carousel:
+  at: "2026-12-31 08:30"
+  title: "Une preuve n'en remplace pas une autre"
+  text: |
+    Formation, niveau de français, examen civique : trois choses différentes.
+    Faites le point avant de déposer votre dossier.
+    https://llamakusi.com/examen-civique/guides/csp-refusee-examen-civique-niveau-a2
+    #ExamenCivique #TEFIRN #Intégration
+  slides:
+    - title: "Une preuve n'en remplace *pas une autre*"
+      kicker: "TEF IRN · Examen civique"
+      points: ["Les confusions à éviter avant de déposer votre dossier"]
+    - title: "Formation OFII ou *examen* ?"
+      kicker: "Confusion 1"
+      points: ["Formation : 4 jours, gratuite", "Examen : QCM de 40 questions, à vos frais", "Il faut réussir le QCM séparément"]
+    - title: "CSP : deux *attestations*"
+      kicker: "Confusion 2"
+      points: ["Niveau A2 en français", "Réussite à l'examen civique", "Pour une première demande depuis 2026"]
+    - title: "Une version par *démarche*"
+      kicker: "Confusion 2 (suite)"
+      points: ["CSP, carte de résident, naturalisation", "Une réussite ne vaut pas pour la suivante"]
+    - title: "Carte de résident : *3 points*"
+      kicker: "Les détails"
+      points: ["Acte de naissance avec filiation", "Domicile : justificatif de moins de 6 mois", "Timbre : 350 € (première délivrance)"]
+    - title: "Jour du *TEF IRN*"
+      kicker: "Le jour J"
+      points: ["Téléphone éteint, pas seulement rangé"]
+    - title: "Testez-*vous*"
+      kicker: "Quiz"
+      points: ["« Mettre une petite somme de côté ___ faire face à un imprévu »"]
+      choices: ["sans", "avant", "après", "pour"]
+    - title: "Réponse : *pour*"
+      kicker: "Réponse"
+      points: ["« Pour » exprime le but de cette épargne"]
+    - title: "Préparez-vous *avec nous*"
+      kicker: "À vous de jouer"
+      points: ["Guides gratuits sur llamakusi.com"]

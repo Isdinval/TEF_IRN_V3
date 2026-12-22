@@ -10,20 +10,13 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import yaml
-from PIL import Image, ImageDraw
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
-from . import config, retro, tiktok
-from .layers import _wrap, font, rgb
+from . import config, linkedin_carousel, tiktok
 from .publish import PublishError
 
 LINKEDIN_DIR = config.ROOT / "linkedin"
 STALE = timedelta(days=7)                       # date dépassée de plus d'une semaine : post abandonné
-SIZE, MARGIN = (1080, 1350), 80
-BG, CARD, TEXT, MUTED, RULE = "#F3F0E4", "#FFFFFF", "#14201A", "#55604F", "#D9CFAE"
-GOLD, ROSE = "#8C6A10", "#A63D63"
-
-
 class _Model(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -39,8 +32,17 @@ class _Post(_Model):
 
 
 class Slide(_Model):
-    title: str
+    title: str = Field(max_length=60)           # *mot* = mis en valeur
+    kicker: str = Field("", max_length=30)      # surtitre
     points: list[str] = Field(default_factory=list, max_length=4)
+    choices: list[str] = Field(default_factory=list, max_length=4)    # non vide = slide quiz
+
+    @field_validator("points")
+    @classmethod
+    def _fits(cls, v: list[str]) -> list[str]:
+        if sum(map(len, v)) > 220:
+            raise ValueError("slide trop chargée : 220 caractères de points au maximum")
+        return v
 
 
 class Carousel(_Post):
@@ -62,65 +64,9 @@ def load(path: Path) -> Week:
         raise PublishError(f"{path.name} invalide : {exc}") from exc
 
 
-def _slide(slide: Slide, n: int, total: int) -> Image.Image:
-    w, h = SIZE
-    im = Image.new("RGBA", SIZE, rgb(BG))
-    d = ImageDraw.Draw(im)
-    for i in range(total):                      # barre de progression
-        step = (w - 2 * MARGIN) / total
-        d.rounded_rectangle([MARGIN + i * step, 52, MARGIN + (i + 1) * step - 8, 62], 5, rgb(GOLD if i <= n else RULE))
-    edge = n in (0, total - 1)                  # accroche et CTA : mascotte pixel art, sans halo
-
-    size = 100 if edge else 88
-    title = font("cormorant", size, 700)
-    lines = _wrap(slide.title, title, w - 2 * MARGIN)
-    body = font("inter", 46, 500)
-    cards = [_wrap(point, body, w - 2 * MARGIN - 72) for point in slide.points]
-    height = len(lines) * int(size * 1.08) + 70 + sum(56 + 60 * len(c) + 24 for c in cards)
-    y = 130 if edge else max(130, (h - height) // 2)          # slides intérieures : contenu centré
-    for line in lines:
-        d.text((MARGIN, y), line, font=title, fill=rgb(TEXT))
-        y += int(size * 1.08)
-    d.rectangle([MARGIN, y + 18, MARGIN + 180, y + 26], rgb(ROSE))
-    y += 70
-
-    for wrapped in cards:
-        box = 56 + 60 * len(wrapped)
-        d.rounded_rectangle([MARGIN, y, w - MARGIN, y + box], 24, rgb(CARD), outline=rgb(RULE), width=3)
-        for k, line in enumerate(wrapped):
-            d.text((MARGIN + 36, y + 30 + 60 * k), line, font=body, fill=rgb(TEXT))
-        y += box + 24
-
-    mascot_h = 440
-    limit = h - 140 - (mascot_h if edge else 0)
-    if y > limit:
-        raise PublishError(f"slide {n + 1} trop chargée (« {slide.title[:40]} ») : raccourcir le titre ou les points")
-    if edge:
-        poses = sorted(config.MASCOT_DIR.glob(f"{'victorieux' if n else 'neutre'}_*_transparent.webp"))
-        if not poses:
-            raise PublishError("mascotte absente → python cli.py fetch-assets")
-        pose = retro._load_pose(poses[0])
-        small = pose.resize((round(pose.width * (mascot_h // 4) / pose.height), mascot_h // 4), Image.LANCZOS)
-        big = small.resize((small.width * 4, small.height * 4), Image.NEAREST)
-        x = (w - big.width) // 2
-        d.ellipse([x, h - 150, x + big.width, h - 120], rgb(RULE))
-        im.alpha_composite(big, (x, h - 135 - big.height))
-
-    brand = font("cormorant", 48, 700)
-    d.text((MARGIN, h - 90), "Llama", font=brand, fill=rgb(TEXT))
-    d.text((MARGIN + brand.getlength("Llama"), h - 90), "Kusi", font=brand, fill=rgb(GOLD))
-    right = "llamakusi.com" if n == total - 1 else "Glissez →"
-    small_font = font("inter", 32, 600)
-    d.text((w - MARGIN - small_font.getlength(right), h - 76), right, font=small_font, fill=rgb(MUTED))
-    return im.convert("RGB")
-
-
 def render(week: Week, out: Path) -> Path:
-    slides = week.carousel.slides
-    pages = [_slide(s, n, len(slides)) for n, s in enumerate(slides)]
-    out.parent.mkdir(parents=True, exist_ok=True)
-    pages[0].save(out, save_all=True, append_images=pages[1:], resolution=150)
-    return out
+    season = config.retro_season(week.carousel.at.date())        # décor de la saison du jour de publication
+    return linkedin_carousel.render(week.carousel.slides, season, out)
 
 
 def channel_id(org: str) -> str:

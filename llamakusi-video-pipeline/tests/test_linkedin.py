@@ -12,6 +12,12 @@ NOW = datetime(2027, 1, 1, tzinfo=timezone.utc)
 
 def _week(tmp_path, monkeypatch, **article):
     monkeypatch.setattr(config, "BUILD_DIR", tmp_path / "build")
+
+    def fake_render(slides, season, out):                        # pas de navigateur en test
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(b"%PDF")
+        return out
+    monkeypatch.setattr(linkedin.linkedin_carousel, "render", fake_render)
     data = {"week": "2027-S01", "sources": ["short-01"],
             "article": {"at": "2027-01-05 08:30", "text": "Texte « article »\n\nhttps://llamakusi.com", **article},
             "carousel": {"at": "2027-01-07 08:30", "text": "Post", "title": "Semaine",
@@ -50,3 +56,17 @@ def test_only_a_page_is_accepted(monkeypatch):
     monkeypatch.setattr(linkedin.tiktok, "_gql", lambda q: {"channels": [{"id": "me", "service": "linkedin", "type": "profile"}]})
     with pytest.raises(linkedin.PublishError):
         linkedin.channel_id("org")
+
+
+def test_carousel_html_follows_season_and_marks_quiz(tmp_path, monkeypatch):
+    for name in ("cormorant", "inter"):
+        (tmp_path / config.FONT_FILES[name]).write_bytes(b"x")
+    (tmp_path / "neutre_1_transparent.webp").write_bytes(b"x")
+    for mood in ("victorieux", "perplexe"):
+        (tmp_path / f"{mood}_1_transparent.webp").write_bytes(b"x")
+    monkeypatch.setattr(config, "FONTS_DIR", tmp_path)
+    monkeypatch.setattr(config, "MASCOT_DIR", tmp_path)
+    slides = [linkedin.Slide(title="Une *preuve* ?"), linkedin.Slide(title="Quiz", points=["a"], choices=["x", "y"]),
+              linkedin.Slide(title="Fin")]
+    page = linkedin.linkedin_carousel.build_html(slides, "fetes")
+    assert page.count("<section") == 3 and "<em>preuve</em>" in page and 'class="quiz"' in page and "#1F5C45" in page
