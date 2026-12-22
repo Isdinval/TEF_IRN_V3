@@ -16,6 +16,7 @@
   python cli.py publish-auth youtube         # une fois : autorisation OAuth YouTube
   python cli.py captions short-03            # envoie les pistes .srt d'une vidéo déjà publiée (reprise après quota)
   python cli.py auto [--dry]                 # cycle SANS intervention : pull, approve (lint), build, publication YouTube programmée, push
+  python cli.py linkedin [2026-S52] [--dry]                 # article + carrousel LinkedIn (page) via Buffer ; fait aussi par `auto`
   python cli.py tiktok short-03 --at "JJ/MM HH:MM" [--dry]  # programme le Short sur TikTok (API Buffer) ; --schema : schéma Buffer
   python cli.py comment [--post] [ids…]      # 1er commentaire (registre Supabase) : état sans option, --post poste les vidéos échues
   python cli.py comment --sync               # aligne le registre sur YouTube (mise en service, puis à la demande)
@@ -45,6 +46,7 @@ from pipeline import thumbnail as thumbnail_mod
 from pipeline import publish as publish_mod
 from pipeline import runlog
 from pipeline import tiktok as tiktok_mod
+from pipeline import linkedin as linkedin_mod
 
 STAGES = ["tts", "asr", "align", "timeline", "render"]
 
@@ -491,6 +493,28 @@ def _auto_tiktok() -> None:
         _auto_tiktok_send(schema.find_script(config.SCRIPTS_DIR, sid), p.parent, at)
 
 
+def _linkedin(ids: list[str], dry: bool) -> int:
+    """Programme les posts LinkedIn des semaines de linkedin/*.yaml (ou des semaines données) pas encore envoyés."""
+    failed = 0
+    for path in sorted(linkedin_mod.LINKEDIN_DIR.glob("*.yaml")):
+        if ids and path.stem not in ids:
+            continue
+        try:
+            results = linkedin_mod.send(path, dry=dry)
+        except linkedin_mod.PublishError as exc:
+            results = [("yaml", False, str(exc))]
+        for name, ok, detail in results:
+            print(f"  linkedin {path.stem} {name} : {'' if ok else '✗ '}{detail}")
+            if not dry:
+                runlog.event(path.stem, "linkedin", ok, f"{name} : {detail}")
+            failed += not ok
+    return 1 if failed else 0
+
+
+def cmd_linkedin(args) -> int:
+    return _linkedin(args.weeks, args.dry)
+
+
 def cmd_auto(args) -> int:
     """`auto` journalisé : logs/auto-AAAA-MM.jsonl (historique, `python cli.py log`) et logs/dernier_run.txt (rapport du jour)."""
     if args.dry:
@@ -515,6 +539,8 @@ def _auto_run(args) -> int:
         print("✗ git pull impossible : cycle arrêté")
         runlog.event("-", "git", False, "git pull impossible : cycle arrêté")
         return 1
+    if not args.dry and config.env("BUFFER_API_KEY"):
+        _linkedin([], False)
     if args.dry:
         scripts = schema.load_all(config.SCRIPTS_DIR)
         blocked = {i.script_id for i in lint.lint_all([s for s in scripts if s.status == "draft"], publish=True)
@@ -927,6 +953,11 @@ def main() -> int:
     p.add_argument("--force", action="store_true", help="reprogramme même si déjà envoyé (crée un doublon)")
     p.add_argument("--schema", action="store_true", help="affiche le schéma réel de createPost (introspection Buffer)")
     p.set_defaults(fn=cmd_tiktok)
+
+    p = sub.add_parser("linkedin", help="programme article + carrousel LinkedIn (linkedin/<semaine>.yaml) sur la page, via Buffer")
+    p.add_argument("weeks", nargs="*", help="ex. 2026-S52 (défaut : toutes)")
+    p.add_argument("--dry", action="store_true", help="génère le PDF et affiche les dates, aucun appel réseau")
+    p.set_defaults(fn=cmd_linkedin)
 
     p = sub.add_parser("captions", help="envoie les pistes .srt d'une vidéo déjà publiée (API YouTube)")
     p.add_argument("id")

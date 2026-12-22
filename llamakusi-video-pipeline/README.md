@@ -155,3 +155,11 @@ Un Short = 4 blocs `hook / build / payoff / loop`. Par bloc : `voice`, `mascot` 
 ## Prochaines tâches
 
 Voir `DOCUMENTATION.md` § 9 (ce qui n'existe pas encore). En tête : génération de scripts sourcés. Publication : `python cli.py publish <id> --dry` (voir DOCUMENTATION.md).
+
+## LinkedIn (page LlamaKusi, via Buffer)
+
+1. Une fois : dans Buffer, connecter la **page** LinkedIn LlamaKusi (`BUFFER_API_KEY` déjà dans `.env`).
+2. Chaque semaine : le skill `llamakusi-linkedin-batch` écrit `linkedin/<AAAA-Sxx>.yaml` (synthèse des 7 Shorts) et le pousse sur `main`.
+3. `cli.py auto` génère le carrousel PDF et programme les 2 posts, sans validation. `python cli.py linkedin --dry` : PDF dans `build/linkedin/`, sans envoi.
+
+L'« article » est un post long : Buffer ne publie pas les articles LinkedIn natifs.
