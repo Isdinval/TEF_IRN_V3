@@ -54,9 +54,9 @@ T={'standard':('#23415C','#E8CE8A','#F2CF6B','#A63D63','#C9A24A'),
 
 def theme_decor(name,n):
     head,line,hi,num,dot=T[name]; rng=random.Random(n+5)
-    s=f'<rect width="1080" height="560" fill="{head}"/><path d="M0 560Q540 660 1080 560V540H0Z" fill="{head}"/><path d="M0 560Q540 660 1080 560" fill="none" stroke="{line}" stroke-width="12"/>'
+    s=f'<rect width="1080" height="340" fill="{head}"/><path d="M0 340Q540 440 1080 340V320H0Z" fill="{head}"/><path d="M0 340Q540 440 1080 340" fill="none" stroke="{line}" stroke-width="12"/>'
     for i in range(34):
-        x,y,r=rng.randrange(1080),rng.randrange(30,540),rng.randrange(12,30)
+        x,y,r=rng.randrange(1080),rng.randrange(30,320),rng.randrange(12,30)
         if name=='fetes': s+=flake(x,y,r,'#fff',.22)
         elif name=='valentin': s+=heart(x,y,r*.8,'#fff',.18)
         elif name=='paques': s+=blossom(x,y,r*.9,'#fff',.22)
@@ -76,16 +76,16 @@ def theme_decor(name,n):
     elif name=='musique': s+=''.join(cord(x+3*r/22,l+r*.2)+note(x,l+r+10,r*1.2,c) for (x,l,r),c in zip(orn,('#F4B8CB','#F2CF6B','#9FD3E8')))
     elif name=='nationale':
         for i,x in enumerate(range(0,1080,60)):
-            s+=f'<path d="M{x} 4H{x+54}L{x+27} 58Z" fill="{("#3F6FC4","#FFFFFF","#C0392B")[i%3]}"/>'
+            s+=f'<path d="M{x} 4H{x+54}L{x+27} 30Z" fill="{("#3F6FC4","#FFFFFF","#C0392B")[i%3]}"/>'
         s+='<path d="M0 4H1080" stroke="#E8CE8A" stroke-width="5"/>'+cord(975,190)+'<circle cx="975" cy="236" r="46" fill="#C0392B"/><circle cx="975" cy="236" r="32" fill="#fff"/><circle cx="975" cy="236" r="17" fill="#3F6FC4"/>'
     elif name=='halloween':
         for x,l,r in orn:
             cy=l+r+10
             s+=cord(x,cy-r)+''.join(f'<ellipse cx="{x+dx*r}" cy="{cy}" rx="{r*.55}" ry="{r*.85}" fill="{c}" stroke="#8A3D0E" stroke-width="3"/>' for dx,c in ((-.5,'#E8791F'),(.5,'#E8791F'),(0,'#F4902F')))+f'<rect x="{x-6}" y="{cy-r*1.08}" width="12" height="{r*.3}" rx="3" fill="#3F5C2E"/><path d="M{x-r*.45} {cy-r*.15}l{r*.2} {-r*.28}l{r*.2} {r*.28}ZM{x+r*.05} {cy-r*.15}l{r*.2} {-r*.28}l{r*.2} {r*.28}ZM{x-r*.5} {cy+r*.2}q{r*.5} {r*.55} {r} 0q{-r*.5} {r*.2} {-r} 0Z" fill="#3A2140"/>'
     else:
-        pts=[(720,60),(830,190),(950,110),(1030,260),(900,330)]
+        pts=[(720,60),(830,190),(950,110),(1030,240),(900,290)]
         s+='<polyline points="'+' '.join(f'{x},{y}' for x,y in pts)+'" fill="none" stroke="#E8CE8A" stroke-width="3" opacity=".8"/>'+''.join(star(x,y,18,'#F2CF6B',1,4) for x,y in pts)
-        s+='<polygon points="'+' '.join(f'{960+70*math.cos(math.radians(a))},{440+70*math.sin(math.radians(a))}' for a in range(30,390,60))+'" fill="none" stroke="#E08AA8" stroke-width="4" opacity=".7"/>'
+        s+='<polygon points="'+' '.join(f'{780+40*math.cos(math.radians(a))},{300+40*math.sin(math.radians(a))}' for a in range(30,390,60))+'" fill="none" stroke="#E08AA8" stroke-width="4" opacity=".7"/>'
     s+=''.join(f'<circle cx="{x}" cy="{y}" r="4" fill="{dot}" opacity=".5"/>' for x in range(30,1080,54) for y in range(1150,1350,54))
     return svg(s)
 
@@ -95,18 +95,18 @@ CSS = """
 body{width:1080px;font-family:Txt;color:#14201A;background:#F3F0E4}
 section{width:1080px;height:1350px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#F3F0E4;break-after:page}
 .bg{position:absolute;inset:0;width:100%;height:100%}
-h1{font-family:Corm;font-size:92px;line-height:1.02;font-weight:700;font-feature-settings:'lnum';color:#FBF6EA;max-width:640px;text-wrap:balance}
-em{font-style:normal}.k{font-size:25px;font-weight:700;letter-spacing:.22em;margin-bottom:26px}
-.head{position:relative;flex:none;min-height:520px;display:flex;flex-direction:column;justify-content:center;padding:90px 80px 70px}
+h1{font-family:Corm;font-size:78px;line-height:1.02;font-weight:700;font-feature-settings:'lnum';color:#FBF6EA;max-width:660px;text-wrap:balance}
+em{font-style:normal}.k{font-size:25px;font-weight:700;letter-spacing:.22em;margin-bottom:18px}
+.head{position:relative;flex:none;min-height:340px;display:flex;flex-direction:column;justify-content:center;padding:40px 80px 30px}
 .body{position:relative;flex:none;margin:80px 80px 0}ul{list-style:none;counter-reset:n}
 li{counter-increment:n;position:relative;font-size:40px;line-height:1.3;padding:26px 0;border-bottom:3px dashed #C9B98A}
 .list li{padding-left:130px}.list li:before{content:counter(n);position:absolute;left:0;top:6px;font-family:Corm;font-weight:700;font-size:100px;line-height:1.1;font-feature-settings:'lnum'}
 .dense li{font-size:36px;padding-block:18px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}.opts div{font-size:38px;text-align:center;padding:14px;font-weight:600;border:5px solid;border-radius:60px;background:#fff}
-.quiz .body{margin-top:118px}.quiz li{padding:0 0 14px}
+.quiz .body{margin-top:104px}.quiz li{padding:0 0 14px}
 .zone{position:relative;flex:1;min-height:0;margin:20px 60px 130px;display:flex;justify-content:flex-end;align-items:flex-end}
 .quiz .zone{margin-top:0;margin-bottom:105px}.cover .zone,.cta .zone{justify-content:center}
-.zone img{height:100%;max-height:420px;object-fit:contain}.cover .zone img,.cta .zone img{max-height:540px}
+.zone img{height:100%;max-height:480px;object-fit:contain}.cover .zone img,.cta .zone img{max-height:540px}
 .brand{position:absolute;left:70px;bottom:40px;font-family:Corm;font-weight:700;font-size:52px}.brand b{color:#8C6A10}
 .next{position:absolute;right:70px;bottom:52px;font-size:30px;font-weight:600;color:#55604F}
 """
