@@ -256,11 +256,10 @@ export default function GuideDetail({ guide }: { guide: Guide }) {
             <div className="flex-grow space-y-2 text-center md:text-left">
               <h3 className="font-black text-zinc-900 text-xl">À propos de LlamaKusi</h3>
               <p className="text-zinc-600">
-                LlamaKusi est la plateforme leader pour la préparation au TEF IRN. Nos guides sont rédigés par des experts en pédagogie et en intelligence artificielle pour offrir la meilleure expérience d'apprentissage.
+                LlamaKusi est une plateforme de préparation au TEF IRN. Nos guides sont rédigés avec l'aide de l'intelligence artificielle, puis relus par un humain avant publication.
               </p>
               <div className="flex flex-wrap justify-center md:justify-start gap-4 pt-2">
                 <Badge variant="outline" className="bg-white border-zinc-200 text-zinc-500 font-bold">Expertise TEF IRN</Badge>
-                <Badge variant="outline" className="bg-white border-zinc-200 text-zinc-500 font-bold">Certifié Qualiopi (en cours)</Badge>
                 <Badge variant="outline" className="bg-white border-zinc-200 text-zinc-500 font-bold">Technologie IA 2026</Badge>
               </div>
             </div>
