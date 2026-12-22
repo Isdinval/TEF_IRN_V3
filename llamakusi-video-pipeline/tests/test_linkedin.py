@@ -32,18 +32,33 @@ def test_send_schedules_both_posts_once(tmp_path, monkeypatch):
     monkeypatch.setattr(linkedin.tiktok, "organization", lambda: "org")
     monkeypatch.setattr(linkedin, "channel_id", lambda org: "page")
     monkeypatch.setattr(linkedin.tiktok, "upload", lambda file, org: file.suffix[1:])
-    monkeypatch.setattr(linkedin.tiktok, "_gql", lambda q: queries.append(q) or {"createPost": {"post": {"id": "p"}}})
-    assert [(n, ok) for n, ok, _ in linkedin.send(path, now=NOW)] == [("article", True), ("carrousel", True)]
+    link = [None]                                               # pas encore publié
+
+    def gql(q):
+        if q.startswith("query"):
+            return {"post": {"dueAt": "2027-01-05T07:30:00.000Z", "externalLink": link[0]}}
+        queries.append(q)
+        return {"createPost": {"post": {"id": "p"}}}
+    monkeypatch.setattr(linkedin.tiktok, "_gql", gql)
+    assert "attend" in linkedin.send(path, now=NOW)[1][2] and len(queries) == 1
+    link[0] = "https://linkedin.com/feed/update/1"
+    assert [(n, ok) for n, ok, _ in linkedin.send(path, now=NOW + timedelta(days=20))] == [("carrousel", True)]
     assert 'dueAt: "2027-01-05T07:30:00.000Z"' in queries[0] and 'image: { id: "png" }' in queries[0]
-    assert 'document: { id: "pdf", title: "Semaine" }' in queries[1]
+    assert 'document: { id: "pdf", title: "Semaine" }' in queries[1] and link[0] in queries[1]
     assert linkedin.send(path, now=NOW) == []
+
+
+def test_carousel_waits_four_days_and_skips_weekend():
+    tuesday = datetime(2026, 12, 29, 7, 30, tzinfo=timezone.utc)
+    at = linkedin._after(tuesday, datetime(2026, 12, 31, 8, 30, tzinfo=linkedin.PARIS))
+    assert at.day == 2 and linkedin._future(at, tuesday).day == 4          # samedi 2 → lundi 4
 
 
 def test_stale_week_is_skipped_and_late_post_moves_forward(tmp_path, monkeypatch):
     path = _week(tmp_path, monkeypatch)
     assert linkedin.send(path, now=NOW + timedelta(days=60)) == []
-    late = linkedin._future(NOW, NOW + timedelta(days=2))
-    assert late == NOW + timedelta(days=3)
+    late = linkedin._future(NOW, NOW + timedelta(days=4))
+    assert late == NOW + timedelta(days=5)
 
 
 def test_too_long_article_is_rejected(tmp_path, monkeypatch):
