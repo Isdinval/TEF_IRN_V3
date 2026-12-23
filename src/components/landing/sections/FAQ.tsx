@@ -52,7 +52,7 @@ const faqs: { question: string; answer: string; tag: Tag }[] = [
   },
   {
     question: "L'IA est-elle vraiment fiable pour corriger le TEF ?",
-    answer: "Le coach est calibré sur les critères officiels CECRL et les grilles d'évaluation du TEF IRN : grammaire, vocabulaire, structure et cohérence à l'écrit ; prononciation et fluidité à l'oral, évaluées en conversation réelle.",
+    answer: "Le coach est calibré sur les critères officiels CECRL et les grilles d'évaluation du TEF IRN : grammaire, vocabulaire, structure et cohérence à l'écrit ; pertinence, interaction, vocabulaire, grammaire et aisance à l'oral, évalués à partir de la transcription de la conversation.",
     tag: "tef-irn",
   },
   {

@@ -30,7 +30,7 @@ const features = [
     track: "Parcours TEF IRN",
     points: [
       "Simulation des deux sections orales (obtenir des informations, convaincre)",
-      "Feedback sur la prononciation, la fluidité et la pertinence des réponses",
+      "Feedback sur la pertinence, l’interaction et l’aisance, à partir de la transcription",
       "Disponible 24/7, en sessions de quelques minutes",
     ],
   },
