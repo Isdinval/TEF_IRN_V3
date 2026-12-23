@@ -79,11 +79,8 @@ export function buildGuideSchemas(product: GuideProduct, slug: string, guide: Gu
     "inLanguage": "fr",
     "datePublished": guide.created_at,
     "dateModified": guide.updated_at || guide.created_at,
-    // Auteurs réels (cf. /tef-irn/notre-histoire) plutôt qu'une marque : signal d'expérience et de responsabilité éditoriale.
-    "author": [
-      { "@type": "Person", "name": "Olivier", "url": `${siteUrl}/tef-irn/notre-histoire`, "jobTitle": "Cofondateur de LlamaKusi" },
-      { "@type": "Person", "name": "Grecia", "url": `${siteUrl}/tef-irn/notre-histoire`, "jobTitle": "Cofondatrice de LlamaKusi" },
-    ],
+    // Auteur réel (cf. /tef-irn/notre-histoire) plutôt qu'une marque : signal d'expérience et de responsabilité éditoriale.
+    "author": { "@type": "Person", "name": "Olivier RAYMOND", "url": `${siteUrl}/tef-irn/notre-histoire`, "jobTitle": "Cofondateur de LlamaKusi" },
     "publisher": {
       "@type": "Organization",
       "name": "LlamaKusi",

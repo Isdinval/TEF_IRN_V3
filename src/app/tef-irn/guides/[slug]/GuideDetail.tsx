@@ -117,7 +117,7 @@ export default function GuideDetail({ guide }: { guide: Guide }) {
                 </div>
                 <div>
                    <p className="text-xs font-black text-zinc-900 uppercase tracking-widest">
-                     Par <Link href="/tef-irn/notre-histoire" className="underline underline-offset-4 decoration-zinc-300 hover:decoration-zinc-900">Olivier &amp; Grecia</Link>, fondateurs de LlamaKusi
+                     Par <Link href="/tef-irn/notre-histoire" className="underline underline-offset-4 decoration-zinc-300 hover:decoration-zinc-900">Olivier RAYMOND</Link>, cofondateur de LlamaKusi
                    </p>
                    <p className="text-sm text-zinc-500 font-medium">Grecia a obtenu son TEF IRN B2 en juin 2026</p>
                 </div>
