@@ -1,0 +1,79 @@
+week: 2026-S53
+sources: [short-51, short-52, short-53, short-54, short-55, short-56, short-57]
+article:
+  at: "2026-12-28 12:30"
+  cover:
+    kicker: "TEF IRN · Examen civique"
+    title: "Deux tests, une seule *équivalence*"
+    points: ["Ce qu'il faut vérifier avant de déposer un dossier"]
+    tags: ["TEF IRN", "Examen civique", "Niveau B2"]
+  text: |
+    Deux tests, une seule vraie équivalence : ce que révèle notre lot de la semaine.
+
+    Avant de déposer un dossier de naturalisation, de carte de résident ou de carte de séjour pluriannuelle, plusieurs automatismes méritent d'être vérifiés. En voici quatre, tirés de situations réelles.
+
+    1. Votre attestation TEF IRN ne compte pas depuis le jour de l'examen
+    Elle est valable 2 ans, mais ce délai part de sa date d'édition, indiquée sur le document lui-même, jamais du jour où vous avez passé l'épreuve. C'est aussi la date de dépôt de votre dossier qui doit tomber avant l'expiration, pas celle de la décision finale.
+
+    2. TEF IRN ou TCF IRN : aucun des deux n'est « mieux vu »
+    Depuis l'arrêté du 22 décembre 2025, les deux tests sont reconnus de façon strictement équivalente par les préfectures. Ce qui change réellement, c'est le format des épreuves (le TEF IRN propose un oral adaptatif) et le prix, qui varie surtout selon le centre choisi.
+
+    3. La formation civique OFII n'est pas l'examen civique
+    24 heures sur 4 jours, 5 thématiques officielles : la formation donne une base solide, mais elle ne remplace pas l'examen lui-même. Ce sont deux étapes distinctes du parcours.
+
+    4. Un petit mot peut trahir une traduction mentale
+    Au niveau B2, dire « faire une décision » au lieu de « prendre une décision » est un calque fréquent. Même chose pour « déclarer » (plus soutenu que « dire ») ou « éventuellement », qui ne veut jamais dire « eventually ».
+
+    Formateurs, associations, travailleurs sociaux : ces points peuvent servir de check-list rapide avant d'accompagner un dépôt de dossier.
+
+    Nos guides gratuits :
+    Durée de validité de l'attestation TEF IRN : https://llamakusi.com/tef-irn/guides/tef-irn-validite-attestation-duree
+    TEF IRN ou TCF IRN, lequel choisir : https://llamakusi.com/tef-irn/guides/tef-irn-vs-tcf-irn
+    Formation civique OFII, le programme des 4 jours : https://llamakusi.com/examen-civique/guides/formation-civique-ofii-programme
+
+    Lire nos guides gratuits sur llamakusi.com.
+
+    #TEFIRN #ExamenCivique #Naturalisation
+
+    LlamaKusi n'est pas affilié à l'administration française et ne remplace pas un conseil juridique.
+carousel:
+  at: "2027-01-01 08:30"
+  title: "Les automatismes à vérifier avant un dépôt"
+  text: |
+    Entre équivalences, dates et automatismes de langue, plusieurs points méritent d'être vérifiés avant un dépôt de dossier.
+    Faites le test avec nos deux quiz, oral et écrit.
+    https://llamakusi.com/tef-irn/guides/tef-irn-vs-tcf-irn
+    #TEFIRN #ExamenCivique #Naturalisation
+  slides:
+    - title: "Les *automatismes* à vérifier avant un dépôt"
+      kicker: "TEF IRN · Examen civique"
+      points: ["Dates, équivalences et pièges du quotidien"]
+    - title: "TEF IRN ou *TCF IRN* ?"
+      kicker: "Équivalence"
+      points: ["Reconnus de façon équivalente depuis fin 2025", "Ce qui change : le format et le prix"]
+    - title: "Attestation TEF IRN : *2 ans*"
+      kicker: "Dates à vérifier"
+      points: ["Valable 2 ans depuis la date d'édition", "Pas depuis le jour de l'examen"]
+    - title: "Formation OFII ou *examen* ?"
+      kicker: "Confusion fréquente"
+      points: ["4 jours, 24 heures, 5 thématiques officielles", "Prépare à l'examen, ne le remplace pas"]
+    - title: "Faire ou *prendre* une décision ?"
+      kicker: "Niveau B2"
+      points: ["On prend une décision, jamais on ne la fait", "Déclarer (soutenu) remplace dire"]
+    - title: "Testez-*vous* (oral)"
+      kicker: "Quiz"
+      points: ["Pourquoi M. Lambert est-il appelé au comptoir d'information ?"]
+      choices: ["Un bagage nécessite une vérification", "Son vol est annulé", "Il a oublié sa carte d'embarquement", "Une erreur de réservation le concerne"]
+    - title: "Réponse : *un bagage*"
+      kicker: "Réponse"
+      points: ["Un bagage qui vous appartient nécessite une vérification complémentaire"]
+    - title: "Testez-*vous* (écrit)"
+      kicker: "Quiz"
+      points: ["« Les associations proposent des missions ponctuelles, ___ permettent de tester une activité »"]
+      choices: ["qui", "que", "dont", "où"]
+    - title: "Réponse : *qui*"
+      kicker: "Réponse"
+      points: ["Qui est le sujet du verbe permettent"]
+    - title: "Préparez-vous *avec nous*"
+      kicker: "À vous de jouer"
+      points: ["Guides gratuits sur llamakusi.com"]

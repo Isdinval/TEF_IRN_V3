@@ -1,0 +1,79 @@
+id: short-54
+format: short
+status: draft
+pillar: E
+product: tef_irn
+hook_formula: stakes
+accent: indigo
+title: "TEF IRN registre soutenu : 3 pièges à l'oral B2"
+loop_sentence: "Et avant de corriger ça, à l'oral B2, ton français sonne parfois trop traduit ?"
+thumbnail:
+  text: "TEF IRN oral B2 : *3 pièges*"
+publish:
+  related: short-37
+  keyword: TEF IRN registre soutenu
+  answer: "Au TEF IRN niveau B2, 3 pièges trahissent une langue traduite : faire une décision au lieu de prendre, dire au lieu de déclarer, et éventuellement confondu avec eventually."
+  description: "TEF IRN niveau B2 : 3 réflexes à corriger à l'oral, prendre une décision plutôt que la faire, déclarer plutôt que dire, et ne jamais confondre éventuellement avec eventually."
+  tags:
+  - TEF IRN B2
+  - registre soutenu français
+  - expression orale TEF IRN
+  - vocabulaire TEF IRN B2
+  - test de français B2
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ApprendreLeFrancais
+  first_comment: "À l'oral, tu dis plutôt « faire une décision » ou « prendre une décision » ? Écris ta réponse en commentaire."
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "À l'oral B2, ton français sonne parfois trop traduit ?"
+  subs:
+    ar: ["في الشفوي بمستوى B2، هل تبدو فرنسيتك أحيانًا مترجمة حرفيًا؟"]
+    es: ["En el oral B2, ¿tu francés a veces suena demasiado traducido?"]
+  mascot: perplexe
+  card:
+    kind: terms
+    data:
+      label: "Vocabulaire · Registre soutenu B2"
+      items:
+      - term: "Prendre une décision"
+        definition: "Jamais *faire* une décision"
+        at: "décision"
+      - term: "Déclarer"
+        definition: "Le mot soutenu pour *dire*"
+        at: "déclarer"
+      - term: "Éventuellement"
+        definition: "Ne veut jamais dire eventually"
+        at: "éventuellement"
+- id: build
+  voice: "On ne fait jamais une décision en français, on la prend. Le verbe déclarer remplace dire à l'écrit soutenu. Et éventuellement ne veut jamais dire eventually."
+  subs:
+    ar: ["في الفرنسية، لا نقول أبدًا 'faire' قرارًا، بل 'prendre' (نتّخذ) قرارًا.", "الفعل 'déclarer' (يُصرّح) يحل محل 'dire' في الأسلوب الراقي المكتوب.", "وكلمة 'éventuellement' لا تعني أبدًا eventually بالإنجليزية، بل 'ربما'."]
+    es: ["En francés nunca se dice 'faire' una decisión, se dice 'prendre' (tomarla).", "El verbo 'déclarer' (declarar) sustituye a 'dire' en el registro escrito formal.", "Y 'éventuellement' nunca significa eventually, sino 'quizás'."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Retiens ces trois réflexes avant ton oral B2. Prendre une décision, déclarer, et ne jamais confondre éventuellement avec eventually."
+  subs:
+    ar: ["احتفظ بهذه الانعكاسات الثلاثة قبل اختبارك الشفوي B2.", "نتّخذ قرارًا، نصرّح declarer، ولا نخلط أبدًا éventuellement مع eventually."]
+    es: ["Quédate con estos tres reflejos antes de tu oral B2.", "Prendre une décision, déclarer, y nunca confundir éventuellement con eventually."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et avant de corriger ça…"
+  subs:
+    ar: ["وقبل أن تصحّح ذلك…"]
+    es: ["Y antes de corregirlo…"]
+  mascot: heureux
+  card_from: hook
+  card_state: initial
+claims:
+- text: "Faire une décision est un calque incorrect, la collocation correcte en français est prendre une décision"
+  source_guide: debat-societe-monde-voc-b2-guide-parcours
+- text: "Le registre soutenu attendu au niveau B2 remplace dire par déclarer dans un débat de société formel"
+  source_guide: debat-societe-monde-voc-b2-guide-parcours
+- text: "Éventuellement est un faux-ami qui ne signifie pas eventually (qui se traduit par finalement)"
+  source_guide: debat-societe-monde-voc-b2-guide-parcours

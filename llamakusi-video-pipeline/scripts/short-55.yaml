@@ -1,0 +1,85 @@
+id: short-55
+format: short
+status: draft
+pillar: F
+product: tef_irn
+hook_formula: direct_promise
+accent: indigo
+title: "TEF IRN ou TCF IRN : aucun n'est mieux vu"
+loop_sentence: "Et avant de choisir au hasard, TEF IRN ou TCF IRN, lequel vaut plus pour ton dossier ?"
+thumbnail:
+  text: "TEF vs TCF IRN : *égalité*"
+publish:
+  related: short-05
+  keyword: TEF IRN ou TCF IRN
+  answer: "TEF IRN et TCF IRN ont exactement la même valeur devant les préfectures depuis l'arrêté du 22 décembre 2025, seul le format des épreuves diffère."
+  description: "TEF IRN ou TCF IRN : les deux tests sont strictement équivalents pour l'administration depuis fin 2025. Seuls le format des épreuves et le prix selon le centre changent vraiment."
+  tags:
+  - TEF IRN ou TCF IRN
+  - comparatif TEF TCF
+  - TCF IRN format
+  - TEF IRN format adaptatif
+  - test de français
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - Naturalisation
+  first_comment: "TEF IRN ou TCF IRN, lequel des deux a un format d'oral adaptatif qui s'ajuste à ton niveau ? Écris ta réponse en commentaire."
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "TEF IRN ou TCF IRN, lequel vaut plus pour ton dossier ?"
+  subs:
+    ar: ["TEF IRN أو TCF IRN، أيهما له قيمة أكبر لملفك؟"]
+    es: ["TEF IRN o TCF IRN, ¿cuál vale más para tu expediente?"]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "TEF IRN · vs TCF IRN"
+      contrast: true
+      left:
+        title: "TEF IRN"
+        subtitle: "CCI Paris IDF"
+      right:
+        title: "TCF IRN"
+        subtitle: "France Éduc. Intl"
+      rows:
+      - label: "Reconnaissance"
+        left: "Égale"
+        right: "Égale"
+        highlight: false
+      - label: "Format oral"
+        left: "Format adaptatif"
+        right: "Format fixe"
+        highlight: true
+- id: build
+  voice: "Aucun des deux ne vaut plus, ils ont exactement la même valeur devant la préfecture. Depuis fin deux mille vingt-cinq, un arrêté les reconnaît de façon strictement équivalente."
+  subs:
+    ar: ["لا هذا ولا ذاك له قيمة أكبر، كلاهما له نفس القيمة أمام المحافظة.", "منذ نهاية 2025، يعترف بهما مرسوم رسمي على قدم المساواة تمامًا."]
+    es: ["Ninguno vale más, ambos tienen exactamente el mismo valor ante la prefectura.", "Desde finales de 2025, un decreto los reconoce de forma estrictamente equivalente."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Ce qui change vraiment, c'est le format des épreuves et le prix selon le centre. Le TEF IRN s'adapte à ton niveau à l'oral. Le TCF IRN garde un format fixe."
+  subs:
+    ar: ["ما يتغير فعلاً هو شكل الاختبارات والسعر حسب المركز.", "يتكيّف TEF IRN مع مستواك في الشفوي.", "أما TCF IRN فيحتفظ بصيغة ثابتة."]
+    es: ["Lo que realmente cambia es el formato de las pruebas y el precio según el centro.", "El TEF IRN se adapta a tu nivel en el oral.", "El TCF IRN mantiene un formato fijo."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et avant de choisir au hasard…"
+  subs:
+    ar: ["وقبل أن تختار عشوائيًا…"]
+    es: ["Y antes de elegir al azar…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "Depuis l'arrêté du 22 décembre 2025, le TEF IRN et le TCF IRN sont reconnus de manière strictement équivalente par les préfectures et la SDANF"
+  source_guide: tef-irn-vs-tcf-irn
+- text: "La compréhension orale dure 20 minutes pour 20 questions au TEF IRN, contre 20 questions en 15 minutes au TCF IRN"
+  source_guide: tef-irn-vs-tcf-irn
+- text: "Le TEF IRN utilise un format adaptatif depuis 2025 qui ajuste la difficulté au niveau réel du candidat, contrairement au format fixe du TCF IRN"
+  source_guide: tef-irn-vs-tcf-irn

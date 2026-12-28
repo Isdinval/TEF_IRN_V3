@@ -1,0 +1,85 @@
+id: short-52
+format: short
+status: draft
+pillar: B
+product: examen_civique
+hook_formula: curiosity_gap
+accent: blue
+title: "Formation civique OFII : 4 jours ne suffisent pas"
+loop_sentence: "Et avant de penser que c'est réglé, tes quatre jours de formation civique OFII comptent comme l'examen ?"
+thumbnail:
+  text: "Formation civique OFII : *pas* l'examen"
+publish:
+  related: short-33
+  keyword: Formation civique OFII
+  answer: "La formation civique OFII dure 24 heures sur 4 jours et couvre 5 thématiques officielles, mais elle ne remplace pas l'examen civique lui-même."
+  description: "Formation civique OFII : 24 heures sur 4 jours, 5 thématiques officielles. Elle prépare à l'examen civique, elle ne le remplace pas."
+  tags:
+  - formation civique OFII
+  - CIR formation civique
+  - examen civique carte de séjour
+  - programme formation civique
+  - examen civique 2026
+  - naturalisation 2026
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  first_comment: "Formation civique OFII : 24 heures en 4 jours, ou 1 seule longue journée ? Écris ton format en commentaire."
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Tes quatre jours de formation civique OFII comptent comme l'examen ?"
+  subs:
+    ar: ["هل تُحتسب أيامك الأربعة في التكوين المدني لدى OFII كامتحان؟"]
+    es: ["¿Tus cuatro días de formación cívica OFII cuentan como el examen?"]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "Examen civique · Formation OFII"
+      contrast: true
+      left:
+        title: "Idée reçue"
+        subtitle: "Formation = examen"
+      right:
+        title: "Réalité"
+        subtitle: "2 étapes distinctes"
+      rows:
+      - label: "Formation OFII"
+        left: "Vaut l'examen"
+        right: "Juste la base"
+        highlight: true
+      - label: "Programme"
+        left: "Flou"
+        right: "5 thèmes fixes"
+        highlight: false
+- id: build
+  voice: "Non, la formation civique n'est pas l'examen lui-même. Elle dure vingt-quatre heures, réparties sur quatre jours."
+  subs:
+    ar: ["لا، التكوين المدني ليس الامتحان نفسه.", "تستغرق أربعًا وعشرين ساعة، موزعة على أربعة أيام."]
+    es: ["No, la formación cívica no es el examen en sí.", "Dura veinticuatro horas, repartidas en cuatro días."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Le programme couvre cinq thématiques officielles. Des valeurs de la République à la vie en société. Elle prépare à l'examen, elle ne le remplace pas."
+  subs:
+    ar: ["يغطي البرنامج خمسة محاور رسمية.", "من قيم الجمهورية إلى الحياة في المجتمع.", "إنه يُحضّرك للامتحان، لكنه لا يحل محله."]
+    es: ["El programa cubre cinco temas oficiales.", "Desde los valores de la República hasta la vida en sociedad.", "Te prepara para el examen, pero no lo sustituye."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et avant de penser que c'est réglé…"
+  subs:
+    ar: ["وقبل أن تظن أن الأمر انتهى…"]
+    es: ["Y antes de pensar que ya está resuelto…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "La formation civique OFII dure 24 heures réparties sur 4 sessions (12 heures en 2 sessions à Mayotte)"
+  source_guide: formation-civique-ofii-programme
+- text: "Le programme officiel couvre 5 thématiques : principes et valeurs de la République, système institutionnel et politique, droits et devoirs, histoire-géographie-culture, et vie dans la société française"
+  source_guide: formation-civique-ofii-programme
+- text: "Avoir assisté à la formation civique ne vaut pas réussite à l'examen civique, ce sont deux étapes distinctes"
+  source_guide: formation-civique-ofii-programme

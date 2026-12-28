@@ -1,0 +1,91 @@
+id: short-57
+format: short
+status: draft
+pillar: G
+product: tef_irn
+hook_formula: direct_promise
+accent: indigo
+title: 'TEF IRN compréhension écrite B1 : quel mot ?'
+thumbnail:
+  text: Quel *mot* manque ?
+  badge: B1
+publish:
+  related: short-36
+  keyword: TEF IRN compréhension écrite
+  answer: '« Les associations proposent d''ailleurs des missions ponctuelles, qui permettent de tester une activité sans s''engager
+    sur la durée. » : le mot juste est « qui ».'
+  description: 'Une vraie question de compréhension écrite niveau B1 du TEF IRN : trouve le mot qui manque. Le texte complet
+    et les autres questions sont sur LlamaKusi.'
+  tags:
+  - TEF IRN compréhension écrite
+  - compréhension écrite B1
+  - TEF IRN
+  - TEF IRN B1
+  - test de français
+  - grammaire française
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ComprehensionEcrite
+  - ApprendreLeFrancais
+  first_comment: "Complète : « des missions ponctuelles, ___ permettent de tester une activité sans s'engager. » Quel mot manque ? Écris-le en commentaire."
+quiz:
+  kind: ce
+  question_id: c2d68f20-af61-4723-8475-c705ce22f06b
+  scenario_id: 1a3f4af4-9ddf-4509-9bff-ff760f9bf426
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: Les associations proposent d'ailleurs des missions ponctuelles, blanc permettent de tester une activité sans s'engager
+    sur la durée.
+  subs:
+    ar: ["تقترح الجمعيات أيضًا مهامًا مؤقتة، فراغ تتيح تجربة نشاط دون التزام طويل الأمد."]
+    es: ["Las asociaciones también proponen misiones puntuales, espacio en blanco permiten probar una actividad sin comprometerse a largo plazo."]
+  visual_note: La phrase est lue dès la 1re image, la lacune dite « blanc ».
+  mascot: perplexe
+  overlay: 'TEF IRN · B1
+
+    Compréhension écrite'
+  card:
+    kind: question
+    data:
+      label: 'Complète la phrase : quel mot manque ?'
+      question: Les associations proposent d'ailleurs des missions ponctuelles, _____ permettent de tester une activité sans
+        s'engager sur la durée.
+      choices:
+      - qui
+      - que
+      - dont
+      - où
+      correct: A
+- id: build
+  voice: "Tu choisis A, B, C ou D ?"
+  subs:
+    ar: ["تختار A أو B أو C أو D؟"]
+    es: ["¿Eliges A, B, C o D?"]
+  mascot: reflechit
+  card_from: hook
+  card_state: initial
+  visual_note: Même carte, sans le rappel sous la carte (place libre pour les sous-titres).
+- id: payoff
+  voice: "La bonne réponse complète la phrase par qui. Le pronom qui est le sujet de permettent, les missions ponctuelles permettent de tester."
+  subs:
+    ar: ["الإجابة الصحيحة تكمل الجملة بكلمة qui.", "الضمير qui هو فاعل الفعل permettent، أي المهام المؤقتة هي التي تتيح التجربة."]
+    es: ["La respuesta correcta completa la frase con qui.", "El pronombre qui es el sujeto de permettent, las misiones puntuales permiten probar."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+  visual_note: Bonne réponse surlignée.
+- id: loop
+  voice: Tu avais trouvé ? Relis la phrase…
+  subs:
+    ar: ["هل كنت قد وجدتها؟", "أعد قراءة الجملة…"]
+    es: ["¿La habías encontrado?", "Vuelve a leer la frase…"]
+  mascot: heureux
+  overlay: 'TEF IRN · B1
+
+    Compréhension écrite'
+  card_from: hook
+  card_state: plain
+  visual_note: Retour à la carte initiale.
+claims: []

@@ -1,0 +1,85 @@
+id: short-51
+format: short
+status: draft
+pillar: A
+product: tef_irn
+hook_formula: contrarian
+accent: indigo
+title: "TEF IRN attestation : valable à vie ? Non."
+loop_sentence: "Et avant de la croire périmée, ton attestation TEF IRN compte depuis le jour de l'examen ?"
+thumbnail:
+  text: "TEF IRN attestation : *2 ans*"
+publish:
+  related: short-41
+  keyword: TEF IRN attestation
+  answer: "L'attestation TEF IRN est valable 2 ans à compter de sa date d'édition, pas du jour de l'examen, et c'est la date de dépôt du dossier qui doit tomber avant son expiration."
+  description: "TEF IRN : l'attestation est valable 2 ans à partir de sa date d'édition, jamais du jour de l'examen. C'est la date de dépôt du dossier qui doit tomber avant l'expiration."
+  tags:
+  - TEF IRN attestation
+  - validité attestation TEF IRN
+  - TEF IRN 2 ans
+  - date d'édition TEF IRN
+  - test de français
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - Naturalisation
+  first_comment: "Ton attestation TEF IRN compte depuis le jour de l'examen ou depuis sa date d'édition ? Écris ta réponse en commentaire."
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Ton attestation TEF IRN compte depuis le jour de l'examen ?"
+  subs:
+    ar: ["هل تُحسب صلاحية شهادة TEF IRN من يوم الامتحان؟"]
+    es: ["¿Tu certificado de TEF IRN cuenta desde el día del examen?"]
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: "TEF IRN · Attestation"
+      contrast: true
+      left:
+        title: "Idée reçue"
+        subtitle: "Jour de l'examen"
+      right:
+        title: "Réalité"
+        subtitle: "Date d'édition"
+      rows:
+      - label: "Point de départ"
+        left: "Jour de l'examen"
+        right: "Date d'édition"
+        highlight: true
+      - label: "Durée"
+        left: "Variable"
+        right: "2 ans"
+        highlight: false
+- id: build
+  voice: "Non, elle compte depuis la date d'édition imprimée sur le document. Pas celle de l'examen, ni celle de tes résultats en ligne."
+  subs:
+    ar: ["لا، تُحسب من تاريخ إصدار الوثيقة المطبوع عليها.", "وليس من تاريخ الامتحان ولا من تاريخ نتائجك على الإنترنت."]
+    es: ["No, cuenta desde la fecha de edición impresa en el documento.", "No desde la fecha del examen, ni la de tus resultados en línea."]
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: "Elle reste valable deux ans à partir de cette date. Et c'est la date de dépôt de ton dossier qui compte. Pas celle de la décision finale."
+  subs:
+    ar: ["تبقى صالحة لمدة سنتين ابتداءً من هذا التاريخ.", "والتاريخ المهم هو تاريخ إيداع ملفك.", "وليس تاريخ القرار النهائي."]
+    es: ["Sigue siendo válido durante dos años a partir de esa fecha.", "Y lo que cuenta es la fecha en que presentas tu expediente.", "No la fecha de la decisión final."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et avant de la croire périmée…"
+  subs:
+    ar: ["وقبل أن تظنها منتهية الصلاحية…"]
+    es: ["Y antes de creerla caducada…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: "L'attestation TEF IRN est valable 2 ans à compter de sa date d'édition, pas de la date de l'examen"
+  source_guide: tef-irn-validite-attestation-duree
+- text: "La validité de l'attestation s'apprécie à la date de dépôt du dossier complet, pas pendant toute la durée de l'instruction qui suit"
+  source_guide: tef-irn-validite-attestation-duree
+- text: "Un délai minimum de 20 jours s'applique entre deux passages d'une même épreuve du TEF IRN si l'attestation expire avant le dépôt"
+  source_guide: tef-irn-validite-attestation-duree

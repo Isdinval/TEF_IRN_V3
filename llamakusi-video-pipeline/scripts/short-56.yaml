@@ -1,0 +1,87 @@
+id: short-56
+format: short
+status: draft
+pillar: G
+product: tef_irn
+hook_formula: curiosity_gap
+accent: indigo
+title: 'TEF IRN compréhension orale A2 : tu comprends ?'
+thumbnail:
+  text: Tu comprends *ça* ?
+  badge: A2
+publish:
+  related: short-42
+  keyword: TEF IRN compréhension orale
+  answer: 'Que faut-il faire pour participer à la visite guidée de l''exposition ? Réponse : S''inscrire à l''avance.'
+  description: 'Une vraie question de compréhension orale niveau A2 du TEF IRN : écoute l''extrait, choisis A, B, C ou D.
+    Les autres questions de ce sujet sont sur LlamaKusi.'
+  tags:
+  - TEF IRN compréhension orale
+  - compréhension orale A2
+  - TEF IRN
+  - TEF IRN A2
+  - test de français
+  - écouter le français
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ComprehensionOrale
+  - ApprendreLeFrancais
+  first_comment: "Pour participer à la visite guidée de l'exposition, il faut faire quoi, en un mot ? Écris ta réponse en commentaire."
+quiz:
+  kind: co
+  question_id: 8aea5c99-8c6e-477b-9704-9fc6ecd119e7
+  scenario_id: 5e2ffd43-e071-4970-aec5-f0d190b70e9f
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  clip: https://jksrmyyfllitrkarvgvk.supabase.co/storage/v1/object/public/co-audio/practice/4693c31f-a14d-4aae-b81d-981d418c1197.mp3
+  voice: ''
+  visual_note: L'extrait audio (18 s) démarre dès la 1re image.
+  mascot: perplexe
+  overlay: 'TEF IRN · A2
+
+    Compréhension orale'
+  card:
+    kind: question
+    data:
+      label: Écoute, puis choisis
+      note: Active le son
+      question: Que faut-il faire pour participer à la visite guidée de l'exposition ?
+      choices:
+      - Rien, elle est automatique
+      - Payer un supplément
+      - S'inscrire à l'avance
+      - Venir uniquement le dimanche
+      correct: C
+- id: build
+  voice: "Tu choisis A, B, C ou D ?"
+  subs:
+    ar: ["تختار A أو B أو C أو D؟"]
+    es: ["¿Eliges A, B, C o D?"]
+  mascot: reflechit
+  card_from: hook
+  card_state: initial
+  visual_note: Même carte, sans le rappel sous la carte (place libre pour les sous-titres).
+- id: payoff
+  voice: "La bonne réponse, c'est s'inscrire à l'avance. On l'entend dans l'annonce, une visite gratuite sera aussi proposée, sur inscription."
+  subs:
+    ar: ["الإجابة الصحيحة هي التسجيل مسبقًا.", "نسمع ذلك في الإعلان، ستُقترح أيضًا زيارة مجانية، بالتسجيل المسبق."]
+    es: ["La respuesta correcta es inscribirse con antelación.", "Se oye en el anuncio, también se propondrá una visita gratuita, con inscripción."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+  visual_note: Bonne réponse surlignée.
+- id: loop
+  voice: Tu avais compris ? Réécoute encore une fois…
+  subs:
+    ar: ["هل كنت قد فهمت؟", "أعد الاستماع مرة أخرى…"]
+    es: ["¿Lo habías entendido?", "Vuelve a escuchar una vez más…"]
+  mascot: heureux
+  overlay: 'TEF IRN · A2
+
+    Compréhension orale'
+  card_from: hook
+  card_state: plain
+  visual_note: Retour à la carte initiale.
+claims: []

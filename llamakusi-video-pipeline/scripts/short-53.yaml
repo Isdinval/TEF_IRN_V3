@@ -1,0 +1,72 @@
+id: short-53
+format: short
+status: draft
+pillar: D
+product: examen_civique
+hook_formula: in_medias_res
+accent: blue
+title: "Examen civique entreprise : qui a besoin d'un accord ?"
+loop_sentence: "Et toi, tu connaissais la réponse, une femme peut-elle créer son entreprise ?"
+thumbnail:
+  text: "Entreprise : *elle* décide seule"
+publish:
+  related: short-27
+  keyword: Examen civique entreprise
+  answer: "Une femme peut-elle créer son entreprise sans l'accord de son conjoint ? Oui, dans les mêmes conditions que tout le monde."
+  description: "Une vraie question du programme de l'examen civique, thème vie en société : une femme crée son entreprise dans les mêmes conditions que tout le monde, sans accord du conjoint."
+  tags:
+  - examen civique entreprise
+  - question examen civique
+  - QCM examen civique société
+  - programme examen civique
+  - examen civique 2026
+  - naturalisation 2026
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  first_comment: "Une femme peut créer son entreprise seule, ou doit-elle obtenir l'accord de son conjoint ? Réponds A ou B en commentaire."
+cta_overlay: Lien en bio
+blocks:
+- id: hook
+  voice: "Une femme peut-elle créer son entreprise ?"
+  subs:
+    ar: ["هل يمكن للمرأة إنشاء مشروعها التجاري الخاص؟"]
+    es: ["¿Puede una mujer crear su propia empresa?"]
+  mascot: perplexe
+  card:
+    kind: question
+    data:
+      label: "Examen civique · Question"
+      question_id: 70732d90-fc32-4375-ac35-7f6304958698
+      question: "Une femme peut-elle créer son entreprise ?"
+      choices:
+      - "Oui, dans les mêmes conditions que tout le monde"
+      - "Non, elle doit obtenir l'accord de son conjoint"
+      - "Oui, uniquement après 30 ans"
+      - "Non, ce n'est pas autorisé en France"
+      correct: A
+- id: build
+  voice: "C'est une vraie question du programme officiel de l'examen civique. À toi de choisir, A, B, C ou D ?"
+  subs:
+    ar: ["هذا سؤال حقيقي من البرنامج الرسمي للامتحان المدني.", "اختر الآن، A أو B أو C أو D؟"]
+    es: ["Esta es una pregunta real del programa oficial del examen cívico.", "A ti te toca elegir, ¿A, B, C o D?"]
+  mascot: reflechit
+  card_from: hook
+  card_state: initial
+- id: payoff
+  voice: "La bonne réponse est oui, dans les mêmes conditions que n'importe qui. Aucun accord du conjoint n'est nécessaire."
+  subs:
+    ar: ["الإجابة الصحيحة هي نعم، وبنفس الشروط المتاحة للجميع.", "لا حاجة لأي موافقة من الزوج."]
+    es: ["La respuesta correcta es sí, en las mismas condiciones que cualquier persona.", "No hace falta ningún acuerdo del cónyuge."]
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: "Et toi, tu connaissais la réponse…"
+  subs:
+    ar: ["وأنت، هل كنت تعرف الإجابة…"]
+    es: ["Y tú, ¿conocías la respuesta…"]
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims: []
