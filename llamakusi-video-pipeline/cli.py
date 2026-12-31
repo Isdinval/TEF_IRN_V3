@@ -601,7 +601,7 @@ def _auto_run(args) -> int:
             print("⚠ quota YouTube atteint : arrêt, reprise au run suivant (remise à zéro vers 9h, heure de Paris)")
             break
     if not args.dry and not args.no_git:
-        _git("add", "-A", "scripts", "youtube_ids.yaml")
+        _git("add", "-A", "scripts", "youtube_ids.yaml", "build")
         if _git("diff", "--cached", "--quiet"):                # quelque chose à commiter
             _git("commit", "-m", f"auto: publié {' '.join(done)}" if done else "auto: mise à jour des scripts")
             if _git("push"):
