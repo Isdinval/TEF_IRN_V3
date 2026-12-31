@@ -421,3 +421,13 @@ UnicodeEncodeError: 'charmap' codec can't encode character '\u2713' in position 
 ===== 22/12/2026 19:45:14
   short-36     ✓ posté
   short-37     ✓ posté
+===== 23/12/2026 19:48:55
+  short-38     ✓ posté
+===== 24/12/2026 21:23:56
+  short-39     ✓ posté
+===== 25/12/2026 19:45:14
+  short-40     ✓ posté
+===== 27/12/2026 10:18:05
+  short-42     ✓ posté
+===== 31/12/2026 11:17:18
+  short-43     ✓ posté
