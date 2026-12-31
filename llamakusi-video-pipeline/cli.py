@@ -34,7 +34,6 @@ import os
 import re
 import subprocess
 import sys
-import zipfile
 from dataclasses import asdict
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
@@ -311,28 +310,10 @@ def cmd_build(args) -> int:
     print(f"✓ {thumbnail_mod.save(script, bdir)} (miniature)")
     print(f"✓ {publish_mod.studio_file(script, bdir, publish_slot=getattr(args, 'publish_slot', None))} "
           f"(titre, description, tags pour YouTube Studio)")
-    if not args.dry:
-        print(f"✓ {_muse_zip(script, bdir)} (zip pour Muse)")
     if not args.no_preview:
         _social_previews(out, script.format, bdir, tl["duration"])
     print("  Garde-fou : regarder la vidéo EN ENTIER sur téléphone avant d'en générer une autre.")
     return 0
-
-
-def _muse_zip(script, bdir: Path) -> Path:
-    """build/<dossier>/<id>.zip : le build complet, le script et les poses de la mascotte, à envoyer à Muse."""
-    out = bdir / f"{script.id}.zip"
-    yaml = config.SCRIPTS_DIR / f"{script.id}.yaml"
-    if not yaml.exists():
-        yaml = config.SCRIPTS_DIR / "OLD" / f"{script.id}.yaml"
-    files = [(p, f"build/{bdir.name}/{p.relative_to(bdir).as_posix()}") for p in sorted(bdir.rglob("*"))
-             if p.is_file() and p.suffix != ".zip" and p.name not in ("published.json", "out.dry.mp4")]
-    files += [(yaml, f"scripts/{script.id}.yaml")] if yaml.exists() else []
-    files += [(p, f"assets/mascot/{p.name}") for p in sorted(config.MASCOT_DIR.glob("*.webp"))]
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for path, name in files:
-            z.write(path, name)
-    return out
 
 
 def _social_previews(video: Path, fmt: str, bdir: Path, duration: float) -> None:

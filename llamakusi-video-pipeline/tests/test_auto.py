@@ -214,19 +214,3 @@ def test_build_moves_to_old_only_after_youtube_and_tiktok(auto, monkeypatch):
     monkeypatch.setattr(schema, "find_script", lambda d, sid: b)
     cli._auto_tiktok()
     assert config.build_dir(b).parent.name == "OLD"
-
-
-def test_muse_zip_holds_the_build_the_script_and_the_mascot(auto, tmp_path, monkeypatch):
-    mascot = tmp_path / "mascot"
-    mascot.mkdir()
-    (mascot / "neutre_1_transparent.webp").write_bytes(b"m")
-    monkeypatch.setattr(config, "MASCOT_DIR", mascot)
-    (s,) = auto.make("short-a")
-    bdir = config.build_dir(s)
-    (bdir / "layers").mkdir()
-    for name in ("out.mp4", "words.json", "published.json", "layers/blank.png"):
-        (bdir / name).write_bytes(b"x")
-    names = set(cli.zipfile.ZipFile(cli._muse_zip(s, bdir)).namelist())
-    d = f"build/{bdir.name}"
-    assert names == {f"{d}/out.mp4", f"{d}/words.json", f"{d}/layers/blank.png",
-                     "scripts/short-a.yaml", "assets/mascot/neutre_1_transparent.webp"}
