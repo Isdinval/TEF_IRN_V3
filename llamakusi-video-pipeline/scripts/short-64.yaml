@@ -1,0 +1,103 @@
+id: short-64
+format: short
+status: draft
+pillar: G
+product: tef_irn
+hook_formula: direct_promise
+accent: indigo
+title: 'TEF IRN compréhension écrite B1 : quel mot ?'
+thumbnail:
+  text: Quel *mot* manque ?
+  badge: B1
+publish:
+  keyword: TEF IRN compréhension écrite
+  answer: '« Depuis deux ans, la municipalité a décidé de transformer certains trottoirs trop larges en petites bandes plantées…
+    » : le mot juste est « a décidé ».'
+  description: 'Une vraie question de compréhension écrite niveau B1 du TEF IRN : trouve le mot qui manque. Le texte complet
+    et les autres questions sont sur LlamaKusi.'
+  tags:
+  - TEF IRN compréhension écrite
+  - compréhension écrite B1
+  - TEF IRN
+  - TEF IRN B1
+  - test de français
+  - grammaire française
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ComprehensionEcrite
+  - ApprendreLeFrancais
+  related: short-57
+  guide: methodologie-comprehension-ecrite
+quiz:
+  kind: ce
+  question_id: 23b87f7d-8e3d-48bf-ac9b-434913242ca0
+  scenario_id: bcd7037e-efa3-439b-b0dd-fe78abb94f77
+cta_overlay: 'Guide : lien en bio'
+blocks:
+- id: hook
+  voice: Depuis deux ans, la municipalité blanc de transformer certains trottoirs trop larges en petites bandes plantées…
+  visual_note: La phrase est lue dès la 1re image, la lacune dite « blanc ».
+  mascot: perplexe
+  overlay: 'TEF IRN · B1
+
+    Compréhension écrite'
+  card:
+    kind: question
+    data:
+      label: 'Complète la phrase : quel mot manque ?'
+      question: Depuis deux ans, la municipalité _____ de transformer certains trottoirs trop larges en petites bandes plantées…
+      choices:
+      - a oublié
+      - a cessé
+      - a décidé
+      - a évité
+      correct: C
+  subs:
+    ar:
+    - منذ عامين، البلدية (فراغ) تحويل بعض الأرصفة العريضة جدًا إلى شرائط صغيرة مزروعة…
+    es:
+    - Desde hace dos años, el ayuntamiento (espacio) transformar algunas aceras demasiado anchas en pequeñas franjas plantadas…
+- id: build
+  voice: À toi de choisir, A, B, C ou D ?
+  mascot: reflechit
+  card_from: hook
+  card_state: initial
+  visual_note: Même carte, sans le rappel sous la carte (place libre pour les sous-titres).
+  subs:
+    ar:
+    - 'دورك: A أم B أم C أم D؟'
+    es:
+    - 'Te toca elegir: ¿A, B, C o D?'
+- id: payoff
+  voice: La bonne réponse, c'est « a décidé ». C'est le seul verbe qui annonce une action menée.
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+  visual_note: Bonne réponse surlignée.
+  subs:
+    ar:
+    - 'الإجابة: a décidé (قرّر).'
+    - إنه الفعل الوحيد الذي يدل على عمل جارٍ.
+    es:
+    - 'La respuesta: a décidé (decidió).'
+    - Es el único verbo que indica una acción en marcha.
+- id: loop
+  voice: Tu avais trouvé ? Relis la phrase…
+  mascot: heureux
+  overlay: 'TEF IRN · B1
+
+    Compréhension écrite'
+  card_from: hook
+  card_state: plain
+  visual_note: Retour à la carte initiale.
+  subs:
+    ar:
+    - هل وجدتها؟
+    - أعد قراءة الجملة…
+    es:
+    - ¿La habías encontrado?
+    - Vuelve a leer la frase…
+claims: []
+loop_sentence: Tu avais trouvé ? Relis la phrase… Depuis deux ans, la municipalité blanc de transformer certains trottoirs
+  trop larges en petites bandes plantées…

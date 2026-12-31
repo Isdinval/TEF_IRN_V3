@@ -1,0 +1,101 @@
+id: short-60
+format: short
+status: draft
+pillar: D
+product: examen_civique
+hook_formula: curiosity_gap
+accent: blue
+title: 'Livret du Citoyen 2026 : le tien est-il périmé ?'
+loop_sentence: Vérifie la date, car tu révises peut-être avec un livret déjà remplacé.
+thumbnail:
+  text: Livret *remplacé*
+publish:
+  related: short-53
+  guide: livret-du-citoyen-examen-civique
+  keyword: Livret du Citoyen 2026
+  answer: Le Livret du Citoyen 2026, approuvé par l'arrêté du 3 juillet 2026, remplace la version de février 2022.
+  description: 'Livret du Citoyen 2026 : la nouvelle édition officielle remplace celle de 2022. Elle est gratuite sur les
+    sites de l''État.'
+  tags:
+  - Livret du Citoyen 2026
+  - livret du citoyen
+  - examen civique
+  - réviser examen civique
+  - naturalisation 2026
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  first_comment: 'Livret du Citoyen : ta version date d''avant ou d''après juillet 2026 ? Écris « avant » ou « après » en
+    commentaire.'
+cta_overlay: 'Guide : lien en bio'
+blocks:
+- id: hook
+  voice: Tu révises peut-être avec un livret déjà remplacé.
+  subs:
+    ar:
+    - ربما تراجع بكتيّب تم استبداله.
+    es:
+    - Quizá estés estudiando con un libro ya sustituido.
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: Livret du Citoyen
+      contrast: true
+      left:
+        title: Ancien
+        subtitle: Février 2022
+      right:
+        title: Nouveau
+        subtitle: Juillet 2026
+      rows:
+      - label: Statut
+        left: Remplacé
+        right: En vigueur
+        highlight: true
+      - label: Où ?
+        left: Copies qui traînent
+        right: Sites .gouv.fr
+        highlight: false
+- id: build
+  voice: Une nouvelle édition du Livret du Citoyen est en vigueur depuis juillet deux mille vingt-six. Elle remplace celle
+    de février deux mille vingt-deux.
+  subs:
+    ar:
+    - هناك طبعة جديدة من كتيّب المواطن سارية منذ يوليو 2026.
+    - وهي تحل محل طبعة فبراير 2022.
+    es:
+    - Una nueva edición del Livret du Citoyen (libro del ciudadano) rige desde julio de 2026.
+    - Sustituye a la de febrero de 2022.
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: Elle est gratuite sur les sites en point gouv. Puis entraîne-toi, car la lire ne suffit pas.
+  subs:
+    ar:
+    - إنها مجانية على المواقع المنتهية بـ gouv.
+    - ثم تدرّب، لأن قراءتها لا تكفي.
+    es:
+    - Es gratuita en las webs .gouv.
+    - Luego practica, porque leerla no basta.
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: Vérifie la date, car…
+  subs:
+    ar:
+    - تحقّق من التاريخ، لأن…
+    es:
+    - Comprueba la fecha, porque…
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: La nouvelle édition du Livret du Citoyen, approuvée par l'arrêté du 3 juillet 2026, est en vigueur depuis le 17 juillet
+    2026 et remplace celle de février 2022
+  source_guide: livret-du-citoyen-examen-civique
+- text: Le Livret du Citoyen est gratuit sur les sites officiels
+  source_guide: livret-du-citoyen-examen-civique
+- text: La lecture seule du livret ne suffit pas pour réussir l'examen civique
+  source_guide: livret-du-citoyen-examen-civique

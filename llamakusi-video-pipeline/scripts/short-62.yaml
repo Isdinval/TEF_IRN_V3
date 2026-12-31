@@ -1,0 +1,100 @@
+id: short-62
+format: short
+status: draft
+pillar: F
+product: both
+hook_formula: direct_promise
+accent: gold
+title: 'Repasser l''examen civique : le vrai délai'
+loop_sentence: Et toi aussi, dis-moi, est-ce que tu as raté l'examen civique ?
+thumbnail:
+  text: Raté ? *Réserve* vite
+publish:
+  related: short-39
+  guide: repasser-examen-civique-delai-attente
+  keyword: Repasser l'examen civique
+  answer: Pour repasser l'examen civique dans un centre CCI Paris Île-de-France, le délai de carence est d'un jour, mais trouver
+    une place peut prendre plusieurs semaines.
+  description: 'Repasser l''examen civique : un jour de carence dans les centres CCI, mais souvent plusieurs semaines pour
+    trouver un créneau.'
+  tags:
+  - repasser l'examen civique
+  - échec examen civique
+  - délai examen civique
+  - examen civique 2026
+  - naturalisation 2026
+  hashtags:
+  - ExamenCivique
+  - Naturalisation
+  first_comment: Après un échec en centre CCI, le délai de carence est de 1 jour ou de 1 mois ? Écris ta réponse en commentaire.
+cta_overlay: 'Guide : lien en bio'
+blocks:
+- id: hook
+  voice: Tu as raté l'examen civique ? Le délai n'est pas ton problème.
+  subs:
+    ar:
+    - هل رسبت في الامتحان المدني؟
+    - المهلة ليست مشكلتك.
+    es:
+    - ¿Has suspendido el examen cívico?
+    - El plazo no es tu problema.
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: Après un échec
+      contrast: true
+      left:
+        title: Règle
+        subtitle: Centres CCI
+      right:
+        title: Réalité
+        subtitle: Créneaux
+      rows:
+      - label: Attente
+        left: 1 jour
+        right: Des semaines
+        highlight: true
+      - label: Action
+        left: Se réinscrire
+        right: Réserver tôt
+        highlight: false
+- id: build
+  voice: Dans les centres de la CCI Paris Île-de-France, tu attends seulement un jour.
+  subs:
+    ar:
+    - في مراكز CCI بباريس وإيل دو فرانس، تنتظر يومًا واحدًا فقط.
+    es:
+    - En los centros de la CCI de París Isla de Francia, solo esperas un día.
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: Le vrai obstacle, c'est la place libre. Elle peut prendre plusieurs semaines. Réserve tout de suite, puis travaille
+    tes points faibles.
+  subs:
+    ar:
+    - العائق الحقيقي هو إيجاد موعد متاح.
+    - قد يستغرق ذلك عدة أسابيع.
+    - احجز فورًا، ثم اعمل على نقاط ضعفك.
+    es:
+    - El verdadero obstáculo es encontrar plaza.
+    - Puede tardar varias semanas.
+    - Reserva ya y luego trabaja tus puntos débiles.
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: Et toi aussi, dis-moi, est-ce que…
+  subs:
+    ar:
+    - وأنت أيضًا، قل لي، هل…
+    es:
+    - Y tú también, dime, ¿es que…
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: Les centres CCI Paris Île-de-France demandent un délai de carence d'1 jour entre deux passations
+  source_guide: repasser-examen-civique-delai-attente
+- text: L'attente d'un créneau peut durer plusieurs semaines selon les centres
+  source_guide: repasser-examen-civique-delai-attente

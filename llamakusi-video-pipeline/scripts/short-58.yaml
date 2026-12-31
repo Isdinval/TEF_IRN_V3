@@ -1,0 +1,100 @@
+id: short-58
+format: short
+status: draft
+pillar: A
+product: tef_irn
+hook_formula: contrarian
+accent: indigo
+title: 'TEF IRN oral : réponse floue, tu fais quoi ?'
+loop_sentence: Et surtout, ne bloque pas quand, au TEF IRN, l'examinateur te répond flou.
+thumbnail:
+  text: Réponse *floue* ?
+publish:
+  related: short-11
+  guide: reussir-expression-orale-section-a
+  keyword: TEF IRN oral
+  answer: À l'oral du TEF IRN, section A, une réponse floue de l'examinateur se relance avec une question précise avant de
+    passer à la suite.
+  description: 'TEF IRN oral, section A : face à une réponse floue de l''examinateur, relance avec une question précise.'
+  tags:
+  - TEF IRN oral
+  - expression orale section A
+  - TEF IRN
+  - préparation TEF IRN
+  - test de français
+  hashtags:
+  - TEFIRN
+  - ExpressionOrale
+  first_comment: 'Loyer « autour de 600 euros » : A, tu changes de sujet, ou B, tu demandes si les charges sont comprises
+    ? Écris A ou B en commentaire.'
+cta_overlay: 'Guide : lien en bio'
+blocks:
+- id: hook
+  voice: Au TEF IRN, l'examinateur te répond flou. Tu fais quoi ?
+  subs:
+    ar:
+    - في TEF IRN يجيبك الممتحن بإجابة غامضة.
+    - ماذا تفعل؟
+    es:
+    - En el TEF IRN, el examinador te responde de forma vaga.
+    - ¿Qué haces?
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: TEF IRN · Oral A
+      contrast: true
+      left:
+        title: Tu subis
+        subtitle: Réponse vague
+      right:
+        title: Tu relances
+        subtitle: Question précise
+      rows:
+      - label: Loyer
+        left: Autour de 600
+        right: Charges comprises ?
+        highlight: true
+      - label: Ensuite
+        left: Sujet suivant
+        right: On précise
+        highlight: false
+- id: build
+  voice: Tu ne changes pas de sujet. Il dit que le loyer est autour de six cents euros ? Demande si les charges sont comprises.
+  subs:
+    ar:
+    - لا تغيّر الموضوع.
+    - يقول إن الإيجار حوالي 600 يورو؟
+    - اسأل هل التكاليف مشمولة.
+    es:
+    - No cambias de tema.
+    - ¿Dice que el alquiler es de unos 600 euros?
+    - Pregunta si los gastos están incluidos.
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: Une bonne relance montre que tu sais dialoguer, pas seulement réciter des questions.
+  subs:
+    ar:
+    - سؤال المتابعة الجيد يُظهر أنك تعرف الحوار، لا مجرد سرد الأسئلة.
+    es:
+    - Una buena repregunta muestra que sabes dialogar, no solo recitar preguntas.
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: Et surtout, ne bloque pas quand…
+  subs:
+    ar:
+    - وخصوصًا لا تتجمّد عندما…
+    es:
+    - Y sobre todo, no te bloquees cuando…
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: En section A de l'expression orale, quand l'examinateur reste vague, il faut relancer avec une question complémentaire
+    avant de passer au sujet suivant
+  source_guide: reussir-expression-orale-section-a
+- text: La capacité de relance distingue un dialogue naturel d'une liste de questions récitée
+  source_guide: reussir-expression-orale-section-a

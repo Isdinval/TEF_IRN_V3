@@ -1,0 +1,93 @@
+id: short-61
+format: short
+status: draft
+pillar: E
+product: fle_bridge
+hook_formula: in_medias_res
+accent: gold
+title: 'Dossier de naturalisation : l''acte trop vieux'
+loop_sentence: Et sois prudent, car ton acte d'état civil peut être trop vieux.
+thumbnail:
+  text: Acte *trop vieux* ?
+publish:
+  related: short-28
+  guide: peremption-pieces-dossier-attestation-examen-civique
+  keyword: dossier de naturalisation
+  answer: Dans un dossier de naturalisation, un acte d'état civil français doit avoir été délivré depuis moins de trois mois.
+  description: 'Dossier de naturalisation : l''acte d''état civil français doit avoir moins de trois mois. L''acte étranger
+    suit d''autres consignes.'
+  tags:
+  - dossier de naturalisation
+  - acte d'état civil naturalisation
+  - acte de naissance naturalisation
+  - pièces naturalisation
+  - naturalisation 2026
+  hashtags:
+  - Naturalisation
+  - ExamenCivique
+  first_comment: Ton acte d'état civil français doit avoir moins de combien de mois ? Écris ton chiffre en commentaire.
+cta_overlay: 'Guide : lien en bio'
+blocks:
+- id: hook
+  voice: Ton acte d'état civil peut être trop vieux.
+  subs:
+    ar:
+    - قد تكون وثيقة حالتك المدنية قديمة جدًا.
+    es:
+    - Tu acta del registro civil puede ser demasiado antigua.
+  mascot: perplexe
+  card:
+    kind: terms
+    data:
+      label: Dossier · Actes
+      items:
+      - term: Acte français
+        definition: Moins de 3 mois
+        anchor: français
+      - term: Acte étranger
+        definition: Intégral, original
+        anchor: étranger
+      - term: traduit
+        definition: Ou légalisé, si besoin
+        anchor: traduit
+- id: build
+  voice: Un acte français doit dater de moins de trois mois. Un acte étranger se fournit en copie intégrale et en original.
+    Il doit parfois être traduit ou légalisé.
+  subs:
+    ar:
+    - يجب ألا يتجاوز عمر الوثيقة الفرنسية 3 أشهر.
+    - تُقدَّم الوثيقة الأجنبية نسخةً كاملة وأصلية.
+    - وقد يلزم ترجمتها أو تصديقها.
+    es:
+    - Un acta francesa debe tener menos de tres meses.
+    - Un acta extranjera se entrega en copia íntegra y original.
+    - A veces debe traducirse o legalizarse.
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: Demande tes actes juste avant de déposer ton dossier.
+  subs:
+    ar:
+    - اطلب وثائقك قبيل إيداع ملفك.
+    es:
+    - Pide tus actas justo antes de entregar el expediente.
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: Et sois prudent, car…
+  subs:
+    ar:
+    - وكن حذرًا، لأن…
+    es:
+    - Y ten cuidado, porque…
+  mascot: heureux
+  card_from: hook
+  card_state: initial
+claims:
+- text: Les actes d'état civil français doivent être délivrés depuis moins de 3 mois
+  source_guide: peremption-pieces-dossier-attestation-examen-civique
+- text: Un acte étranger se fournit en copie intégrale et en original, et peut devoir être traduit ou légalisé
+  source_guide: peremption-pieces-dossier-attestation-examen-civique
+- text: Rassembler les pièces le plus près possible du dépôt
+  source_guide: peremption-pieces-dossier-attestation-examen-civique

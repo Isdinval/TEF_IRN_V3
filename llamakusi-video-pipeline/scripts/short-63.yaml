@@ -1,0 +1,98 @@
+id: short-63
+format: short
+status: draft
+pillar: G
+product: tef_irn
+hook_formula: curiosity_gap
+accent: indigo
+title: 'TEF IRN compréhension orale B1 : tu comprends ?'
+thumbnail:
+  text: Tu comprends *ça* ?
+  badge: B1
+publish:
+  keyword: TEF IRN compréhension orale
+  answer: 'Que risque un liquide dépassant la limite autorisée en bagage cabine ? Réponse : Une confiscation systématique.'
+  description: 'Une vraie question de compréhension orale niveau B1 du TEF IRN : écoute l''extrait, choisis A, B, C ou D.
+    Les autres questions de ce sujet sont sur LlamaKusi.'
+  tags:
+  - TEF IRN compréhension orale
+  - compréhension orale B1
+  - TEF IRN
+  - TEF IRN B1
+  - test de français
+  - écouter le français
+  - naturalisation 2026
+  hashtags:
+  - TEFIRN
+  - ComprehensionOrale
+  - ApprendreLeFrancais
+  related: short-55
+  guide: methodologie-comprehension-orale
+quiz:
+  kind: co
+  question_id: f298ef96-2114-4693-940e-ab399e02f695
+  scenario_id: 29c6cd48-d833-4d82-8f09-e3573017db54
+cta_overlay: 'Guide : lien en bio'
+blocks:
+- id: hook
+  clip: https://jksrmyyfllitrkarvgvk.supabase.co/storage/v1/object/public/co-audio/practice/18b6d997-8aa5-42ef-a774-b1182ab0307d.mp3
+  voice: ''
+  visual_note: L'extrait audio (19 s) démarre dès la 1re image.
+  mascot: perplexe
+  overlay: 'TEF IRN · B1
+
+    Compréhension orale'
+  card:
+    kind: question
+    data:
+      label: Écoute, puis choisis
+      note: Active le son
+      question: Que risque un liquide dépassant la limite autorisée en bagage cabine ?
+      choices:
+      - Une simple pesée supplémentaire
+      - Rien, c'est toléré
+      - Une confiscation systématique
+      - Une amende à payer sur place
+      correct: C
+- id: build
+  voice: À toi de choisir, A, B, C ou D ?
+  mascot: reflechit
+  card_from: hook
+  card_state: initial
+  visual_note: Même carte, sans le rappel sous la carte (place libre pour les sous-titres).
+  subs:
+    ar:
+    - 'دورك: A أم B أم C أم D؟'
+    es:
+    - 'Te toca elegir: ¿A, B, C o D?'
+- id: payoff
+  voice: La bonne réponse, c'est une confiscation systématique. On entend que le produit sera confisqué.
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+  visual_note: Bonne réponse surlignée.
+  subs:
+    ar:
+    - 'الإجابة: مصادرة منهجية.'
+    - نسمع أن المنتج سيُصادر.
+    es:
+    - 'La respuesta: una confiscación sistemática.'
+    - Se oye que el producto será confiscado.
+- id: loop
+  voice: Tu avais compris ? Réécoute encore une fois…
+  mascot: heureux
+  overlay: 'TEF IRN · B1
+
+    Compréhension orale'
+  card_from: hook
+  card_state: plain
+  visual_note: Retour à la carte initiale.
+  subs:
+    ar:
+    - هل فهمت؟
+    - استمع مرة أخرى…
+    es:
+    - ¿Lo habías entendido?
+    - Escucha otra vez…
+claims: []
+loop_sentence: Tu avais compris ? Réécoute encore une fois…

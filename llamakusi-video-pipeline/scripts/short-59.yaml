@@ -1,0 +1,99 @@
+id: short-59
+format: short
+status: draft
+pillar: B
+product: both
+hook_formula: stakes
+accent: gold
+title: 'Nationalité par mariage : pas d''examen civique'
+loop_sentence: Et ça peut te surprendre, mais pour ta nationalité par mariage, l'examen civique n'est pas demandé.
+thumbnail:
+  text: 'Mariage : *pas* d''examen'
+publish:
+  related: short-38
+  guide: naturalisation-mariage-examen-civique-declaration
+  keyword: Nationalité par mariage
+  answer: La nationalité française par mariage demande un niveau B2 en français mais, à ce jour, pas l'examen civique.
+  description: 'Nationalité par mariage : le français B2 est exigé, l''examen civique ne concerne que la naturalisation par
+    décret.'
+  tags:
+  - nationalité par mariage
+  - examen civique mariage
+  - naturalisation par mariage
+  - français B2
+  - naturalisation 2026
+  hashtags:
+  - Naturalisation
+  - ExamenCivique
+  first_comment: 'Nationalité par mariage : à ce jour, l''examen civique est-il exigé, oui ou non ? Écris ta réponse en commentaire.'
+cta_overlay: 'Guide : lien en bio'
+blocks:
+- id: hook
+  voice: Pour ta nationalité par mariage, l'examen civique n'est pas demandé.
+  subs:
+    ar:
+    - للحصول على الجنسية بالزواج، الامتحان المدني غير مطلوب.
+    es:
+    - Para tu nacionalidad por matrimonio, no se pide el examen cívico.
+  mascot: perplexe
+  card:
+    kind: compare
+    data:
+      label: Nationalité · 2026
+      contrast: true
+      left:
+        title: Mariage
+        subtitle: Déclaration
+      right:
+        title: Décret
+        subtitle: Naturalisation
+      rows:
+      - label: Français
+        left: B2
+        right: B2
+        highlight: false
+      - label: Examen civique
+        left: Non
+        right: Oui
+        highlight: true
+- id: build
+  voice: Aujourd'hui, on l'impose seulement pour la naturalisation par décret. Mais il te faut le niveau B2 en français, dans les
+    deux cas.
+  subs:
+    ar:
+    - النص يفرضه فقط على التجنس بمرسوم.
+    - لكنك تحتاج إلى مستوى B2 في الفرنسية في الحالتين.
+    es:
+    - El texto solo lo exige para la naturalización por decreto.
+    - Pero necesitas el nivel B2 de francés en los dos casos.
+  mascot: reflechit
+  card_from: hook
+- id: payoff
+  voice: Garde tout de même les valeurs de la République en tête. On peut t'en parler à l'entretien.
+  subs:
+    ar:
+    - احتفظ مع ذلك بقيم الجمهورية في ذهنك.
+    - قد يسألونك عنها في المقابلة.
+    es:
+    - Ten presentes, aun así, los valores de la República.
+    - Pueden hablarte de ellos en la entrevista.
+  mascot: victorieux
+  card_from: hook
+  card_state: revealed
+- id: loop
+  voice: Et ça peut te surprendre, mais…
+  subs:
+    ar:
+    - وقد يفاجئك هذا، لكن…
+    es:
+    - Y puede sorprenderte, pero…
+  mascot: heureux
+  card_from: hook
+  card_state: plain
+claims:
+- text: L'examen civique concerne la naturalisation par décret, pas la déclaration de nationalité par mariage
+  source_guide: naturalisation-mariage-examen-civique-declaration
+- text: Le niveau B2 en français est exigé pour la déclaration par mariage et pour la naturalisation par décret
+  source_guide: naturalisation-mariage-examen-civique-declaration
+- text: L'entretien d'assimilation de la déclaration par mariage porte sur les valeurs de la République
+  source_guide: naturalisation-mariage-examen-civique-declaration
