@@ -30,6 +30,10 @@ def build_dir(script) -> Path:
                 old.rename(want)
             except OSError:                     # Windows : fichier ouvert → on garde l'ancien dossier
                 return old
+        done = next((p for p in sorted((BUILD_DIR / "OLD").glob("*"))
+                     if p.name == script.id or p.name.startswith(script.id + "_")), None)
+        if done:
+            return done                         # vidéo publiée, rangée dans build/OLD
     return want
 
 

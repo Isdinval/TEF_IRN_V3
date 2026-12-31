@@ -186,3 +186,47 @@ def test_auto_crash_is_logged_reported_and_reraised(auto, monkeypatch):
         run()
     assert [e["plat"] for e in runlog.read() if not e["ok"]] == ["crash", "run"]
     assert (runlog.LOG_DIR / "dernier_run.txt").read_text(encoding="utf-8").startswith("✗ 1 ERREUR(S)")
+
+
+def test_build_moves_to_old_only_after_youtube_and_tiktok(auto, monkeypatch):
+    monkeypatch.setenv("BUFFER_API_KEY", "k")
+    fail = {"short-b"}
+
+    def send(s, bdir, at, **k):
+        if s.id in fail:
+            raise cli.tiktok_mod.PublishError("limite")
+        cli._state_note(bdir, tiktok="buffer post P")
+        return "buffer post P"
+
+    def publish(s, bdir, p, at=None, **k):
+        cli._state_note(bdir, youtube="https://youtu.be/X")
+        return {"youtube": "https://youtu.be/X"}
+
+    monkeypatch.setattr(cli.tiktok_mod, "send", send)
+    monkeypatch.setattr(publish_mod, "publish", publish)
+    (a, b) = auto.make("short-a", "short-b")
+    assert run() == 0
+    assert config.build_dir(a).parent.name == "OLD" and config.build_dir(b).parent.name == "build"
+    assert len(cli._state_files()) == 2                         # les créneaux rangés dans OLD comptent toujours
+
+    fail.clear()                                                # TikTok repris au run suivant → rangé à son tour
+    cli._state_note(config.build_dir(b), tiktok_todo="2999-01-01T10:00:00+01:00")
+    monkeypatch.setattr(schema, "find_script", lambda d, sid: b)
+    cli._auto_tiktok()
+    assert config.build_dir(b).parent.name == "OLD"
+
+
+def test_muse_zip_holds_the_build_the_script_and_the_mascot(auto, tmp_path, monkeypatch):
+    mascot = tmp_path / "mascot"
+    mascot.mkdir()
+    (mascot / "neutre_1_transparent.webp").write_bytes(b"m")
+    monkeypatch.setattr(config, "MASCOT_DIR", mascot)
+    (s,) = auto.make("short-a")
+    bdir = config.build_dir(s)
+    (bdir / "layers").mkdir()
+    for name in ("out.mp4", "words.json", "published.json", "layers/blank.png"):
+        (bdir / name).write_bytes(b"x")
+    names = set(cli.zipfile.ZipFile(cli._muse_zip(s, bdir)).namelist())
+    d = f"build/{bdir.name}"
+    assert names == {f"{d}/out.mp4", f"{d}/words.json", f"{d}/layers/blank.png",
+                     "scripts/short-a.yaml", "assets/mascot/neutre_1_transparent.webp"}

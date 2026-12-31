@@ -34,6 +34,7 @@ import os
 import re
 import subprocess
 import sys
+import zipfile
 from dataclasses import asdict
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
@@ -310,10 +311,28 @@ def cmd_build(args) -> int:
     print(f"✓ {thumbnail_mod.save(script, bdir)} (miniature)")
     print(f"✓ {publish_mod.studio_file(script, bdir, publish_slot=getattr(args, 'publish_slot', None))} "
           f"(titre, description, tags pour YouTube Studio)")
+    if not args.dry:
+        print(f"✓ {_muse_zip(script, bdir)} (zip pour Muse)")
     if not args.no_preview:
         _social_previews(out, script.format, bdir, tl["duration"])
     print("  Garde-fou : regarder la vidéo EN ENTIER sur téléphone avant d'en générer une autre.")
     return 0
+
+
+def _muse_zip(script, bdir: Path) -> Path:
+    """build/<dossier>/<id>.zip : le build complet, le script et les poses de la mascotte, à envoyer à Muse."""
+    out = bdir / f"{script.id}.zip"
+    yaml = config.SCRIPTS_DIR / f"{script.id}.yaml"
+    if not yaml.exists():
+        yaml = config.SCRIPTS_DIR / "OLD" / f"{script.id}.yaml"
+    files = [(p, f"build/{bdir.name}/{p.relative_to(bdir).as_posix()}") for p in sorted(bdir.rglob("*"))
+             if p.is_file() and p.suffix != ".zip" and p.name not in ("published.json", "out.dry.mp4")]
+    files += [(yaml, f"scripts/{script.id}.yaml")] if yaml.exists() else []
+    files += [(p, f"assets/mascot/{p.name}") for p in sorted(config.MASCOT_DIR.glob("*.webp"))]
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for path, name in files:
+            z.write(path, name)
+    return out
 
 
 def _social_previews(video: Path, fmt: str, bdir: Path, duration: float) -> None:
@@ -435,10 +454,28 @@ def _state_note(bdir: Path, **kv) -> None:
     p.write_text(json.dumps({**st, **kv}, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def _state_files() -> list[Path]:
+    """Les published.json de build/ et de build/OLD/ (vidéos déjà rangées)."""
+    return sorted([*config.BUILD_DIR.glob("*/published.json"), *config.BUILD_DIR.glob("OLD/*/published.json")])
+
+
+def _archive_build(s, bdir: Path) -> None:
+    """Déplace le build dans build/OLD une fois la vidéo envoyée sur YouTube ET, pour un Short, sur TikTok."""
+    p = bdir / "published.json"
+    state = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    if bdir.parent.name == "OLD" or not state.get("youtube") or (s.format == "short" and not state.get("tiktok")):
+        return
+    try:
+        (config.BUILD_DIR / "OLD").mkdir(exist_ok=True)
+        bdir.replace(config.BUILD_DIR / "OLD" / bdir.name)
+    except OSError as exc:                                  # Windows : fichier ouvert → reste dans build/
+        print(f"  ⚠ {bdir.name} non déplacé dans build/OLD ({exc})")
+
+
 def _next_free_day() -> date:
     """Demain, ou le lendemain du dernier créneau déjà programmé par `auto` : deux runs ne partagent jamais un jour."""
     days = [date.today()]
-    for p in config.BUILD_DIR.glob("*/published.json"):
+    for p in _state_files():
         if d := json.loads(p.read_text(encoding="utf-8")).get("slot_date"):
             days.append(date.fromisoformat(d))
     return max(days) + timedelta(days=1)
@@ -446,7 +483,7 @@ def _next_free_day() -> date:
 
 def _auto_captions() -> None:
     """Reprend les sous-titres que le quota API avait bloqués (clé `captions_todo` de published.json)."""
-    for p in sorted(config.BUILD_DIR.glob("*/published.json")):
+    for p in _state_files():
         if json.loads(p.read_text(encoding="utf-8")).get("captions_todo"):
             sid = p.parent.name.split("_")[0]
             print(f"· reprise des sous-titres de {sid}")
@@ -479,7 +516,7 @@ def _auto_tiktok_send(s, bdir: Path, at: datetime) -> None:
 
 def _auto_tiktok() -> None:
     """Reprend les envois TikTok en échec (clé `tiktok_todo` de published.json) ; abandonne si le créneau est passé."""
-    for p in sorted(config.BUILD_DIR.glob("*/published.json")):
+    for p in _state_files():
         todo = json.loads(p.read_text(encoding="utf-8")).get("tiktok_todo")
         if not todo:
             continue
@@ -490,7 +527,9 @@ def _auto_tiktok() -> None:
             _state_note(p.parent, tiktok_todo=False)
             continue
         print(f"· reprise de TikTok {sid}")
-        _auto_tiktok_send(schema.find_script(config.SCRIPTS_DIR, sid), p.parent, at)
+        s = schema.find_script(config.SCRIPTS_DIR, sid)
+        _auto_tiktok_send(s, p.parent, at)
+        _archive_build(s, p.parent)
 
 
 def _linkedin(ids: list[str], dry: bool) -> int:
@@ -591,6 +630,7 @@ def _auto_run(args) -> int:
             _auto_tiktok_send(s, bdir, at)
             (config.SCRIPTS_DIR / "OLD").mkdir(exist_ok=True)
             (config.SCRIPTS_DIR / f"{s.id}.yaml").replace(config.SCRIPTS_DIR / "OLD" / f"{s.id}.yaml")
+            _archive_build(s, bdir)
             done.append(s.id)
         except (Exception, SystemExit) as exc:          # check_publishable quitte par SystemExit
             print(f"✗ {s.id} sauté : {exc}")
@@ -686,6 +726,8 @@ def cmd_publish(args) -> int:
     results = publish_mod.publish(script, bdir, platforms, dry=args.dry, force=args.force, at=args.at)
     for name, result in results.items():
         print(f"  {name} : {result}")
+    if not args.dry:
+        _archive_build(script, bdir)
     return 1 if any(r.startswith("✗") for r in results.values()) else 0
 
 
@@ -719,6 +761,8 @@ def cmd_tiktok(args) -> int:
         if args.at is None or args.at <= datetime.now(args.at.tzinfo):
             raise tiktok_mod.PublishError("--at obligatoire et dans le futur (« JJ/MM HH:MM », heure de Paris)")
         print(f"  tiktok : {tiktok_mod.send(script, bdir, args.at, args.dry, args.force)}")
+        if not args.dry:
+            _archive_build(script, bdir)
     except (tiktok_mod.PublishError, OSError) as e:
         print(f"✗ {e}")
         return 1
