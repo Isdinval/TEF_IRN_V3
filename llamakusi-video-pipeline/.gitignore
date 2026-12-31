@@ -1,4 +1,5 @@
 # Artefacts générés / assets téléchargés (voir `python cli.py fetch-assets`)
+build/
 logs/
 auto_log.txt
 comment_log.txt
